@@ -130,7 +130,7 @@
   .opt.disabled .opt-price{ color:var(--muted); text-transform:none; font-size:12px; }
   .opt-name{ font-size:14.5px; font-weight:500; }
   .opt-sub{ font-size:12px; color:var(--muted); margin-top:2px; }
-  .opt-flag{ font-size:9.5px; font-weight:600; letter-spacing:.24em; text-transform:uppercase; color:var(--pink-deep); margin-bottom:4px; }
+  .opt-flag{ font-size:9.5px; font-weight:600; letter-spacing:.24em; text-transform:uppercase; color:var(--pink-text); margin-bottom:4px; }
   .length-row.style-row{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; }   /* 3 per row (beats the plain .length-row flex rule below) */
   .style-row .length-btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-width:0; min-height:44px; padding:5px 4px; font-size:11px; line-height:1.2; }
   .style-row .sty-price{ display:block; margin-top:2px; font-size:9.5px; font-weight:400; opacity:.75; letter-spacing:.02em; }
@@ -758,6 +758,221 @@
   .cat-tiles button.cat-tile.cat-tile:hover, .cat-tiles button.cat-tile.cat-tile:active{ border-color:var(--pink); }
   .cat-tiles .cat-tile-txt b{ color:#F7C6DA; }
 
+  /* style boxes with a photo on top */
+  .style-pics{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; width:100%; }
+  .style-pics .sty-pic{ aspect-ratio:1/1; }
+  .style-pics .sty-txt{ padding:10px 12px 12px; min-height:128px; box-sizing:border-box; }
+  .style-pics .sty-txt b{ font-size:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .style-pics .sty-txt .sty-sub{ display:block; font-size:12px; line-height:1.35; color:var(--muted); margin:3px 0 4px; }
+  .style-pics .sty-txt .sty-price{ font-size:12.5px; color:var(--pink-text); opacity:1; }
+  .style-pics .length-btn.sty-box.selected::after{ top:8px; left:8px; padding:4px 9px; font-size:9.5px; }
+  .style-pics .sty-flag{ font-size:8.5px; padding:3px 7px; top:8px; right:8px; }
+  .style-pics .length-btn.sty-box.selected{ background:var(--panel) !important; color:var(--cream) !important; border-color:var(--pink) !important; box-shadow:0 0 0 1px var(--pink); }
+  .style-pics .length-btn.sty-box.selected .sty-txt{ background:transparent; color:var(--cream); }
+  .style-pics .length-btn.sty-box.selected::after{ content:"✓ PICKED"; position:absolute; top:8px; left:8px; padding:4px 9px; border-radius:999px; background:var(--pink); color:#241318; font-size:9.5px; font-weight:700; letter-spacing:.12em; }
+  .style-pics .length-btn.sty-box.selected .sty-flag{ display:none; }
+  .style-pics .sty-flag{ top:8px; left:auto; right:8px; }
+  .style-pics .length-btn.sty-box{ position:relative; display:flex; flex-direction:column; align-items:stretch; padding:0; overflow:hidden; text-align:left; border-radius:3px; min-height:0; }
+  .sty-pic{ display:block; width:100%; aspect-ratio:4/5; overflow:hidden; background:linear-gradient(160deg, #4A2C3B 0%, #2B1D24 100%); }
+  .sty-pic img{ display:block; width:100%; height:100%; object-fit:cover; transition:filter .3s ease; }
+  .sty-box:hover .sty-pic img, .sty-box:active .sty-pic img{ filter:brightness(.6); }
+  .sty-pic-empty{ display:flex; align-items:center; justify-content:center; font-size:22px; color:rgba(247,198,218,.6); }
+  .sty-txt{ display:block; padding:8px 9px 9px; }
+  .sty-txt b{ display:block; font-family:'Cormorant Garamond', serif; font-size:16px; font-weight:500; line-height:1.1; }
+  .style-pics .sty-txt .sty-price{ display:block; margin-top:2px; font-size:11px; opacity:.75; }
+  .sty-flag{ position:absolute; top:6px; left:6px; padding:3px 7px; border-radius:999px; background:var(--pink); color:#241318; font-size:8.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  .style-pics .length-btn.sty-box.selected{ background:var(--panel); border-color:var(--pink); box-shadow:0 0 0 1px var(--pink); color:var(--cream); }
+
+  /* Sew-In / Quick Weave page, three steps */
+  .svc-head-sub{ margin:4px 0 10px; font-size:13px; line-height:1.55; color:var(--muted); }
+  .svc-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .svc-chips span{ padding:5px 11px; border:1px solid var(--line); border-radius:999px; font-size:11.5px; color:var(--cream); }
+  .svc-chips span:last-child{ border-color:var(--pink); color:var(--pink-text); }
+  .svc-step{ margin:0 0 10px; font-size:10.5px; font-weight:600; letter-spacing:.24em; text-transform:uppercase; color:var(--gold); }
+  .sty-hair{ position:absolute; left:8px; bottom:calc(128px + 8px); padding:3px 8px; border-radius:999px; background:rgba(23,18,20,.82); color:#F7C6DA; font-size:9px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; }
+  .see-all{ display:block; width:100%; margin:10px 0 0; padding:12px; border:1px dashed var(--line); border-radius:2px; background:transparent; color:var(--pink-text); font-family:'Work Sans', sans-serif; font-size:12.5px; cursor:pointer; }
+  .hair-choice{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .hc-box{ display:flex; flex-direction:column; justify-content:center; min-height:86px; padding:14px; border:1px solid var(--line); border-radius:3px; cursor:pointer; background:linear-gradient(135deg, #2F2328 0%, #1E181B 70%); transition:border-color .2s ease; }
+  .hc-box b{ font-family:'Cormorant Garamond', serif; font-size:19px; font-weight:500; line-height:1.15; color:var(--cream); }
+  .hc-box span{ margin-top:4px; font-size:12px; color:var(--pink-text); }
+  .hc-box:hover{ border-color:var(--pink); }
+  .hc-box.selected{ border-color:var(--pink); box-shadow:0 0 0 1px var(--pink); background:linear-gradient(135deg, #6B3550 0%, #3A2530 70%); }
+
+  /* pop-up notification */
+  #announce-root{ position:fixed; top:0; left:0; right:0; z-index:90; pointer-events:none; }
+  .ann-pop{ pointer-events:auto; position:relative; max-width:420px; margin:10px auto 0; width:calc(100% - 24px); padding:14px 40px 12px 16px; border-radius:14px; background:#F8E1EA; color:#2B1B20; box-shadow:0 14px 40px rgba(23,18,20,.35); transform:translateY(-140%); opacity:0; transition:transform .55s cubic-bezier(.2,.9,.25,1.1), opacity .4s ease; font-family:'Work Sans', sans-serif; }
+  .ann-pop.in{ transform:none; opacity:1; }
+  .ann-row + .ann-row{ margin-top:10px; padding-top:10px; border-top:1px solid rgba(169,92,128,.2); }
+  .ann-tag{ display:block; margin:0 0 3px; font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:#A95C80; }
+  .ann-pop p{ margin:0; font-size:13.5px; line-height:1.45; }
+  .ann-pop s{ opacity:.55; }
+  .ann-pop b{ color:#8E2E5C; }
+  .ann-x{ position:absolute; top:6px; right:8px; width:30px; height:30px; border:none; background:transparent; color:#7D636A; font-size:22px; line-height:1; cursor:pointer; }
+  @media (prefers-reduced-motion: reduce){ .ann-pop{ transition:none; } }
+
+  /* holiday prices */
+  s.was{ opacity:.55; font-weight:400; margin-right:2px; text-decoration-thickness:1px; }
+  .svc-chips span.chip-holiday{ background:var(--pink); border-color:var(--pink); color:#241318; font-weight:600; }
+
+  /* looks: big video + bubbles */
+  .look-feat{ border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--panel); }
+  .look-feat.on{ border-color:var(--pink); box-shadow:0 0 0 1px var(--pink); }
+  .lf-media{ position:relative; aspect-ratio:4/5; max-height:62vh; margin:0 auto; background:linear-gradient(160deg, #4A2C3B 0%, #2B1D24 100%); overflow:hidden; }
+  .lf-media video, .lf-media img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .lf-media .sty-flag{ top:10px; right:10px; left:auto; }
+  .lf-body{ padding:12px 14px 14px; }
+  .lf-txt{ display:flex; flex-direction:column; gap:3px; margin-bottom:12px; }
+  .lf-txt b{ font-family:'Cormorant Garamond', serif; font-size:24px; font-weight:500; line-height:1.1; color:var(--cream); }
+  .look-feat .lc-pick{ display:block; width:100%; margin:0; }
+  .lb-head{ margin:14px 0 8px; font-size:11px; letter-spacing:.06em; color:var(--muted); }
+  .look-bubbles{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px 6px; }
+  @media (min-width:700px){ .look-bubbles{ grid-template-columns:repeat(7, minmax(0, 1fr)); } }
+  .lb{ display:flex; flex-direction:column; align-items:center; gap:5px; padding:0; border:none; background:none; cursor:pointer; font-family:'Work Sans', sans-serif; }
+  .lb-ring{ position:relative; width:62px; height:62px; border-radius:50%; padding:2px; border:2px solid var(--line); overflow:hidden; display:block; transition:border-color .2s ease; }
+  .lb-ring img{ width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:center 22%; display:block; transform:scale(1.45); transform-origin:center 28%; filter:brightness(.82) saturate(.95); }
+  .lb.cur .lb-ring img, .lb.picked .lb-ring img{ filter:none; }
+  .lb-empty{ display:flex; width:100%; height:100%; border-radius:50%; align-items:center; justify-content:center; background:linear-gradient(160deg, #4A2C3B 0%, #2B1D24 100%); color:rgba(247,198,218,.7); font-size:18px; }
+  .lb-play{ position:absolute; right:2px; bottom:2px; width:18px; height:18px; border-radius:50%; background:rgba(23,18,20,.8); color:#F7C6DA; font-size:8px; display:flex; align-items:center; justify-content:center; }
+  .lb-name{ font-size:10.5px; line-height:1.2; color:var(--muted); text-align:center; max-width:76px; }
+  .lb.cur .lb-ring{ border-color:var(--pink-text); }
+  .lb.cur .lb-name{ color:var(--cream); }
+  .lb.picked .lb-ring{ border-color:var(--pink); box-shadow:0 0 0 2px var(--pink); }
+  .lb.picked .lb-name::before{ content:"✓ "; color:var(--pink-text); }
+
+  /* looks carousel (videos) */
+  .look-car{ margin:0 -4px; }
+  .look-track{ display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding:2px 4px 6px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .look-track::-webkit-scrollbar{ display:none; }
+  .lc-slide{ flex:0 0 82%; max-width:340px; scroll-snap-align:center; display:flex; flex-direction:column; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:var(--panel); }
+  .lc-slide.on{ border-color:var(--pink); box-shadow:0 0 0 1px var(--pink); }
+  .lc-media{ position:relative; aspect-ratio:4/5; background:linear-gradient(160deg, #4A2C3B 0%, #2B1D24 100%); overflow:hidden; }
+  .lc-media video, .lc-media img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .lc-empty{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:34px; color:rgba(247,198,218,.6); }
+  .lc-count{ position:absolute; right:10px; bottom:10px; padding:3px 8px; border-radius:999px; background:rgba(23,18,20,.7); color:#F4EAE5; font-size:10.5px; letter-spacing:.06em; }
+  .lc-hair{ position:absolute; left:10px; bottom:10px; padding:3px 8px; border-radius:999px; background:rgba(23,18,20,.82); color:#F7C6DA; font-size:9.5px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; }
+  .lc-media .sty-flag{ top:10px; right:10px; left:auto; }
+  .lc-txt{ display:flex; flex-direction:column; gap:3px; padding:12px 14px 4px; min-height:84px; }
+  .lc-txt b{ font-family:'Cormorant Garamond', serif; font-size:22px; font-weight:500; line-height:1.1; color:var(--cream); }
+  .lc-desc{ font-size:12.5px; line-height:1.4; color:var(--muted); }
+  .lc-price{ font-size:13px; color:var(--pink-text); }
+  .lc-pick{ margin:10px 14px 14px; padding:12px; border:1px solid var(--pink); border-radius:2px; background:transparent; color:var(--pink-text); font-family:'Work Sans', sans-serif; font-size:11.5px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; cursor:pointer; }
+  .lc-pick.on{ background:var(--pink); color:#241318; }
+  .lc-hint{ margin:6px 0 0; text-align:center; font-size:11.5px; color:var(--muted); }
+
+  /* calmer "picked" look on the Sew-In page: no neon pink outlines or glow, just a soft cream edge and a check */
+  body .hc-box, body .hc-box.selected{ box-shadow:none; }
+  body .hc-box{ background:rgba(255,255,255,.02); }
+  body .hc-box:hover{ border-color:rgba(244,234,229,.35); }
+  body .hc-box.selected{ background:rgba(255,255,255,.06); border-color:rgba(244,234,229,.55); }
+  body .hc-box.selected b::before{ content:"✓ "; font-family:'Work Sans', sans-serif; font-size:15px; color:var(--cream); }
+  body .hc-box span{ color:var(--muted); }
+  body .look-feat.on{ border-color:rgba(244,234,229,.45); box-shadow:none; }
+  body .lc-pick{ border-color:rgba(244,234,229,.4); color:var(--cream); }
+  body .lc-pick.on{ background:rgba(255,255,255,.08); border-color:rgba(244,234,229,.55); color:var(--cream); }
+  body .lb.cur .lb-ring{ border-color:rgba(244,234,229,.6); }
+  body .lb.picked .lb-ring{ border-color:rgba(244,234,229,.85); box-shadow:none; }
+  body .lb.picked .lb-name::before{ color:var(--cream); }
+  body .opt.tier.selected{ background:rgba(255,255,255,.06) !important; border-color:rgba(244,234,229,.55) !important; color:var(--cream) !important; box-shadow:none !important; }
+  body .opt.tier.selected *{ color:var(--cream) !important; }
+  body .opt.tier.selected .opt-name::before{ content:"✓ "; }
+
+  /* service picker: menu list */
+  .svc-menu{ border-top:1px solid rgba(244,234,229,.12); }
+  .svc-item{ display:flex; align-items:center; gap:12px; width:100%; padding:16px 6px; border:none; border-bottom:1px solid rgba(244,234,229,.12); background:transparent; color:var(--cream); text-align:left; cursor:pointer; font-family:'Work Sans', sans-serif; transition:background .2s ease; }
+  .svc-item:hover, .svc-item:active{ background:rgba(255,255,255,.03); }
+  .svc-item-txt{ flex:1; min-width:0; }
+  .svc-item-txt b{ display:block; font-family:'Cormorant Garamond', serif; font-size:23px; font-weight:500; line-height:1.15; color:var(--cream); }
+  .svc-item-txt span{ display:block; margin-top:2px; font-size:12px; color:var(--muted); }
+  .svc-item-price{ font-size:12.5px; color:var(--pink-text); white-space:nowrap; }
+  .svc-item-go{ font-size:20px; color:var(--muted); }
+  /* two columns of bordered boxes: name on one line, short line under it, price at the bottom */
+  .svc-menu{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; border-top:none; }
+  .svc-item{ position:relative; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:4px; padding:12px 12px 12px 12px; border:1px solid rgba(244,234,229,.22); border-radius:8px; }
+  .svc-item:hover, .svc-item:active{ border-color:var(--pink); }
+  .svc-item-txt{ flex:none; width:100%; }
+  .svc-item-txt b{ font-size:18px; white-space:nowrap; }
+  .svc-item-txt span{ font-size:11px; line-height:1.35; }
+  .svc-item-price{ margin-top:auto; font-size:11.5px; }
+  .svc-item-go{ position:absolute; right:10px; bottom:9px; top:auto; transform:none; font-size:16px; }
+  @media (min-width:700px){ .svc-menu{ gap:14px; } .svc-item{ padding:16px 24px 16px 16px; } .svc-item-txt b{ font-size:23px; } .svc-item-txt span{ font-size:12px; } .svc-item-price{ font-size:12.5px; } }
+
+  /* smaller, softer buttons on the Sew-In / Quick Weave page (no grey blocks) */
+  .lf-meta{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:2px; }
+  .lf-bundles{ padding:3px 9px; border:1px solid rgba(244,234,229,.25); border-radius:999px; font-size:11px; color:var(--cream); }
+  body .look-feat .lc-pick{ display:inline-flex; width:auto; margin:0; padding:9px 18px; border-radius:999px; font-size:11px; letter-spacing:.14em; background:transparent; border:1px solid rgba(244,234,229,.45); color:var(--cream); }
+  body .look-feat .lc-pick.on{ background:var(--pink); border-color:var(--pink); color:#241318; }
+  .hair-choice{ display:flex; gap:0; padding:4px; border:1px solid rgba(244,234,229,.2); border-radius:999px; }
+  .hc-seg{ flex:1; padding:10px 8px; border:none; border-radius:999px; background:transparent; color:var(--cream); font-family:'Work Sans', sans-serif; font-size:13px; cursor:pointer; transition:background .2s ease, color .2s ease; }
+  .hc-seg.on{ background:var(--pink); color:#241318; font-weight:600; }
+  .hc-note{ margin:8px 2px 0; font-size:12.5px; line-height:1.5; color:var(--muted); }
+  .hc-note b{ color:var(--cream); font-weight:600; }
+  .hc-boxes{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+  .hc-boxes .sty-box b{ font-size:16.5px; }
+  /* hair packages: simple rows with a little circle, filled when picked */
+  body .opt.tier{ position:relative; padding:12px 14px 12px 40px; background:transparent; }
+  body .opt.tier::before{ content:""; position:absolute; left:14px; top:16px; width:14px; height:14px; border-radius:50%; border:1.5px solid rgba(244,234,229,.45); }
+  body .opt.tier.selected{ background:transparent !important; border-color:rgba(244,234,229,.35) !important; }
+  body .opt.tier.selected::before{ border-color:var(--pink); background:radial-gradient(circle, var(--pink) 45%, transparent 50%); }
+  body .opt.tier.selected .opt-name::before{ content:none; }
+  body .opt.tier.selected .opt-price{ color:var(--pink-text) !important; }
+
+  /* Sew-In page: the small "Already have a sew-in in?" Refresh link */
+  .svc-refresh{ display:flex; align-items:center; gap:12px; width:100%; margin:14px 0 4px; padding:11px 14px; border:1px solid rgba(244,234,229,.22); border-radius:8px; background:transparent; color:var(--cream); text-align:left; cursor:pointer; font-family:'Work Sans', sans-serif; transition:border-color .2s ease; }
+  .svc-refresh:hover, .svc-refresh:active{ border-color:var(--pink); }
+  .sr-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+  .sr-txt span{ font-size:11.5px; color:var(--muted); }
+  .sr-txt b{ font-family:'Cormorant Garamond', serif; font-size:19px; font-weight:500; color:var(--cream); }
+  .sr-price{ font-size:12.5px; color:var(--pink-text); white-space:nowrap; }
+
+  /* looks: Reels-style grid */
+  .reels{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-flow:row dense; gap:12px 10px; }
+  @media (min-width:700px){ .reels{ grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+  .reel{ display:flex; flex-direction:column; gap:3px; padding:0; border:none; background:none; color:var(--cream); text-align:left; cursor:pointer; font-family:'Work Sans', sans-serif; }
+  .reel-media{ position:relative; display:block; aspect-ratio:3/4; border-radius:8px; overflow:hidden; border:1px solid rgba(244,234,229,.15); background:linear-gradient(160deg, #4A2C3B 0%, #2B1D24 100%); }
+  .reel-media img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 25%; }
+  .reel:hover .reel-media, .reel:active .reel-media{ border-color:var(--pink); }
+  .reel.picked .reel-media{ border:2px solid var(--pink); }
+  .reel-play{ position:absolute; right:8px; top:8px; width:22px; height:22px; border-radius:50%; background:rgba(23,18,20,.7); color:#F4EAE5; font-size:9px; display:flex; align-items:center; justify-content:center; }
+  .reel-check{ position:absolute; left:8px; bottom:8px; padding:3px 9px; border-radius:999px; background:var(--pink); color:#241318; font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
+  .reel-name{ margin-top:4px; font-family:'Cormorant Garamond', serif; font-size:18px; font-weight:500; line-height:1.1; }
+  .reel-sub{ font-size:11px; color:var(--muted); min-height:14px; }
+  .reel-open{ grid-column:1 / -1; }
+  .reel-play{ width:auto; min-width:22px; padding:0 6px; border-radius:999px; gap:3px; }
+  .reel-open{ position:relative; }
+  .lf-tile-name{ margin:0; padding:12px 14px 10px 54px; font-family:'Cormorant Garamond', serif; font-size:22px; color:var(--cream); }
+  .lf-strip{ position:relative; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .lf-strip::-webkit-scrollbar{ display:none; }
+  .lf-slide{ position:relative; flex:0 0 100%; scroll-snap-align:center; }
+  .reel-open > .reel-x{ z-index:2; }
+  .lf-count{ position:absolute; right:10px; bottom:10px; padding:3px 9px; border-radius:999px; background:rgba(23,18,20,.75); color:#F4EAE5; font-size:10.5px; letter-spacing:.06em; pointer-events:none; }
+  .reel-x{ position:absolute; top:8px; left:8px; width:32px; height:32px; border:none; border-radius:50%; background:rgba(23,18,20,.7); color:#F4EAE5; font-size:20px; line-height:1; cursor:pointer; }
+
+  /* Sew-In / Quick Weave: style word boxes, with that style's videos opening under the box */
+  .sty-boxes{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-flow:row dense; gap:10px; }
+  .sty-box{ display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:12px; border:1px solid rgba(244,234,229,.22); border-radius:8px; background:transparent; color:var(--cream); text-align:left; cursor:pointer; font-family:'Work Sans', sans-serif; transition:border-color .2s ease; }
+  .sty-box:hover, .sty-box:active{ border-color:var(--pink); }
+  .sty-box.on{ border-color:var(--pink); box-shadow:0 0 0 1px var(--pink); }
+  .sty-box b{ font-family:'Cormorant Garamond', serif; font-size:19px; font-weight:500; line-height:1.1; white-space:nowrap; }
+  .sty-box-sub{ font-size:11px; line-height:1.35; color:var(--muted); }
+  .sty-box-price{ margin-top:auto; padding-top:2px; font-size:11.5px; color:var(--pink-text); }
+  .sty-row-wrap{ grid-column:1 / -1; margin:2px 0 6px; }
+  .sty-row:not(.kept){ animation:styRowIn .28s ease-out; }
+  @keyframes styRowIn{ from{ opacity:0; transform:translateY(-8px); } to{ opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce){ .sty-row:not(.kept){ animation:none; } }
+  .sty-row{ display:flex; flex-direction:column; gap:10px; }
+  .sr-card{ display:flex; gap:12px; align-items:stretch; padding:10px; border:1px solid rgba(244,234,229,.15); border-radius:8px; }
+  .sr-card.on{ border-color:var(--pink); }
+  .sr-media{ position:relative; flex:0 0 42%; aspect-ratio:3/4; border-radius:6px; overflow:hidden; background:linear-gradient(160deg, #4A2C3B 0%, #2B1D24 100%); }
+  .sr-media video, .sr-media img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 25%; }
+  .sr-media .lc-hair{ left:6px; bottom:6px; font-size:8.5px; }
+  .sr-body{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:2px 0; }
+  .sr-card b{ font-family:'Cormorant Garamond', serif; font-size:20px; font-weight:500; line-height:1.1; color:var(--cream); }
+  .sr-desc{ font-size:11.5px; line-height:1.4; color:var(--muted); }
+  .sr-card .sr-price{ font-size:12px; color:var(--pink-text); white-space:normal; }
+  .sr-pick{ margin-top:auto; padding:7px 16px; border-radius:999px; border:1px solid rgba(244,234,229,.45); background:transparent; color:var(--cream); font-family:'Work Sans', sans-serif; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; }
+  .sr-pick.on{ background:var(--pink); border-color:var(--pink); color:#241318; }
+  .sty-row-hint{ margin:6px 0 0; font-size:11px; color:var(--muted); }
+
   /* checkout: the Luxury Care Kit card */
   .kit-card{ margin:16px 0 20px; border:1px solid var(--line); border-radius:3px; background:var(--panel); overflow:hidden; transition:border-color .3s ease; }
   .kit-card.chosen{ border-color:var(--pink); }
@@ -938,6 +1153,18 @@
   .svc-empty{ text-align:center; color:var(--muted); font-size:13.5px; padding:30px 10px; }
   .svc-inline{ border:none; background:none; padding:0; font:inherit; color:var(--pink-text); text-decoration:underline; cursor:pointer; }
 
+  /* Shop Hair: "get this look" card */
+  .shop-look{ display:flex; gap:14px; margin:0 0 16px; padding:12px; border:1px solid var(--line); border-radius:8px; background:var(--panel); }
+  .shop-look.on{ border-color:var(--pink); }
+  .shop-look img{ flex:0 0 38%; width:38%; aspect-ratio:4/5; object-fit:cover; border-radius:6px; display:block; }
+  .sl-body{ display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; }
+  .sl-tag{ font-size:9.5px; font-weight:600; letter-spacing:.22em; text-transform:uppercase; color:var(--pink-text); }
+  .sl-body b{ font-family:'Cormorant Garamond', serif; font-size:23px; font-weight:500; line-height:1.1; color:var(--cream); }
+  .sl-body p{ margin:0; font-size:12.5px; line-height:1.45; color:var(--muted); }
+  .sl-meta{ padding:3px 9px; border:1px solid rgba(244,234,229,.25); border-radius:999px; font-size:11px; color:var(--cream); }
+  .sl-btn{ margin-top:auto; padding:9px 16px; border-radius:999px; border:1px solid rgba(244,234,229,.45); background:transparent; color:var(--cream); font-family:'Work Sans', sans-serif; font-size:11px; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; }
+  .sl-btn.on{ background:var(--pink); border-color:var(--pink); color:#241318; }
+
   /* Shop Hair: the three-step "how ordering works" note */
   .shop-steps{ margin:18px 4px; padding:16px 0; border-top:1px solid var(--gold-line); border-bottom:1px solid var(--gold-line); }
   .shop-steps-title{ font-size:10.5px; font-weight:600; letter-spacing:0.24em; text-transform:uppercase; color:var(--gold); margin-bottom:8px; text-align:center; }
@@ -1065,11 +1292,11 @@ const CORNROW_OPTIONS = [
 
 const TREATMENTS = [
   { key:"washdc", name:"Wash & deep condition", unavailable:true },
-  { key:"massage", name:"Hair massage", price:60 },
+  { key:"massage", name:"Hair massage", price:60, unavailable:true },   // paused: delete ", unavailable:true" to turn it back on
 ];
 
-const RAW_HUMAN_TEXTURES = ["straight","body wave","deep wave","water wave","cambodian wavy (raw)","indian wavy","burmese curly","eurasian curly","vietnamese curly","loose deep wave","afro curly","bone straight","indian curly","kinky curly","kinky straight","yaki straight","loose wave","natural wave"];
-const SYNTHETIC_TEXTURES = ["kinky curly","deep wave","water wave","body wave","straight","yaki straight"];
+const RAW_HUMAN_TEXTURES = ["straight","body wave","kinky straight","kinky curly"];
+const SYNTHETIC_TEXTURES = ["straight","body wave","kinky curly"];
 
 // Groups a flat texture list into a handful of labeled buckets so the dropdown isn't one
 // long overwhelming list. Add new textures to a bucket here, or to RAW_ONLY_TEXTURES below
@@ -1083,7 +1310,7 @@ const TEXTURE_GROUPS = {
 const TEXTURE_GROUP_LABELS = { straight: "Straight", bodywave: "Bodywave", curly: "Curly", kinky: "Kinky" };
 // Raw-specific textures not yet sorted into the buckets above — waiting on the finalized
 // raw texture list, so these stay in their own group instead of getting lumped into Bodywave.
-const RAW_ONLY_TEXTURES = ["cambodian wavy (raw)"];
+const RAW_ONLY_TEXTURES = [];
 
 // Turns a flat texture list (RAW_HUMAN_TEXTURES or SYNTHETIC_TEXTURES) into grouped
 // <optgroup> option HTML, in Straight → Bodywave → Curly → Kinky → Raw order.
@@ -1100,7 +1327,14 @@ function textureOptionsHTML(list, selected){
 }
 const CROCHET_PRICES = { own:75, stylist:100 };
 
+// Sew-In Refresh: tighten up an install that's already in. About 1 hour.
+const REFRESH = { price:75, includes:["Re-sew any loose tracks", "Blend or press your leave-out", "Restyle your bundles (flat iron or curls)"] };
+const REFRESH_BY = ["Yes, you did it", "No, someone else did"];
+
 // Takedowns — removal only. Client must come with the install already washed and fully dry.
+// Takedown quick questions: tap an answer, no photos or hair check-in needed.
+const TAKEDOWN_FOR = ["It's time, my install is due", "I'm getting a new install right after", "Giving my hair a break", "Something's bothering me (itching, tension, shedding)"];
+const TAKEDOWN_BY = ["Yes, you did it", "No, someone else did"];
 const TAKEDOWNS = [
   { key:"thread", name:"Thread & Track Removal", price:40, desc:"Thread and tracks removed; your braid-down stays in. Braid removal and detangling not included." },
   { key:"full", name:"Full Sew-In Takedown", price:55, desc:"Thread and tracks removed, then your braid-down is taken out. Detangling and wash not included." },
@@ -1386,13 +1620,14 @@ let LATEST_BOOKABLE_TIME = "20:00";   // last start time (your admin's hours can
 // About how long an appointment takes, in minutes, so clients only see start times that finish inside your hours.
 // Services not listed here can start any time in your hours. Shown to clients as "approx.".
 // Start times are checked against the longer end of each range, so you're never booked into running late.
-const SERVICE_MINUTES = { si: 210, qw: 180 };      // Sew-In 3:30 hrs, Quick Weave up to 3:00 hrs
-const SERVICE_TIME_LABEL = { si: "3:30 hrs approx.", qw: "2:30–3:00 hrs approx." };   // what clients see
+const SERVICE_MINUTES = { si: 210, qw: 180, refresh: 60 };      // Sew-In 3:30 hrs, Quick Weave up to 3:00 hrs
+const SERVICE_TIME_LABEL = { si: "3:30 hrs approx.", qw: "2:30–3:00 hrs approx.", refresh: "1 hr approx." };   // what clients see
 // This booking's length (null = not timed).
 function bookingMinutes(){ return SERVICE_MINUTES[state.category] || null; }
 // The same, worked out from a booked service's name (for rescheduling from the appointment page).
 function minutesForService(name){
   const t = String(name || '');
+  if(/refresh/i.test(t)) return SERVICE_MINUTES.refresh;
   if(/sew-?in/i.test(t)) return SERVICE_MINUTES.si;
   if(/quick ?weave/i.test(t)) return SERVICE_MINUTES.qw;
   return null;
@@ -1791,7 +2026,8 @@ let state = {
   crochetHairSource: null, crochetConfirmed: false, crochetDetails: "",
   bundleQty: 1, bundleDetails: "", bundleTexture: "", bundleHairSource: "", bundleKitUpgrade: false,
   customDetails: "",
-  takedownKey: null, takedownWashConfirmed: false,
+  refreshBy: "", refreshNote: "",
+  takedownKey: null, takedownWashConfirmed: false, takedownFor: "", takedownBy: "", takedownNote: "",
   inqName: "", inqEmail: "", inqPhone: "", inqAbout: "", inqMsg: "", inqBusy: false, inqDone: false, inqErr: "",
   fbRating: 0, fbAgain: "", fbService: "", fbEnjoyed: "", fbImprove: "", fbShare: false, fbBusy: false, fbDone: false, fbErr: "",
   showQuizPrompt: true, quizStep: 0, quizAnswers: {}, quizName: "", fabEntered: false, landingMenu: false,
@@ -1869,7 +2105,7 @@ function goBack(){
 // What has to be filled in on the first step before checkout makes sense.
 function stepOneError(){
   const c = state.category;
-  if(c === 'si' && state.style === 'custom' && (!state.customStyle || (state.customStyle === 'own' && !(state.customStyleText || '').trim()))) return "Please pick your custom style (flipover, hybrid) or describe your own.";
+  if(c === 'si' && state.style === 'custom' && (!state.customStyle || (state.customStyle === 'own' && !(state.customStyleText || '').trim()))) return "Please pick your style, or describe your own.";
   if((c === 'qw' || c === 'si') && state.tierKey && state.tierKey !== 'service' && !state.installTexture) return "Please choose a texture for your hair.";
   if((c === 'qw' || c === 'si') && currentTier() && currentTier().lengths && state.pkgLengths.length < tierBundles(currentTier())) return `Please pick the length for each of your ${tierBundles(currentTier())} bundles (tap a length once per bundle).`;
   if(c === 'crochet'){
@@ -1877,6 +2113,9 @@ function stepOneError(){
     if(!(state.crochetDetails || '').trim()) return "Please tell me about the crochet style you want (pattern, length, color, etc).";
   }
   if(c === 'bundles' && !(state.bundleDetails || '').trim()) return "Please describe the type/brand/length of bundles you want.";
+  if(c === 'refresh' && !state.refreshBy) return "Please tell me if I did your install.";
+  if(c === 'takedown' && !state.takedownFor) return "Please tell me what the takedown is for.";
+  if(c === 'takedown' && !state.takedownBy) return "Please tell me if I did your install.";
   if(c === 'takedown' && !state.takedownWashConfirmed) return "Please confirm your hair will be washed and fully dry before your takedown.";
   if(c === 'custom' && !(state.customDetails || '').trim()) return "Please describe the style you want, or paste a link/photo reference.";
   if(c === 'treatments' && state.treatmentGroupSize > 1){
@@ -1910,6 +2149,7 @@ function checkoutSummaryHTML(){
   </div>`;
 }
 function continueHTML(){
+  if(state.bookStep !== 'checkout' && (state.category === 'si' || state.category === 'qw')) return svcPinHTML();
   if(!serviceChosen() || state.bookStep === 'checkout') return '';
   return `<div class="card">${state.error ? `<div class="error-text" style="margin:0 0 10px;">${state.error}</div>` : ''}<button type="button" class="submit-btn" style="margin-top:0;" data-action="to-checkout">Continue to checkout</button></div>`;
 }
@@ -1931,14 +2171,15 @@ function lenPickerHTML(picks, max, addAct, who){
 function bundleLengthText(){ return state.bundleLengths && state.bundleLengths.length ? ', lengths: ' + lenSummary(state.bundleLengths) : ''; }
 
 function resetSelection(){
-  state.style="traditional"; state.customStyle=""; state.customStyleText="";
+  state.style="traditional"; state.customStyle=""; state.customStyleText=""; state.styleLook=""; state.lookView=""; state.hairBuy=false; state.looksAll=false;
   state.tierKey=null; state.length=null; state.lengthIn=null; state.addBundleCount=0; state.addons={};
   state.braidStyle=null; state.braidSize=null; state.ownHair=null; state.braidBoho=false; state.braidHairPacks=1;
   state.cornrowKey=null; state.treatmentKeys={};
   state.crochetHairSource=null; state.crochetConfirmed=false; state.crochetDetails="";
   state.bundleQty=1; state.bundleDetails=""; state.bundleTexture=""; state.bundleHairSource=""; state.bundleKitUpgrade=false;
   state.customDetails="";
-  state.takedownKey=null; state.takedownWashConfirmed=false;
+  state.refreshBy=""; state.refreshNote="";
+  state.takedownKey=null; state.takedownWashConfirmed=false; state.takedownFor=""; state.takedownBy=""; state.takedownNote="";
   state.squeezeIn=false;
   state.bookStep="service"; state.pkgLengths=[]; state.bundleLengths=[]; state.longerOpen=false;
   state.installTexture="";
@@ -1956,6 +2197,8 @@ function render(){
   const pageBg = state.view === "model" ? "#FCE6E9" : isLight ? "#F8F3EF" : "#171214";      // the model call matches your flyer
   document.documentElement.style.background = pageBg;
   document.body.style.background = pageBg;
+  const keptRow = document.querySelector('.sty-row');   // the open looks row: kept as-is so its videos don't reload
+  if(keptRow) keptRow.dataset.sl = keptRow.scrollLeft;
   if(state.view === "landing") app.innerHTML = renderLanding();
   else if(state.view === "book") app.innerHTML = renderBook();
   else if(state.view === "bundles") app.innerHTML = renderBundles();
@@ -1980,6 +2223,14 @@ function render(){
   document.body.style.overflow = (state.quizOpen || (state.view==='gallery' && state.galleryOpen != null)) ? 'hidden' : '';
   saveQuizProgress();
   savePage();
+  keepLooksRow(keptRow);
+  lookCarouselAfterRender();
+  // the announcement bar sits above every client page (not the admin)
+  let ann = document.getElementById('announce-root');
+  if(!ann){ ann = document.createElement('div'); ann.id = 'announce-root'; document.body.insertBefore(ann, document.body.firstChild); }
+  const showAnn = state.view !== 'admin' && state.view !== 'admin-gate';
+  const annHTML = showAnn ? announceHTML() : '';
+  if(ann.getAttribute('data-html') !== annHTML){ ann.innerHTML = annHTML; ann.setAttribute('data-html', annHTML); announceTick(); }
   // The floating button lives outside #app so re-renders don't restart its pop-up animation.
   let fabRoot = document.getElementById('fab-root');
   if(!fabRoot){ fabRoot = document.createElement('div'); fabRoot.id = 'fab-root'; document.body.appendChild(fabRoot); }
@@ -2056,6 +2307,7 @@ function serviceChosen(){
   if(state.category==='bundles') return true;
   if(state.category==='custom') return true;
   if(state.category==='takedown') return !!state.takedownKey;
+  if(state.category==='refresh') return true;
   if(state.category==='consult') return true;
   return false;
 }
@@ -2089,6 +2341,8 @@ function computeBaseTotal(){
     }
   } else if(state.category==='bundles'){
     total = null; // priced after catalog/quote, not a fixed number
+  } else if(state.category==='refresh'){
+    total += REFRESH.price;
   } else if(state.category==='takedown'){
     const t = TAKEDOWNS.find(t=>t.key===state.takedownKey);
     if(t) total += t.price;
@@ -2239,8 +2493,10 @@ function serviceLabelText(){
     if(tier.lengths && state.pkgLengths && state.pkgLengths.length) s += `, bundle lengths: ${lenSummary(state.pkgLengths)}`;
     if(state.style === 'fulani') s += ` (Fulani styling)`;
     else if(state.style === 'versatile' && VERSATILE_SURCHARGE[state.category]) s += ` (Versatile styling)`;
-    else if(state.style === 'custom' && state.category === 'si') s += ` (${state.customStyle==='flipover' ? 'Flipover sew-in' : state.customStyle==='hybrid' ? 'Hybrid sew-in' : (state.customStyleText.trim() ? 'Custom styling: ' + state.customStyleText.trim() : 'Custom styling')})`;
+    else if(state.style === 'custom' && state.category === 'si') s += ` (${state.customStyle==='flipover' ? 'Flipover sew-in' : state.customStyle==='hybrid' ? 'Hybrid sew-in' : state.customStyle==='closure' ? 'Closure sew-in' : (state.customStyleText.trim() ? 'Custom styling: ' + state.customStyleText.trim() : 'Custom styling')})`;
     if(state.length) s += `, +${state.addBundleCount} bundle(s) @ ${(EXTRA_LENGTHS.find(x => x.key === state.lengthIn) || { label: state.length }).label}`;
+    const look = (STYLE_LOOKS[state.category] || []).find(x => x.id === state.styleLook);
+    if(look && look.custom !== 'own') s += ` · look: ${look.name}${look.sub ? ' (' + look.sub + ')' : ''}`;
     return s;
   }
   if(state.category==='braids'){
@@ -2260,9 +2516,13 @@ function serviceLabelText(){
     return `Bundle purchase only — ${state.bundleHairSource||'hair type not specified'}, qty ${state.bundleQty}${bundleLengthText()}, texture: ${state.bundleTexture||'not specified'} — ${state.bundleDetails}`;
   }
   if(state.category==='custom') return `Custom style request (approval-based) — ${state.customDetails}`;
+  if(state.category==='refresh'){
+    const note = (state.refreshNote || '').trim();
+    return `Sew-In Refresh — re-sew loose tracks, blend leave-out, restyle${state.refreshBy ? ' · installed by me: ' + (state.refreshBy.startsWith('Yes') ? 'yes' : 'no, another stylist') : ''}${note ? ' · ' + note : ''}`;
+  }
   if(state.category==='takedown'){
     const t = TAKEDOWNS.find(t=>t.key===state.takedownKey);
-    return t ? `Takedown — ${t.name} (client confirmed hair will be washed & dry: ${state.takedownWashConfirmed?'yes':'no'})` : '';
+    return t ? `Takedown — ${t.name}${state.takedownFor ? ' · for: ' + state.takedownFor : ''}${state.takedownBy ? ' · installed by me: ' + (state.takedownBy.startsWith('Yes') ? 'yes' : 'no, another stylist') : ''} (client confirmed hair will be washed & dry: ${state.takedownWashConfirmed?'yes':'no'})` : '';
   }
   if(state.category==='consult') return `Consultation`;
   return '';
@@ -2326,6 +2586,16 @@ function serviceBlock(key){
 
 // ---- Regular clients: type your name + the code I gave you, and your regular installation-only price shows up ----
 // The code is checked by my Sheet (action=regularCheck), never in this page, so it can't be read from the site's code.
+// Holiday special: the regular price shows crossed out next to today's price until HOLIDAY.until.
+// Today's price still comes from your admin (Prices); this only adds the crossed-out regular price.
+const HOLIDAY = { until:"2026-12-31", label:"Holiday special", reg:{ si:{ service:175 } } };
+function holidayOn(){ return liveToday() <= HOLIDAY.until; }
+function regPrice(cat, key){ const r = holidayOn() && (HOLIDAY.reg[cat] || {})[key]; return r || 0; }
+// "$120" or "<s>$175</s> $120" for an installation-based price (+ any styling fee)
+function priceWithReg(cat, now, fee){
+  const r = regPrice(cat, 'service');
+  return r && r > now - (fee || 0) ? `<s class="was">${money(r + (fee || 0))}</s> ${money(now)}` : money(now);
+}
 function tierPrice(t){
   return (state.regular && state.category === 'si' && t.key === 'service') ? state.regular.rate : t.price;
 }
@@ -2345,6 +2615,7 @@ function regularPanelHTML(){
 
 const CATEGORIES = [
   { key:'si', name:'Sew-In' },
+  { key:'refresh', name:'Sew-In Refresh', hidden:true },   // lives on the Sew-In page, not the main list
   { key:'cornrows', name:'Cornrows' },
   { key:'qw', name:'Quick Weave' },
   { key:'braids', name:'Braids & Twists' },
@@ -2361,16 +2632,198 @@ const CAT_TILES = {
   braids:{ img:"photos/sew-in-fulani-braids.jpg", sub:"Box braids, twists + more" },
   cornrows:{ img:"photos/cornrows-straight-back.jpg", pos:"center 35%", sub:"Plus braid downs" },
   crochet:{ sub:"Installed over a braid-down" },
-  treatments:{ sub:"Care for your natural hair" },
+  refresh:{ sub:"Tighten + restyle your sew-in" },
+  treatments:{ sub:"Paused right now" },
   takedown:{ sub:"Sew-in, braids, crochet" },
   custom:{ sub:"Tell me what you have in mind" },
 };
+// "Select your service": a clean menu list (name, one line, starting price, ›).
+function catFrom(key){
+  try{
+    if(key === 'si' || key === 'qw') return Math.min.apply(null, INSTALLS[key].tiers.map(t => tierPrice(t)));
+    if(key === 'braids') return minOf([BOX_BRAID_SIZES, TWIST_SIZES, TWO_STRAND_SIZES, MARLEY_TWIST_SIZES, MINI_TWIST_SIZES].flat());
+    if(key === 'cornrows') return minOf(CORNROW_OPTIONS);
+    if(key === 'crochet') return CROCHET_PRICES.own;
+    if(key === 'refresh') return REFRESH.price;
+  }catch(e){}
+  return 0;
+}
 function catTilesHTML(){
-  return `<div class="cat-tiles">${CATEGORIES.map((c, i) => { const t = CAT_TILES[c.key] || {};
-    const alt = (Math.floor(i / 2) + i) % 2;   // checkered
-    return `<button type="button" class="cat-tile no-photo${alt ? ' alt' : ''}" data-action="pick-category" data-key="${c.key}">
-      <span class="cat-tile-txt"><b>${c.name}</b>${t.sub ? `<span>${t.sub}</span>` : ''}</span>
+  return `<div class="svc-menu">${CATEGORIES.filter(c => !c.hidden).map(c => { const t = CAT_TILES[c.key] || {}, from = catFrom(c.key);
+    return `<button type="button" class="svc-item" data-action="pick-category" data-key="${c.key}">
+      <span class="svc-item-txt"><b>${c.name}</b>${t.sub ? `<span>${t.sub}</span>` : ''}</span>
+      ${from ? `<span class="svc-item-price">from ${c.key === 'si' ? priceWithReg('si', from, 0) : money(from)}</span>` : ''}
+      <span class="svc-item-go" aria-hidden="true">›</span>
     </button>`; }).join('')}</div>`;
+}
+
+// Style boxes on the Sew-In / Quick Weave page: a photo on top of each style. Leave one "" and it shows a soft pink box instead.
+const STYLE_PHOTOS = {
+  si: { traditional:"photos/sew-in-middle-part.jpg", versatile:"photos/sew-in-versatile-360.jpg", fulani:"photos/sew-in-fulani-braids.jpg", flipover:"", hybrid:"", own:"" },
+  qw: { traditional:"photos/quick-weave.jpg", versatile:"", fulani:"" },
+};
+// Each look is a box under "Style". style = which price applies (traditional / versatile / fulani / custom),
+// custom = flipover | hybrid | closure | own. The look's name is added to the request so you know exactly what she picked.
+const STYLE_LOOKS = {
+  si: [
+    { id:"middle", tiles:["Traditional"], name:"Middle Part", desc:"Traditional sew-in, middle part, no leave-out", style:"traditional", img:"photos/sew-in-middle-part.jpg" },
+    { id:"leaveout", tiles:["Traditional"], name:"Leave-Out", desc:"Your own hair left out at the front, blended in", style:"traditional", img:"photos/sew-in-leave-out.jpg" },
+    { id:"kinky", tiles:["Traditional"], name:"Kinky Straight", desc:"Traditional sew-in with kinky straight bundles", style:"traditional", img:"photos/sew-in-kinky-straight.jpg", hair:"kinky straight" },
+    { id:"v360", tiles:["Versatile"], vid:"videos/client-05.mp4", poster:"videos/client-05.jpg", name:"Versatile 360", desc:"Leave-out all around: wear it up, down or in a ponytail", style:"versatile", img:"photos/sew-in-versatile-360.jpg", flag:"Most requested" },
+    { id:"vpart-lo", tiles:["Versatile"], vid:"videos/client-03.mp4", poster:"videos/client-03.jpg", name:"Versatile Part", desc:"Side or middle part, with leave-out", style:"versatile", img:"photos/sew-in-versatile-parting-leave-out.jpg" },
+    { id:"vpart", tiles:["Versatile"], vid:"videos/client-10.mp4", poster:"videos/client-10.jpg", name:"Versatile Part", desc:"Part it anywhere, side or middle", style:"versatile", img:"photos/sew-in-versatile-parting.jpg" },
+    { id:"closure", tiles:["Versatile","Closure"], vid:"videos/client-04.mp4", poster:"videos/client-04.jpg", name:"360 Closure", desc:"360 sew-in with a closure behind your hairline", style:"custom", custom:"closure", img:"photos/sew-in-closure-behind-hairline.jpg", hair:"yes" },
+    { id:"closure2", tiles:["Closure"], name:"Closure", desc:"Closure sew-in, side part, swoop bang", style:"custom", custom:"closure", img:"photos/sew-in-closure-behind-hairline-2.jpg" },
+    { id:"fulani", name:"Fulani", desc:"Fulani braids at the front, bundles in the back", style:"fulani", img:"photos/sew-in-fulani-braids.jpg" },
+    { id:"flipover", vid:"videos/client-09.mp4", poster:"videos/client-09.jpg", name:"Flipover", desc:"Flip your part to either side", style:"custom", custom:"flipover", img:"" },
+    { id:"flipover2", vid:"videos/client-02.mp4", poster:"videos/client-02.jpg", name:"Flipover", desc:"Flip your part to either side", style:"custom", custom:"flipover", img:"" },
+    { id:"own", name:"Custom", desc:"Tell me the look you want", style:"custom", custom:"own", img:"" },
+  ],
+  qw: [
+    { id:"qw-middle", vid:"videos/client-01.mp4", poster:"videos/client-01.jpg", name:"Middle Part", desc:"Quick weave, middle part, sleek and straight", style:"traditional", img:"", bundles:4 },
+    { id:"qw-sidepart", vid:"videos/client-08.mp4", poster:"videos/client-08.jpg", name:"Side Part", desc:"Quick weave, sleek side part, straight", style:"traditional", img:"" },
+    { id:"qw-straight", vid:"videos/client-06.mp4", poster:"videos/client-06.jpg", name:"Sleek Straight", desc:"Bonded install, straight, middle part", style:"traditional", img:"photos/quick-weave.jpg" },
+    { id:"qw-versatile", name:"Versatile", desc:"Leave-out so you can part it anywhere", style:"versatile", img:"" },
+    { id:"qw-fulani", name:"Fulani", desc:"Fulani braids at the front", style:"fulani", img:"" },
+  ],
+};
+// Sew-In / Quick Weave page: short header with chips instead of the paragraphs.
+function svcHeadHTML(cat){
+  const i = SERVICE_INFO[cat] || {}, tiers = INSTALLS[cat].tiers;
+  const from = Math.min.apply(null, tiers.map(t => tierPrice(t)));
+  const clean = t => String(t || '').replace(/ approx\.?/g, '').replace(/ \(.*\)/, '');
+  return `<p class="svc-head-sub">${escapeHTML(i.inc || '')}</p>
+    <div class="svc-chips">${i.time ? `<span>${clean(i.time)}</span>` : ''}${i.wear ? `<span>lasts ${clean(i.wear)}</span>` : ''}<span>from ${priceWithReg(cat, from, 0)}</span></div>`;
+}
+// Step 2: bring your own hair, or have me buy the bundles.
+function hairChoiceHTML(cat){
+  const tiers = INSTALLS[cat].tiers, own = tiers.find(t => t.key === 'service');
+  const buyTiers = tiers.filter(t => t.key !== 'service');
+  const fromBuy = Math.min.apply(null, buyTiers.map(t => tierPrice(t)));
+  const isOwn = state.tierKey === 'service', isBuy = state.hairBuy || (state.tierKey && state.tierKey !== 'service');
+  const look = (STYLE_LOOKS[cat] || []).find(x => x.id === state.styleLook), n = look ? lookBundles(look) : (cat === 'si' ? 3 : 0);
+  return `<div class="hair-choice">
+      ${own ? `<button type="button" class="hc-seg ${isOwn ? 'on' : ''}" data-action="pick-tier" data-key="service">Bring my own hair</button>` : ''}
+      <button type="button" class="hc-seg ${isBuy ? 'on' : ''}" data-action="hair-buy">Buy my bundles</button>
+    </div>
+    ${isOwn ? `<p class="hc-note">${n ? `Bring <b>${n} bundles</b> · ` : ''}${priceWithReg(cat, tierPrice(own), 0)}</p>` : ''}`;
+}
+// The bar pinned to the bottom of the Sew-In / Quick Weave page: running total and Continue.
+function svcPinHTML(){
+  const ok = serviceChosen(), t = ok ? calcTotal() : null;
+  const look = (STYLE_LOOKS[state.category] || []).find(x => x.id === state.styleLook);
+  const from = Math.min.apply(null, INSTALLS[state.category].tiers.filter(x => !(look && look.hair) || x.key !== 'service').map(x => tierPrice(x)));
+  return `<div class="pinbar"><div class="pinbar-in">
+      <div class="pinbar-total"><span>${look ? escapeHTML(look.name) : 'estimated total'}</span><b>${ok ? displayTotal(t) : 'from ' + money(from)}</b></div>
+      <button class="submit-btn pinbar-btn" data-action="to-checkout">Continue ›</button>
+    </div>${state.error ? `<div class="pinbar-err" role="alert">${state.error}</div>` : ''}</div>`;
+}
+// How many bundles a look used (what to bring if she brings her own hair). Sew-ins are 3 unless a look says otherwise.
+function lookBundles(l){ return l.bundles || (state.category === 'si' && l.custom !== 'own' ? 3 : 0); }
+function lookPriceText(l){
+  // the full starting price for this look: installation + its styling fee (hair packages add on top)
+  const tiers = INSTALLS[state.category].tiers, own = tiers.find(t => t.key === "service");
+  const fee = l.style === "versatile" ? (VERSATILE_SURCHARGE[state.category] || 0) : l.style === "fulani" ? (FULANI_SURCHARGE[state.category] || 0) : 0;
+  if(l.style === "custom") return l.hair ? "with hair, price confirmed" : "price confirmed";
+  if(l.hair){ const buy = tiers.filter(t => t.key !== "service"); return "with hair, from " + money(Math.min.apply(null, buy.map(t => tierPrice(t))) + fee); }
+  return own ? priceWithReg(state.category, tierPrice(own) + fee, fee) : (fee ? "+" + money(fee) : "no styling fee");
+}
+// Looks: a Reels-style grid of tall tiles, two per row. A look sits in the tile(s) named in its `tiles`
+// (Traditional, Versatile, Closure…), or in its own tile. Opening a tile shows every look in it; swipe sideways.
+// Load every look's cover picture for this service once, so a style opens with its pictures already there.
+const lookPostersDone = {};
+function preloadLookPosters(){
+  const c = state.category; if(!c || lookPostersDone[c] || !STYLE_LOOKS[c]) return;
+  lookPostersDone[c] = true;
+  STYLE_LOOKS[c].forEach(l => { const src = l.poster || l.img; if(src){ const im = new Image(); im.src = src; } });
+}
+function pickLookId(key){
+  const l = (STYLE_LOOKS[state.category] || []).find(x => x.id === key); if(!l) return;
+  state.styleLook = l.id; state.style = l.style; state.customStyle = l.custom || ''; if(l.custom !== 'own') state.customStyleText = '';
+  if(l.hair){ state.hairBuy = true; if(state.tierKey === 'service') state.tierKey = null; }   // looks done with hair I bought open "Buy my bundles"
+}
+function lookTiles(){
+  const all = (STYLE_LOOKS[state.category] || []).filter(l => l.style !== "versatile" || VERSATILE_SURCHARGE[state.category]);
+  const tiles = [];
+  all.forEach(l => (l.tiles || [l.name]).forEach(name => { const t = tiles.find(x => x.name === name); if(t) t.looks.push(l); else tiles.push({ name, looks:[l] }); }));
+  return tiles;
+}
+function styleLooksHTML(){
+  const tiles = lookTiles();
+  if(!tiles.length) return '';
+  const thumb = l => l.poster || l.img || '';
+  const shortPrice = l => lookPriceText(l).replace(/^from /, '');
+  const card = l => { const on = state.styleLook === l.id;
+    const media = l.vid ? `<video class="lf-vid" src="${l.vid}" poster="${thumb(l)}" muted loop playsinline autoplay preload="metadata"></video>`
+      : l.img ? `<img src="${l.img}" alt="${escapeHTML(l.name)}"/>` : '';
+    return `<div class="sr-card ${on ? 'on' : ''}">
+      ${media ? `<div class="sr-media">${media}${l.hair ? `<span class="lc-hair">Hair included</span>` : ''}</div>` : ''}
+      <div class="sr-body"><b>${escapeHTML(l.name)}</b>
+      <span class="sr-desc">${escapeHTML(l.desc || '')}</span>
+      <span class="sr-price">${lookPriceText(l)}${lookBundles(l) ? ` · ${lookBundles(l)} bundles` : ''}</span>
+      <button type="button" class="sr-pick ${on ? 'on' : ''}" data-action="pick-look" data-key="${l.id}">${on ? '✓ Picked' : 'Pick'}</button></div>
+    </div>`; };
+  return `<p class="lb-head">Tap a style to see the videos</p><div class="sty-boxes">${tiles.map(t => { const first = t.looks[0], open = state.lookView === t.name, picked = t.looks.some(x => x.id === state.styleLook);
+      const box = `<button type="button" class="sty-box ${open || picked ? 'on' : ''}" data-action="pick-tile" data-key="${escapeHTML(t.name)}">
+        <b>${escapeHTML(t.name)}</b>
+        <span class="sty-box-sub">${(names => names.length > 1 ? names.join(' · ') : escapeHTML(first.desc || ''))(t.looks.map(x => x.name).filter((n, k, a) => a.indexOf(n) === k))}</span>
+        <span class="sty-box-price">${shortPrice(first)}</span>
+      </button>`;
+      return box + (open ? `<div class="sty-row-wrap"><div class="sty-row" data-tile="${escapeHTML(t.name)}">${t.looks.map(card).join('')}</div></div>` : ''); }).join('')}${state.category === 'si' ? `<button type="button" class="sty-box" data-action="pick-category" data-key="refresh">
+        <b>Refresh</b>
+        <span class="sty-box-sub">Already have a sew-in in? Tighten + restyle it</span>
+        <span class="sty-box-price">${money(REFRESH.price)} ›</span>
+      </button>` : ''}</div>`;
+}
+// Swap the freshly drawn looks row for the one already on screen (same style), copying over what changed
+// (which card is picked). The videos keep playing and the row stays where she swiped it.
+function keepLooksRow(old){
+  if(!old) return;
+  const nu = document.querySelector('.sty-row'); if(!nu || nu.dataset.tile !== old.dataset.tile) return;
+  const oc = old.querySelectorAll('.sr-card'), nc = nu.querySelectorAll('.sr-card'); if(oc.length !== nc.length) return;
+  oc.forEach((c, i) => { c.className = nc[i].className; const ob = c.querySelector('.sr-pick'), nb = nc[i].querySelector('.sr-pick'); if(ob && nb) ob.replaceWith(nb); });
+  old.classList.add('kept');
+  nu.replaceWith(old);
+  old.scrollLeft = +old.dataset.sl || 0;
+}
+// After each redraw: bring an opened look into view and make sure its video plays (phones sometimes need a nudge).
+function lookCarouselAfterRender(){
+  if(window.__lookScroll){ window.__lookScroll = false; setTimeout(() => { const w = document.querySelector('.sty-row-wrap'), g = document.querySelector('.sty-box.on'); if(!w || !g) return; const over = w.getBoundingClientRect().bottom - (window.innerHeight - 96); if(over > 0) window.scrollBy({ top: Math.min(over, g.getBoundingClientRect().top - 70), behavior:'smooth' }); }, 30); }
+  preloadLookPosters();
+  document.querySelectorAll('.lf-vid').forEach(v => { v.muted = true; const p = v.play(); if(p && p.catch) p.catch(() => {}); });
+}
+function stylePic(key){
+  const src = ((STYLE_PHOTOS[state.category] || {})[key]) || "";
+  return src ? `<span class="sty-pic"><img src="${src}" alt="" loading="lazy"/></span>` : `<span class="sty-pic sty-pic-empty" aria-hidden="true">${key === 'own' ? '✎' : '✦'}</span>`;
+}
+
+// The pop-up notification at the top of the site: slides down once per visit, shows every message in full,
+// and closes with the × (or by itself after a while). Edit or delete a message here.
+const ANNOUNCEMENTS = [
+  () => holidayOn() ? { tag:"Holiday special", text:`Sew-ins are <s>$175</s> <b>$120</b> all December. Book yours before the 31st.` } : null,
+  () => ({ tag:"Coming soon", text:`Hair! Soon you'll be able to shop my bundles right here on the site.` }),
+];
+const ANN_KEY = 'ehiffectAnnSeen';
+function announceHTML(){
+  try{ if(sessionStorage.getItem(ANN_KEY)) return ''; }catch(e){}
+  const msgs = ANNOUNCEMENTS.map(f => f()).filter(Boolean);
+  if(!msgs.length) return '';
+  return `<div class="ann-pop" role="status" aria-live="polite">
+    <button type="button" class="ann-x" aria-label="Close" onclick="annClose()">×</button>
+    ${msgs.map(m => `<div class="ann-row"><span class="ann-tag">✦ ${m.tag}</span><p>${m.text}</p></div>`).join('')}
+  </div>`;
+}
+let annTimer = null;
+function annClose(){
+  try{ sessionStorage.setItem(ANN_KEY, '1'); }catch(e){}
+  const p = document.querySelector('.ann-pop'); if(p){ p.classList.remove('in'); setTimeout(() => { const r = document.getElementById('announce-root'); if(r){ r.innerHTML = ''; r.setAttribute('data-html', ''); } }, 400); }
+  clearTimeout(annTimer);
+}
+function announceTick(){
+  clearTimeout(annTimer);
+  const p = document.querySelector('.ann-pop'); if(!p) return;
+  setTimeout(() => p.classList.add('in'), 700);          // slides down a moment after the page opens
+  annTimer = setTimeout(annClose, 12000);                 // and tucks itself away after 12 seconds
 }
 
 // Homepage "recent work" photos. Real client photos only; put the files in the photos/ folder next to index.html.
@@ -2534,7 +2987,7 @@ const SERVICE_GROUPS = [
   { group:'Quick Weave', cat:'qw', desc:QUIZ_SERVICES.qw.desc + ' Time in chair: ' + SERVICE_TIME_LABEL.qw, plus:true },
   { group:'Braids & Twists', cat:'braids', desc:QUIZ_SERVICES.braids.desc },
   { group:'Cornrows & Crochet', cat:'cornrows', desc:'Neat cornrows, custom designs, braid downs for wigs and half wigs, and crochet installed over a braid-down.' },
-  { group:'Treatments', cat:'treatments', desc:'' },
+  { group:'Treatments', cat:'treatments', desc:'' },   // hidden while every treatment is paused (see serviceRows)
   { group:'Takedowns', cat:'takedown', desc:'' },
   { group:'Shop Hair', shop:true, desc:"Virgin and raw hair bundles to take home. Tell me what you'd like and I'll confirm your price; every order comes with a complimentary Mini Care Kit." },
   { group:'Add-ons', cat:null, desc:'Added to a service when you book.' },
@@ -2545,7 +2998,8 @@ const SHOP_ROWS = [
   { id:'shop.raw', group:'Shop Hair', label:'Raw hair bundles', get:() => null },
 ];
 function serviceRows(){
-  return PRICE_REGISTRY.filter(it => SERVICE_GROUPS.some(g => g.group === it.group) && !/\.add(1620|22)$/.test(it.id)).concat(SHOP_ROWS);
+  const treatPaused = TREATMENTS.every(t => t.unavailable);
+  return PRICE_REGISTRY.filter(it => SERVICE_GROUPS.some(g => g.group === it.group) && !/\.add(1620|22)$/.test(it.id) && !(treatPaused && it.group === 'Treatments')).concat(SHOP_ROWS);
 }
 function serviceResultsHTML(){
   const q = String(state.svcQuery || '').trim().toLowerCase();
@@ -3126,7 +3580,7 @@ function renderManage(){
   const m = state.manage, tab = state.mTab, f = state.mForm, within = mWithin24();
   const closed = ['denied','cancelled','no-show','rescheduled'].includes(m.status);
   const pillTxt = { pending:'Waiting for approval', approved:'Confirmed', cancelled:'Cancelled', denied:'Not approved', rescheduled:'Rescheduled', 'no-show':'Missed' }[m.status] || m.status;
-  const showCheckin = !m.isBundle && !m.isConsult && !closed;
+  const showCheckin = !m.isBundle && !m.isConsult && !m.isTakedown && !closed;
   const carriedFrom = m.checkIn && m.checkIn[CARRIED_KEY] ? String(m.checkIn[CARRIED_KEY]) : '';   // returning client, nothing new sent yet
   // Paying: the deposit first (now or once approved), then the rest of the service before or after the appointment.
   const pay = m.pay || {};
@@ -3481,7 +3935,8 @@ function renderBook(){
 
     ${co ? checkoutSummaryHTML() : `<div class="card ${state.category ? '' : 'pick-card'}">
       ${state.category
-        ? `<span class="back-link" data-action="pick-category" data-key="" role="button" tabindex="0">&lsaquo; all services</span>`
+        ? (state.category === 'refresh' ? `<span class="back-link" data-action="pick-category" data-key="si" role="button" tabindex="0">&lsaquo; sew-in</span>`
+          : `<span class="back-link" data-action="pick-category" data-key="" role="button" tabindex="0">&lsaquo; all services</span>`)
         : `<span class="back-link" data-action="go-back" role="button" tabindex="0">&lsaquo; back</span>`}
       ${state.category==='consult' ? `
       <div class="step-label"><span class="step-num">1</span><span class="step-title">Consultation</span></div>
@@ -3495,25 +3950,19 @@ function renderBook(){
 
 
       ${(state.category==='qw'||state.category==='si') ? `
-        ${serviceBlock(state.category)}
-        ${lookbookHTML(state.category)}
-        <div style="margin-top:14px;">   <!-- style first, right after choosing Sew-In / Quick Weave -->
-          <div class="opt-sub" style="margin-bottom:6px;">Style</div>
-          <div class="length-row style-row">
-            <div class="length-btn ${(state.style==='traditional' || (state.style==='versatile' && !VERSATILE_SURCHARGE[state.category]) || (state.style==='custom' && state.category!=='si'))?'selected':''}" data-action="pick-style" data-key="traditional">Traditional</div>
-            ${VERSATILE_SURCHARGE[state.category] ? `<div class="length-btn ${state.style==='versatile'?'selected':''}" data-action="pick-style" data-key="versatile"><span class="opt-flag" style="display:block; margin:0 0 1px; color:inherit; opacity:.75;">Most requested</span>Versatile<span class="sty-price">+${money(VERSATILE_SURCHARGE[state.category])}</span></div>` : ''}
-            <div class="length-btn ${state.style==='fulani'?'selected':''}" data-action="pick-style" data-key="fulani">Fulani styling<span class="sty-price">+${money(FULANI_SURCHARGE[state.category])}</span></div>
-            ${state.category==='si' ? `
-            <div class="length-btn ${state.style==='custom' && state.customStyle==='flipover'?'selected':''}" data-action="pick-custom" data-key="flipover">Flipover sew-in</div>
-            <div class="length-btn ${state.style==='custom' && state.customStyle==='hybrid'?'selected':''}" data-action="pick-custom" data-key="hybrid">Hybrid sew-in</div>
-            <div class="length-btn ${state.style==='custom' && state.customStyle==='own'?'selected':''}" data-action="pick-custom" data-key="own">Custom<span class="sty-price">describe your own</span></div>` : ''}
-          </div>
+        ${svcHeadHTML(state.category)}
+        <div style="margin-top:18px;">
+          <p class="svc-step">Step 1 · Pick your look</p>
+          ${styleLooksHTML()}
           ${state.category==='si' ? `
           ${state.style==='custom' && state.customStyle==='own' ? `<div class="field" style="margin:10px 0 0;"><label>Describe the style you want</label><input type="text" id="f-custom-style" maxlength="80" value="${escapeHTML(state.customStyleText)}" placeholder="e.g. invisible part with a middle leave-out"/></div>` : ''}
           ${state.style==='custom' ? `<div class="opt-sub" style="margin-top:8px;">Price confirmed when I approve your request.</div>` : ''}` : ''}
         </div>
-        <div class="opt-group" style="margin-top:14px;">
-          ${INSTALLS[state.category].tiers.slice().reverse().map(t=>`
+        <p class="svc-step" style="margin-top:22px;">Step 2 · Your hair</p>
+        ${hairChoiceHTML(state.category)}
+        ${((STYLE_LOOKS[state.category] || []).find(x => x.id === state.styleLook) || {}).hair ? `<p class="opt-sub" style="margin:8px 0 0; color:var(--pink-text);">This look was done with hair I provided${((STYLE_LOOKS[state.category] || []).find(x => x.id === state.styleLook) || {}).hair !== 'yes' ? ' (' + ((STYLE_LOOKS[state.category] || []).find(x => x.id === state.styleLook)).hair + ')' : ''}. Pick a package below to get the same look.</p>` : ''}
+        <div class="opt-group" style="margin-top:12px; ${state.hairBuy || (state.tierKey && state.tierKey !== 'service') ? '' : 'display:none;'}">
+          ${INSTALLS[state.category].tiers.filter(t => t.key !== 'service').slice().reverse().map(t=>`
             <div class="opt tier ${state.tierKey===t.key?'selected':''}" data-action="pick-tier" data-key="${t.key}">
               <div class="tier-head">
                 <div>${t.popular ? '<div class="opt-flag">Most popular</div>' : ''}<div class="opt-name">${t.name}</div></div>
@@ -3552,6 +4001,7 @@ function renderBook(){
               </div>` : ''}
           `).join('')}
         </div>
+        <p class="opt-sub" style="margin-top:16px;">Please come with your hair washed and fully dried.</p>
       ` : ''}
 
       ${state.category==='braids' ? `
@@ -3603,11 +4053,31 @@ function renderBook(){
         </div>` : ''}
 
       ${state.category==='treatments' ? serviceBlock('treatments') : ''}
+      ${state.category==='treatments' && TREATMENTS.every(t => t.unavailable) ? `<div class="takedown-note" style="margin-top:14px;"><b>Hair treatments are paused right now.</b></div>` : ''}
       ${state.category==='treatments' ? `<div class="opt-group" style="margin-top:14px;">${TREATMENTS.map(t=>`
         <div class="opt ${state.treatmentKeys[t.key]?'selected':''} ${t.unavailable?'disabled':''}" data-action="${t.unavailable?'treatment-unavailable':'toggle-treatment'}" data-key="${t.key}">
-          <div><div class="opt-name">${t.name}</div>${t.note ? `<div class="opt-sub">${t.note}</div>` : ''}${(t.unavailable && state.unavailableNoteKey===t.key) ? `<div class="opt-sub" style="color:var(--pink-text);">Not currently offering this — check back soon!</div>` : ''}</div>
-          <span class="opt-price">${t.unavailable ? 'Not offered' : money(t.price)}</span>
+          <div><div class="opt-name">${t.name}</div>${t.note ? `<div class="opt-sub">${t.note}</div>` : ''}${(t.unavailable && state.unavailableNoteKey===t.key) ? `<div class="opt-sub" style="color:var(--pink-text);">Paused right now.</div>` : ''}</div>
+          <span class="opt-price">${t.unavailable ? 'Paused' : money(t.price)}</span>
         </div>`).join('')}</div>` : ''}
+
+      ${state.category==='refresh' ? `
+        <div class="opt-group" style="margin-top:14px;">
+          <div class="opt selected" style="cursor:default;">
+            <div><div class="opt-name">Sew-In Refresh</div><div class="opt-sub">For a sew-in that's already in. ${SERVICE_TIME_LABEL.refresh}</div></div><span class="opt-price">${money(REFRESH.price)}</span>
+          </div>
+        </div>
+        <div class="takedown-note">
+          <b>What's included</b>
+          <ul>${REFRESH.includes.map(i => `<li>${i}</li>`).join('')}</ul>
+        </div>
+        <div class="field" style="margin-top:18px;">
+          <label>Did I do your install?</label>
+          <div class="m-chips">${REFRESH_BY.map(o=>`<button type="button" class="m-chip ${state.refreshBy===o?'on':''}" data-action="pick-rf-by" data-key="${escapeHTML(o)}">${escapeHTML(o)}</button>`).join('')}</div>
+        </div>
+        <div class="field">
+          <label>Anything else I should know? (optional)</label>
+          <textarea id="f-refresh-note" placeholder="e.g. tracks loose at the back, leave-out needs a press">${escapeHTML(state.refreshNote)}</textarea>
+        </div>` : ''}
 
       ${state.category==='takedown' ? `
         <div class="opt-group" style="margin-top:14px;">
@@ -3625,6 +4095,18 @@ function renderBook(){
             <li>If your hair needs a lot more detangling than usual, I'll talk through any extra cost with you before I start.</li>
             <li>Let me know in the notes if you have matting, tangles, or the install has been in longer than usual so I can plan enough time.</li>
           </ul>
+        </div>
+        <div class="field" style="margin-top:18px;">
+          <label>What's the takedown for?</label>
+          <div class="m-chips">${TAKEDOWN_FOR.map(o=>`<button type="button" class="m-chip ${state.takedownFor===o?'on':''}" data-action="pick-td-for" data-key="${escapeHTML(o)}">${escapeHTML(o)}</button>`).join('')}</div>
+        </div>
+        <div class="field">
+          <label>Did I do your install?</label>
+          <div class="m-chips">${TAKEDOWN_BY.map(o=>`<button type="button" class="m-chip ${state.takedownBy===o?'on':''}" data-action="pick-td-by" data-key="${escapeHTML(o)}">${escapeHTML(o)}</button>`).join('')}</div>
+        </div>
+        <div class="field">
+          <label>Anything else I should know? (optional)</label>
+          <textarea id="f-takedown-note" placeholder="e.g. it's been in longer than usual, some matting at the back">${escapeHTML(state.takedownNote)}</textarea>
         </div>
         <div class="agree-row">
           <input type="checkbox" id="takedown-wash-confirm" ${state.takedownWashConfirmed?'checked':''} data-action="toggle-takedown-wash"/>
@@ -3760,7 +4242,7 @@ function renderBook(){
         <p class="opt-sub" style="margin:4px 0 10px;">I love sharing my work on @ehiffect. It's totally fine to say no; it won't change anything about your appointment.</p>
         <div class="m-chips">${CONTENT_ANSWERS.map(o=>`<button class="m-chip ${state.contentOk===o?'on':''}" data-action="pick-content" data-key="${escapeHTML(o)}">${escapeHTML(o)}</button>`).join('')}</div></div>` : ''}
 
-      ${state.extrasOpen || state.photos.length || state.referenceLink || state.notes ? `
+      ${state.category === 'takedown' ? '' : state.extrasOpen || state.photos.length || state.referenceLink || state.notes ? `
       <div class="field">
         <label>Reference photos (optional, up to 3)</label>
         <div class="photo-row">
@@ -3852,6 +4334,25 @@ function renderBook(){
 const CONTENT_ANSWERS = ["Yes, photos & videos are fine", "Yes, but keep my face out", "No, please don't post me"];
 function contentQuestionApplies(){ return !!state.category && state.category !== 'bundles' && state.category !== 'consult'; }
 
+// Hair Shop "get the look" cards: a finished install and the bundles that made it. Tapping one fills in the hair type.
+const SHOP_LOOKS = [
+  { id:"kinky", img:"photos/sew-in-kinky-straight.jpg", name:"Kinky Straight", texture:"kinky straight", bundles:3,
+    text:"My kinky straight bundles give this look." },
+];
+function shopLooksHTML(){
+  return SHOP_LOOKS.map(l => { const on = state.bundleTexture === l.texture;
+    return `<div class="shop-look ${on ? 'on' : ''}">
+      <img src="${l.img}" alt="${escapeHTML(l.name)} sew-in"/>
+      <div class="sl-body">
+        <span class="sl-tag">Get this look</span>
+        <b>${escapeHTML(l.name)} bundles</b>
+        <p>${escapeHTML(l.text)}</p>
+        <span class="sl-meta">${l.bundles} bundles for a full sew-in</span>
+        <button type="button" class="sl-btn ${on ? 'on' : ''}" data-action="shop-look" data-key="${l.id}">${on ? '✓ Selected' : 'Shop this hair'}</button>
+      </div>
+    </div>`; }).join('');
+}
+
 function renderBundles(){
   if(state.bookStep === 'checkout') fillSavedMe();
   const co = state.bookStep === 'checkout';
@@ -3864,7 +4365,7 @@ function renderBundles(){
       ${co ? '' : `<p class="tagline" style="font-style:normal; font-size:11.5px; letter-spacing:0.03em; margin-top:10px; color:var(--pink-text);">select your hair · I confirm your price · collect when ready</p>`}
     </div>
 
-    ${co ? checkoutSummaryHTML() : `<div class="card">
+    ${co ? checkoutSummaryHTML() : `${shopLooksHTML()}<div class="card">
       <span class="back-link" data-action="go-back" role="button" tabindex="0">&lsaquo; back</span>
       <div class="opt-sub" style="margin-bottom:6px;">Virgin or raw hair?</div>
       <div class="length-row">
@@ -4492,8 +4993,19 @@ function attachHandlers(){
       }
       else if(action==='pick-style'){ state.style = key; if(key !== 'custom'){ state.customStyle = ''; state.customStyleText = ''; } }
       else if(action==='pick-custom-style'){ state.customStyle = key; if(key !== 'own') state.customStyleText = ''; }
+      else if(action==='view-look'){ state.lookView = key; window.__lookScroll = !!key; }
+      else if(action==='pick-tile'){   // a style box: opens that style's looks under it and picks the first one
+        const t = lookTiles().find(x => x.name === key);
+        if(state.lookView === key){ state.lookView = ''; }
+        else if(t){ state.lookView = key; window.__lookScroll = true; if(!t.looks.some(x => x.id === state.styleLook)) pickLookId(t.looks[0].id); }
+      }
+      else if(action==='pick-look'){ if(state.styleLook === key){ state.styleLook = ''; state.style = 'traditional'; state.customStyle = ''; } else pickLookId(key); }   // tap ✓ Picked again to unpick
       else if(action==='pick-custom'){ state.style = 'custom'; state.customStyle = key; if(key !== 'own') state.customStyleText = ''; }   // Flipover / Hybrid / Custom style buttons
-      else if(action==='pick-tier'){ state.tierKey = key; state.pkgLengths=[]; state.length=null; state.lengthIn=null; state.addBundleCount=0; state.installTexture=""; state.error=''; }
+      else if(action==='hair-buy' && (state.hairBuy || (state.tierKey && state.tierKey !== 'service'))){ state.hairBuy = false; state.tierKey = null; state.pkgLengths=[]; state.installTexture=""; state.error=''; }   // tap it again to undo
+      else if(action==='hair-buy'){ state.hairBuy = true; if(state.tierKey === 'service') state.tierKey = null; state.error = ''; }
+      else if(action==='looks-all'){ state.looksAll = true; }
+      else if(action==='pick-tier' && key === 'service' && state.tierKey === 'service'){ state.tierKey = null; state.error=''; }   // tap "Bring my own hair" again to undo
+      else if(action==='pick-tier'){ state.hairBuy = key !== 'service'; state.tierKey = key; state.pkgLengths=[]; state.length=null; state.lengthIn=null; state.addBundleCount=0; state.installTexture=""; state.error=''; }
       else if(action==='pick-install-texture'){ state.installTexture = el.value; }
       else if(action==='pick-length-select'){
         const L = EXTRA_LENGTHS.find(x => x.key === el.value);
@@ -4541,6 +5053,9 @@ function attachHandlers(){
         if(!state.squeezeIn && state.date && takenDates.has(state.date)){ state.date = ''; state.time = ''; }   // that day is only open for squeeze-ins
       }
       else if(action==='pick-takedown'){ state.takedownKey = key; }
+      else if(action==='pick-rf-by'){ state.refreshBy = key; }
+      else if(action==='pick-td-for'){ state.takedownFor = key; if(/takedown is for/.test(state.error)) state.error = ""; }
+      else if(action==='pick-td-by'){ state.takedownBy = key; if(/did your install/.test(state.error)) state.error = ""; }
       else if(action==='toggle-takedown-wash'){ state.takedownWashConfirmed = !state.takedownWashConfirmed; }
       else if(action==='qty-plus'){ state.bundleQty++; }
       else if(action==='qty-minus'){ state.bundleQty = Math.max(1, state.bundleQty-1); if(state.bundleLengths && state.bundleLengths.length > state.bundleQty) state.bundleLengths.length = state.bundleQty; }
@@ -4560,6 +5075,7 @@ function attachHandlers(){
       }
       else if(action==='toggle-longer'){ state.longerOpen = !state.longerOpen; }
       else if(action==='pick-bundle-texture'){ state.bundleTexture = el.value; }
+      else if(action==='shop-look'){ const l = SHOP_LOOKS.find(x => x.id === key); if(l){ state.bundleTexture = l.texture; if(state.bundleQty < l.bundles) state.bundleQty = l.bundles; } }
       else if(action==='toggle-agree'){ state.agreedPolicy = !state.agreedPolicy; }
       else if(action==='pick-content'){ state.contentOk = key; if(/photos or videos/.test(state.error)) state.error = ""; }
       else if(action==='remove-photo'){ state.photos.splice(parseInt(key),1); }
@@ -4595,7 +5111,7 @@ function attachHandlers(){
           state.error = "Please add your name and phone number so I can confirm your appt."; render(); return;
         }
         if(state.category==='si' && state.style==='custom' && (!state.customStyle || (state.customStyle==='own' && !state.customStyleText.trim()))){
-          state.error = "Please pick your custom style (flipover, hybrid) or describe your own."; render(); return;
+          state.error = "Please pick your style, or describe your own."; render(); return;
         }
         if((state.category==='qw'||state.category==='si') && state.tierKey && state.tierKey!=='service' && !state.installTexture){
           state.error = "Please choose a texture for your hair."; render(); return;
@@ -4626,6 +5142,7 @@ function attachHandlers(){
           const bdEl = document.getElementById('f-bundle-details'); if(bdEl) state.bundleDetails = bdEl.value.trim();
           if(!state.bundleDetails){ state.error = "Please describe the type/brand/length of bundles you want."; render(); return; }
         }
+        if(state.category==='refresh'){ const rn = document.getElementById('f-refresh-note'); if(rn) state.refreshNote = rn.value; }
         if(state.category==='takedown' && !state.takedownWashConfirmed){
           state.error = "Please confirm your hair will be washed and fully dry before your takedown."; render(); return;
         }
@@ -4652,7 +5169,8 @@ function attachHandlers(){
           giftKit: kitLabelText(), careKitCost: state.category==='bundles' ? (state.bundleKitUpgrade ? `Luxury Care Kit upgrade (+${money(LUXURY_KIT_PRICE)})` : 'Mini Care Kit (complimentary)') : '',
           total: (rawTotal===null ? "Quote pending" : rawTotal),
           regularKey: (REGULARS && state.category !== 'bundles') ? REGULARS.key : '',
-          contentOk: contentQuestionApplies() ? state.contentOk : ''
+          contentOk: contentQuestionApplies() ? state.contentOk : '',
+          checkIn: state.category === 'takedown' ? { "Takedown for": state.takedownFor, "Install done by me": state.takedownBy, "Anything else": (state.takedownNote || '').trim() } : undefined
         };
         const originalBtnText = el.textContent;
         el.disabled = true; el.textContent = "Sending...";
@@ -4744,7 +5262,7 @@ function attachHandlers(){
   // keep text/textarea fields synced live so a re-render triggered by another
   // control (checkbox, select, date/time) never wipes what's already been typed
   const liveFieldMap = {
-    'f-custom-style':'customStyleText', 'f-regular-name':'regularName', 'f-regular-code':'regularCode', 'f-name':'name', 'f-phone':'phone', 'f-ig':'ig', 'f-email':'email', 'f-notes':'notes', 'f-reference-link':'referenceLink',
+    'f-custom-style':'customStyleText', 'f-regular-name':'regularName', 'f-regular-code':'regularCode', 'f-name':'name', 'f-phone':'phone', 'f-ig':'ig', 'f-email':'email', 'f-notes':'notes', 'f-takedown-note':'takedownNote', 'f-reference-link':'referenceLink',
     'f-bundle-details':'bundleDetails', 'f-crochet-details':'crochetDetails',
     'f-group-names':'treatmentGroupNames',
     'f-partner-name':'partnerName', 'f-partner-contact':'partnerContact',
@@ -4886,6 +5404,7 @@ const PRICE_REGISTRY = (() => {
   TREATMENTS.filter(t => !t.unavailable).forEach(t => onObj('treat.' + t.key, 'Treatments', t.name, t, 'price'));
   onObj('treat.group2', 'Treatments', 'Group of 2 (total)', GROUP_TREATMENT_PRICES, '2');
   onObj('treat.group3', 'Treatments', 'Group of 3 (total)', GROUP_TREATMENT_PRICES, '3');
+  onObj('refresh', 'Sew-In', 'Sew-In Refresh', REFRESH, 'price');
   TAKEDOWNS.forEach(t => onObj('td.' + t.key, 'Takedowns', t.name, t, 'price'));
   add('kit.mini', 'Kits & fees', 'Mini Care Kit (add-on price)', () => MINI_KIT_PURCHASE_PRICE, v => { MINI_KIT_PURCHASE_PRICE = v; });
   add('kit.luxury', 'Kits & fees', 'Luxury Care Kit (upgrade price)', () => LUXURY_KIT_PRICE, v => { LUXURY_KIT_PRICE = v; });

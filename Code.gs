@@ -866,6 +866,7 @@ function modelBusy_(from, to, all){
   }).filter(x => x.d && (!from || x.d >= from) && (!to || x.d <= to));
 }
 
+function isTakedown_(b){ return /^takedown/i.test(String(b.serviceLabel)); }
 function isConsult(b){ return /^consultation/i.test(String(b.serviceLabel)); }
 
 function isTrue(v){ return v === true || String(v).toUpperCase() === "TRUE"; }
@@ -1186,7 +1187,8 @@ function handleCreate(body){
 
     // Returning client: copy their most recent hair check-in onto this booking, so they're only asked to update it
     // if their hair has changed. (Matched by phone number, like visit counts. Not for bundle orders or consultations.)
-    const carried = (/bundle|consult|^MODEL CALL/i.test(String(body.serviceLabel || ""))) ? null : lastCheckIn_(all, body.phone);
+    const takedown = /^takedown/i.test(String(body.serviceLabel || ""));
+    const carried = (takedown || /bundle|consult|^MODEL CALL/i.test(String(body.serviceLabel || ""))) ? null : lastCheckIn_(all, body.phone);
     if(carried){
       body.notes = "↺ Returning client: hair check-in carried over from " + carried.when + ". She'll update it only if her hair has changed."
         + (body.notes ? " " + body.notes : "");
@@ -1228,7 +1230,7 @@ function handleCreate(body){
       regular: regularMark,
       regularRate: regularRate
     };
-    if(modelCall && body.checkIn && typeof body.checkIn === "object"){
+    if((modelCall || takedown) && body.checkIn && typeof body.checkIn === "object"){
       const answers = {};
       Object.keys(body.checkIn).slice(0, 20).forEach(k => { answers[clip(k, 60)] = clip(body.checkIn[k], 600); });
       values.checkIn = JSON.stringify(answers); values.checkInAt = formatTimestamp(Date.now()); values.checkInPhotos = photoUrls.join("|");
@@ -1701,6 +1703,12 @@ const EMAIL_DEFAULTS = {
   approvedReturning: { label: "Approved (returning client)", when: "When you approve a returning client. Their last hair check-in is already on file",
     subject: "Your Ehiffect appointment is approved! 💗", button: "Manage my appointment",
     body: "Good news, your appointment is approved!\n\nService: {service}\nWhen: {when}\n\n{squeezeLine}\n\n{depositLine}\n\n{payLine}\n\nYour hair check-in from last time is on file. Only update it if something has changed with your hair.\n\nPlease come with your hair already washed and fully dried.\n\nFrom the same page you can also reschedule, cancel, message me, or let me know if you're running late." },
+  receivedTakedown: { label: "Request received (takedown)", when: "Sent right after someone books a takedown. No hair check-in needed",
+    subject: "We got your takedown request! 💗", button: "Manage my appointment",
+    body: "Thank you for booking with The Ehiffect! I've received your takedown request and I'll get back to you within 24 hours.\n\nService: {service}\nRequested: {when}\nEstimated total: {total}\n\n{squeezeLine}\n\nThere's nothing else to fill out. Just remember to wash your install and let it dry completely before you come in.\n\nYour appointment isn't confirmed yet. Once it's approved you'll get another email with {nextSteps}.\n\nNeed to change your date or cancel your request? Use the button below." },
+  approvedTakedown: { label: "Approved (takedown)", when: "When you approve a takedown",
+    subject: "Your Ehiffect takedown is approved! 💗", button: "Manage my appointment",
+    body: "Good news, your takedown is approved!\n\nService: {service}\nWhen: {when}\n\n{squeezeLine}\n\n{depositLine}\n\n{payLine}\n\nPlease wash your install and let it dry completely before you come in.\n\nFrom the same page you can also reschedule, cancel, message me, or let me know if you're running late." },
   deposit: { label: "Deposit received", when: "When you mark a deposit as received",
     subject: "Deposit received, you're all set! 💗", button: "Manage my appointment",
     body: "I received your {deposit} deposit. Your spot on {when} is locked in!\n\n{totalLines}\n\n{payLine}\n\n{checkinLine}" },
@@ -1806,7 +1814,10 @@ function fillTemplate(text, vars){ return String(text || "").replace(/\{(\w+)\}/
 
 // What an email would say, for previewing/editing before it's sent.
 // Returning clients whose check-in was carried over get the "(returning client)" version of these two emails.
-function kindFor_(kind, b){ return (kind === "received" || kind === "approved") && isCarriedCheckIn_(b) ? kind + "Returning" : kind; }
+function kindFor_(kind, b){
+  if((kind === "received" || kind === "receivedRegular" || kind === "approved") && isTakedown_(b)) return kind === "approved" ? "approvedTakedown" : "receivedTakedown";
+  return (kind === "received" || kind === "approved") && isCarriedCheckIn_(b) ? kind + "Returning" : kind;
+}
 function renderTemplate(kind, b, extra){
   kind = kindFor_(kind, b);
   const t = getTemplates()[kind] || getTemplates().custom, v = templateVars(b, extra);
@@ -1881,7 +1892,7 @@ function manageShape(b, extra){
     ok: true, name: firstName(b), service: cleanService(b) + (isSqueeze(b) ? " (priority appointment)" : ""), date: asDate(b.date), time: asTime(b.time), status: b.status,
     total: b.total, depositPaid: isPaid(b), deposit: depositFor_(b), cashtag: CASHTAG, isModel: isModel_(b),
     confirmedAt: String(b.confirmedAt || ""), depositDue: modelDepositDue_(b),
-    isBundle: isBundle(b), isConsult: isConsult(b), hoursUntil: h === null ? null : Math.round(h * 10) / 10,
+    isBundle: isBundle(b), isConsult: isConsult(b), isTakedown: isTakedown_(b), hoursUntil: h === null ? null : Math.round(h * 10) / 10,
     request: hasRequest(b) ? { date: asDate(b.reqDate), time: asTime(b.reqTime), reason: String(b.reqReason || ""), at: asText(b.reqAt) } : null,
     lateNote: String(b.lateNote || ""), checkIn: ci, checkInAt: asText(b.checkInAt),
     checkInPhotos: b.checkInPhotos ? String(b.checkInPhotos).split("|") : [], thread: readThread(b),
