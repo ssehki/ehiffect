@@ -630,8 +630,15 @@
   /* homepage: full-screen Luxury Care Kit photo, logo on top, Reserve at the bottom; it drifts and fades as you scroll */
   .home-cover{ height:auto !important; min-height:0 !important; max-width:560px; margin:0 auto; padding:30px 16px 6px; text-align:center; background:transparent !important; overflow:visible !important; }
   .home-cover .eyebrow{ margin:0; }
-  .home-cover-tag{ margin:0 0 22px; font-family:'Cormorant Garamond', serif; font-style:italic; font-size:20px; color:#5E4A4F; }
-  .box-roll{ display:grid; grid-template-columns:3fr 2fr; gap:6px; height:min(64vh, 560px); }
+  .home-cover-tag{ margin:10px 0 22px; font-family:'Cormorant Garamond', serif; font-style:italic; font-size:20px; color:#5E4A4F; }
+  /* recent work: your client videos sliding sideways on their own, right under the box */
+  .home-reel{ margin:0 -20px; }
+  .home-reel .eyebrow{ padding:0 20px; }
+  .box-roll-rail.hero-rail{ position:relative; height:300px; background:transparent; overflow:hidden; border-radius:0; }
+  .hero-rail .box-roll-track{ flex-direction:row; width:max-content; height:100%; gap:8px; animation-name:rollSide; animation-duration:70s; }
+  .hero-rail .roll-vid{ width:auto; height:100%; aspect-ratio:9/16; flex:0 0 auto; border-radius:3px; }
+  @keyframes rollSide{ from{ transform:translateX(0); } to{ transform:translateX(calc(-50% - 4px)); } }
+  .box-roll{ display:grid; grid-template-columns:7fr 3fr; gap:6px; height:min(64vh, 560px); }
   .box-roll-box{ overflow:hidden; border-radius:2px; background:#EADCD8; }
   .box-roll-box img{ display:block; width:100%; height:100%; object-fit:cover; object-position:center 70%; }
   .box-roll-rail{ position:relative; overflow:hidden; border-radius:2px; background:#EADCD8; }
@@ -645,7 +652,7 @@
   .home-strip-pic img{ display:block; width:100%; height:100%; object-fit:cover; object-position:center 25%; }
   .home-cover .cta-btn{ max-width:448px; margin-left:auto !important; margin-right:auto !important; }
   .home-hero{ position:relative; height:100vh; height:100svh; min-height:540px; overflow:hidden; background:#F3E6E4; }
-  .home-hero-bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 30%; transform:translateY(var(--lift, 0px)) scale(1.04); will-change:transform; }
+  .home-hero-bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 85%; transform:translateY(var(--lift, 0px)) scale(1.04); will-change:transform; }
   .home-hero-veil{ position:absolute; inset:0; background:linear-gradient(to bottom, rgba(248,243,239,.94) 0%, rgba(248,243,239,.7) 30%, rgba(248,243,239,0) 50%, rgba(36,19,24,0) 64%, rgba(36,19,24,.38) 100%); }
   .home-hero-top{ position:relative; text-align:center; padding:58px 20px 0; opacity:var(--fade, 1); }
   .home-hero-bottom{ position:absolute; left:0; right:0; bottom:0; max-width:480px; margin:0 auto; padding:0 20px 26px; text-align:center; opacity:var(--fade, 1); }
@@ -2878,6 +2885,11 @@ function boxVideosHTML(){
     <div class="box-roll-rail" aria-label="Client videos"><div class="box-roll-track">${one}${one}</div></div>
   </div>`;
 }
+// The full-screen box at the top, with a thin strip of your client videos rolling down its right edge.
+function heroRailHTML(){
+  const one = ROLL_VIDEOS.map(v => `<video class="roll-vid" src="videos/${v}.mp4" poster="videos/${v}.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>`).join('');
+  return `<div class="box-roll-rail hero-rail" aria-label="Client videos"><div class="box-roll-track">${one}${one}</div></div>`;
+}
 // Plays only the videos that are on screen in the rolling strip (saves phone data).
 function wireRollVideos(){
   const rail = document.querySelector('.box-roll-rail'); if(!rail || rail.dataset.wired) return;
@@ -3136,19 +3148,24 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 function renderLanding(){
   return `
-  <section class="home-hero home-cover theme-light" aria-label="The Ehiffect">
+  <section class="home-hero theme-light" aria-label="The Ehiffect">
+    <img class="home-hero-bg" src="${KIT_PHOTOS.closed}" alt="" fetchpriority="high" onerror="this.remove()"/>
+    <div class="home-hero-veil"></div>
     ${REGULARS_ON || REGULARS ? `<button type="button" class="regulars-link" data-action="go-regulars">${REGULARS ? '★ Regulars' : 'Regulars'}</button>` : ''}
-    <p class="eyebrow">by appointment · bloomington</p>
-    <img class="logo-img" src="data:image/png;base64,${LOGO_LIGHT_B64}" alt="The Ehiffect" style="width:150px; margin:14px auto 12px;"/>
-    <p class="home-cover-tag">uncomplicated &amp; at your service</p>
-    ${HOME_TOP === 'box-videos' ? boxVideosHTML() : `<div class="home-strip">${COVER_PHOTOS.filter(src => !MISSING_PHOTOS.has(src)).map(src => `<div class="home-strip-pic"><img src="${src}" alt="Hair styled by The Ehiffect" fetchpriority="high" onerror="MISSING_PHOTOS.add(this.getAttribute('src')); this.parentNode.remove()"/></div>`).join('')}</div>`}
-    <button class="cta-btn" data-action="landing-pick" data-key="service" style="margin:22px 0 0;">Reserve Your Appointment</button>
+    <div class="home-hero-top">
+      <p class="eyebrow">by appointment · bloomington</p>
+    </div>
+    <div class="home-hero-bottom">
+      <p class="home-hero-tag2">uncomplicated &amp; at your service</p>
+      <button class="cta-btn" data-action="landing-pick" data-key="service">Reserve Your Appointment</button>
+      <button type="button" class="home-hero-scroll" onclick="document.querySelector('.landing-wrap').scrollIntoView({behavior:'smooth'})">scroll ↓</button>
+    </div>
   </section>
   <button class="cta-btn home-pin" data-action="landing-pick" data-key="service" tabindex="-1">Reserve Your Appointment</button>
   <div class="wrap theme-light landing-wrap" style="min-height:0; padding-top:40px;">
-    <section class="home-work" aria-label="Recent work" style="margin-top:0;">
+    <section class="home-reel" aria-label="Recent work">
       <p class="eyebrow" style="margin-bottom:12px;">recent work</p>
-      <div class="home-work-grid">${MORE_WORK.filter(src => !MISSING_PHOTOS.has(src)).map((src, i) => `<div class="home-tile${i===0?' lead':''}"><img src="${src}" alt="Hair styled by The Ehiffect" onload="this.parentNode.classList.add('ok')" onerror="MISSING_PHOTOS.add(this.getAttribute('src')); this.parentNode.remove()"/></div>`).join('')}</div>
+      ${heroRailHTML()}
     </section>
 
     ${homeReviewsHTML()}
