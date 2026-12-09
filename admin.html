@@ -39,6 +39,13 @@
   h2.sec .n.quiet{ background:var(--panel-2); color:var(--muted); }
 
   /* today strip: the memorable bit — an appointment-book page */
+  .needs-strip{ display:flex; flex-wrap:wrap; gap:8px; margin:-4px 0 22px; }
+  .needs-strip.calm{ font-size:13px; color:var(--muted); }
+  .needs-chip{ display:flex; align-items:baseline; gap:6px; padding:8px 14px; border:1px solid var(--pink); border-radius:999px; background:rgba(227,138,174,.1); color:var(--cream); font-size:13px; cursor:pointer; }
+  .needs-chip b{ font-size:15px; font-weight:700; line-height:1; color:var(--pink); }
+  .needs-chip:hover{ background:rgba(227,138,174,.2); }
+  .sec{ scroll-margin-top:76px; }
+  .list-needs{ border-color:rgba(227,138,174,.55); box-shadow:inset 3px 0 0 var(--pink); }
   .today{ border:1px solid var(--line); border-radius:4px; background:linear-gradient(180deg, rgba(227,138,174,.07), transparent 70%); padding:16px 16px 6px; }
   .today-date{ font-family:'Cormorant Garamond', serif; font-size:15px; color:var(--pink); margin-bottom:8px; }
   .slot{ display:grid; grid-template-columns:72px 1fr; gap:12px; padding:12px 0; border-top:1px solid var(--line-2); align-items:start; cursor:pointer; }
@@ -333,7 +340,7 @@ async function load(silent){
     const d = await api("adminData");
     if(d && d.ok){
       const before = S.data ? new Set(S.data.bookings.filter(x => x.status === "pending").map(x => x.key)) : null;
-      S.data = d; S.stale = false; S.refreshFailed = false; cacheSave();
+      S.data = d; S.stale = false; S.refreshFailed = false; cacheSave(); setTimeout(prefetchDrafts, 300);
       const fresh = before ? d.bookings.filter(x => x.status === "pending" && !before.has(x.key)) : [];
       if(fresh.length) setTimeout(() => toast("🔔 New request from " + fresh.map(x => first(x.name) + (x.isSqueeze ? " (⚡ squeeze-in)" : "")).join(", ")), 50);
     }
@@ -567,8 +574,17 @@ function inbox(){
   const L = lists(), t = todayIso();
   const hour = new Date().getHours();
   const hi = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-  const sec = (title, items, body, quiet) => items.length ? `<h2 class="sec">${title}<span class="n ${quiet?'quiet':''}">${items.length}</span></h2><div class="list">${body}</div>` : '';
+  const secId = title => 'sec-' + String(title).toLowerCase().replace(/[^a-z]+/g, '-').replace(/-+$/, '');
+  const NEEDS_YOU = ["New requests", "Time changes", "Messages", "Questions from the website"];
+  const sec = (title, items, body, quiet) => items.length ? `<h2 class="sec" id="${secId(title.split(' · ')[0])}">${title}<span class="n ${quiet?'quiet':''}">${items.length}</span></h2><div class="list ${NEEDS_YOU.includes(title) ? 'list-needs' : ''}">${body}</div>` : '';
   const INQ = S.data.inquiries || [];
+  // The strip under your greeting: everything waiting on you, tap one to jump to it.
+  const waiting = [["new request", L.pending.length, "New requests"], ["time change", L.requests.length, "Time changes"], ["message", L.messages.length, "Messages"],
+                   ["question", INQ.length, "Questions from the website"], ["to wrap up", L.wrap.length, "Wrap up"]].filter(x => x[1]);
+  const plural = (w, n) => n === 1 || /^to /.test(w) ? w : w + "s";
+  const needsStrip = waiting.length
+    ? `<div class="needs-strip">${waiting.map(([w, n, title]) => `<button class="needs-chip" data-a="jump" data-k="${secId(title)}"><b>${n}</b> ${plural(w, n)}</button>`).join("")}</div>`
+    : `<div class="needs-strip calm">Nothing waiting on you right now ✨</div>`;
   const all = L.requests.length + L.pending.length + L.messages.length + L.deposits.length + L.refunds.length + L.prep.length + L.week.length + L.wrap.length + INQ.length;
   const dayTag = b => { const d = daysAway(b.dateIso); return d === 0 ? 'today' : d === 1 ? 'tomorrow' : new Date(b.dateIso + "T12:00:00").toLocaleDateString(undefined, { weekday: "long" }); };
   const prepRow = b => `<div class="row" style="align-items:flex-start; cursor:default;">
@@ -595,25 +611,15 @@ function inbox(){
     return out;
   };
   return header(hi + ", Ehi", dayLabel(t)) + `
+    ${needsStrip}
     ${sec("New requests", L.pending, L.pending.map(b => bookingRow(b, { noPill:true,
         sub: when(b) + " · " + svc(b) + " · " + money(b.total) + (b.waiting ? " · waiting " + b.waiting : ""),
-        note: [!b.isBundle && !b.isConsult ? (b.checkIn ? "📋 Hair check-in is in" + (b.checkInPhotos && b.checkInPhotos.length ? " (" + b.checkInPhotos.length + " photo" + (b.checkInPhotos.length === 1 ? "" : "s") + ")" : "") + " — tap to read it" : "⚠ No hair check-in yet — you may want it before approving") : "", /LESS THAN 24 HRS/.test(b.serviceLabel) ? "⏰ Last-minute squeeze-in (less than 24 hrs away)" : "", clashes(b).length ? "⚠ Overlaps with " + clashes(b).map(x => first(x.name) + " at " + (x.time || "?")).join(", ") : "", b.dealAlert, String(b.checks||"").includes("⚠") ? b.checks : ""].filter(Boolean).map(esc).join("<br>") || "",
+        note: [!b.isBundle && !b.isConsult && !/^takedown/i.test(b.serviceLabel || "") ? (b.checkIn ? "📋 Hair check-in is in" + (b.checkInPhotos && b.checkInPhotos.length ? " (" + b.checkInPhotos.length + " photo" + (b.checkInPhotos.length === 1 ? "" : "s") + ")" : "") + " — tap to read it" : "⚠ No hair check-in yet — you may want it before approving") : "", /LESS THAN 24 HRS/.test(b.serviceLabel) ? "⏰ Last-minute squeeze-in (less than 24 hrs away)" : "", clashes(b).length ? "⚠ Overlaps with " + clashes(b).map(x => first(x.name) + " at " + (x.time || "?")).join(", ") : "", b.dealAlert, String(b.checks||"").includes("⚠") ? b.checks : ""].filter(Boolean).map(esc).join("<br>") || "",
         actions: `<button class="btn ok" data-a="status" data-s="approved" data-k="${esc(b.key)}">Approve</button><button class="btn no" data-a="status" data-s="denied" data-k="${esc(b.key)}">Deny</button>` })).join(""))}
-    <div class="today">
-      <div class="today-date">Today</div>
-      ${L.today.length ? L.today.map(b => `<div class="slot" data-a="open" data-k="${esc(b.key)}">
-          <div class="slot-time">${esc((b.time||"—").replace(" ", " "))}</div>
-          <div><div class="slot-name">${esc(b.name)}</div><div class="slot-sub">${esc(svc(b))}</div>
-            <span class="tag ${b.depositPaid?'good':'bad'}">${b.depositPaid?'deposit in':'no deposit yet'}</span>${b.checkIn?'<span class="tag good">check-in ✓</span>':''}${b.lateNote?'<span class="tag warn">running late</span>':''}</div>
-        </div>`).join("") : `<div class="empty">No appointments today.</div>`}
-    </div>
-    ${sec("This week" + (L.prep.length ? " · " + L.prep.length + " to prep" : ""), L.week, weekBody(L.week))}
-    ${sec("Wrap up", L.wrap, L.wrap.map(b => bookingRow(b, { noPill:true, sub: when(b) + " · " + svc(b),
-        actions: `<button class="btn primary" data-a="wrap" data-k="${esc(b.key)}">Wrap up</button>` })).join(""))}
-    ${sec("Running late", L.late, L.late.map(b => bookingRow(b, { noPill:true, sub: b.time + " · " + svc(b), note: "⏰ " + esc(b.lateNote.split("\n")[0]) })).join(""))}
-    ${sec("Reschedule requests", L.requests, L.requests.map(b => bookingRow(b, { noPill:true,
-        sub: "Now: " + when(b), note: (b.request.within24 ? "🚨 Within 24 hrs · " : "") + "Wants " + esc(b.request.date + " " + b.request.time) + (b.request.reason ? "<br>“" + esc(b.request.reason) + "”" : ""),
+    ${sec("Time changes", L.requests, L.requests.map(b => bookingRow(b, { noPill:true,
+        sub: svc(b), note: (b.request.within24 ? "🚨 Within 24 hrs<br>" : "") + "<s>" + esc(when(b)) + "</s> → <b>" + esc(b.request.date + " " + b.request.time) + "</b>" + (b.request.reason ? "<br>“" + esc(b.request.reason) + "”" : ""),
         actions: `<button class="btn ok" data-a="req" data-d="approve" data-k="${esc(b.key)}">Approve</button><button class="btn no" data-a="req" data-d="deny" data-k="${esc(b.key)}">Deny</button>` })).join(""))}
+    ${sec("Messages", L.messages, L.messages.map(b => { const m = b.thread[b.thread.length-1] || {}; return bookingRow(b, { noPill:true, sub: when(b), note: "💬 " + esc(m.text || "") }); }).join(""))}
     ${sec("Questions from the website", INQ, INQ.map(q => `<div class="row" style="cursor:default; align-items:flex-start;">
         <div class="row-main">
           <div class="row-title">${esc(q.name)}${q.appointment ? ` <span class="tag">${esc(q.appointment)}</span>` : ''}</div>
@@ -625,7 +631,18 @@ function inbox(){
             <button class="btn ok" data-a="inq-done" data-k="${esc(q.id)}">Done</button>
           </div>
         </div></div>`).join(""))}
-    ${sec("Messages", L.messages, L.messages.map(b => { const m = b.thread[b.thread.length-1] || {}; return bookingRow(b, { noPill:true, sub: when(b), note: "💬 " + esc(m.text || "") }); }).join(""))}
+    ${sec("Running late", L.late, L.late.map(b => bookingRow(b, { noPill:true, sub: b.time + " · " + svc(b), note: "⏰ " + esc(b.lateNote.split("\n")[0]) })).join(""))}
+    <div class="today">
+      <div class="today-date">Today</div>
+      ${L.today.length ? L.today.map(b => `<div class="slot" data-a="open" data-k="${esc(b.key)}">
+          <div class="slot-time">${esc((b.time||"—").replace(" ", " "))}</div>
+          <div><div class="slot-name">${esc(b.name)}</div><div class="slot-sub">${esc(svc(b))}</div>
+            <span class="tag ${b.depositPaid?'good':'bad'}">${b.depositPaid?'deposit in':'no deposit yet'}</span>${b.checkIn?'<span class="tag good">check-in ✓</span>':''}${b.lateNote?'<span class="tag warn">running late</span>':''}</div>
+        </div>`).join("") : `<div class="empty">No appointments today.</div>`}
+    </div>
+    ${sec("This week" + (L.prep.length ? " · " + L.prep.length + " to prep" : ""), L.week, weekBody(L.week))}
+    ${sec("Wrap up", L.wrap, L.wrap.map(b => bookingRow(b, { noPill:true, sub: when(b) + " · " + svc(b),
+        actions: `<button class="btn primary" data-a="wrap" data-k="${esc(b.key)}">Wrap up</button>` })).join(""))}
     ${sec("Waiting on deposit", L.deposits, L.deposits.map(b => bookingRow(b, { noPill:true, sub: when(b) + " · " + svc(b),
         actions: `<button class="btn" data-a="deposit" data-k="${esc(b.key)}">Received</button>` })).join(""), true)}
     ${sec("Refunds to send", L.refunds, L.refunds.map(b => bookingRow(b, { sub: when(b) + " · deposit paid", note: b.cancelInfo ? esc(b.cancelInfo) : "",
@@ -1151,13 +1168,27 @@ function to24(t){ const m = String(t || "").match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$
 
 /* ============== actions ============== */
 // Opens the email composer: fetches the draft for `kind`, lets you edit/skip it, then runs `act`.
+const DRAFTS = {};                                   // ready-made email drafts, by booking + kind (+ the booking's details, so edits make a fresh one)
+function draftKey(key, kind, changes){ const b = get(key) || {}; return [key, kind, JSON.stringify(changes || {}), b.date, b.time, b.total, b.status, b.request && b.request.date, b.request && b.request.time].join("|"); }
+function fetchDraft(key, kind, changes){
+  const dk = draftKey(key, kind, changes);
+  if(!DRAFTS[dk]) DRAFTS[dk] = api("emailDraft", { key, kind, changes: changes || {} }, { tries: 2 }).catch(e => { delete DRAFTS[dk]; throw e; });
+  return DRAFTS[dk];
+}
+function prefetchDrafts(){
+  if(!S.data || S.stale) return;
+  const L = lists();
+  L.pending.slice(0, 6).forEach(b => fetchDraft(b.key, "approved", { status: "approved" }).catch(() => {}));
+  L.requests.slice(0, 4).forEach(b => fetchDraft(b.key, "reschedApproved", {}).catch(() => {}));
+}
 async function compose(o){
   S.compose = Object.assign({ draft:null, send:true }, o); renderLayer();
   try{
-    const d = await api("emailDraft", { key: o.key, kind: o.kind, changes: o.changes || {} });
+    const d = await fetchDraft(o.key, o.kind, o.changes);
     if(S.compose && S.compose.key === o.key){ S.compose.draft = d.ok ? d : { to:"", subject:"", body:"", button:"" }; renderLayer(); }
   }catch(err){ if(S.compose){ S.compose.draft = { to:"", subject:"", body:"", button:"" }; renderLayer(); } }
 }
+function refreshSoon(){ clearTimeout(refreshSoon.t); refreshSoon.t = setTimeout(() => { if(!S.busy && !S.compose) load(true); }, 8000); }
 async function act(body, busyText, doneText){
   S.busy = busyText || "Saving…"; renderLayer();
   try{
@@ -1165,8 +1196,8 @@ async function act(body, busyText, doneText){
     if(r && r.ok){
       const i = S.data.bookings.findIndex(b => b.key === body.key);
       if(i >= 0 && r.booking) S.data.bookings[i] = r.booking;
-      S.busy = ""; S.compose = null; render(); toast(doneText + (r.emailed ? " — email sent" : ""));
-      load(true);
+      S.busy = ""; S.compose = null; cacheSave(); render(); toast(doneText + (r.emailed ? " — email sent" : ""));
+      refreshSoon();
     }else{ S.busy = ""; renderLayer(); toast((r && r.error) || "That didn't save — try again."); }
     S.retry = null;
   }catch(err){ S.busy = ""; if(!(err && (err.outdated || err.auth))) S.retry = { body, busyText, doneText }; render(); failToast(err); }
@@ -1247,6 +1278,7 @@ document.addEventListener("click", async e => {
     const [y, m] = cur.split("-").map(Number); const d = new Date(y, m - 1 + Number(k), 1);
     S.month = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0"); render(); return;
   }
+  if(a === "jump"){ const t = document.getElementById(k); if(t) t.scrollIntoView({ behavior:"smooth", block:"start" }); return; }
   if(a === "status"){
     if(S.wrap) S.wrap = null;
     const b = get(k), s = el.dataset.s, f = STATUS_FLOW[s];
@@ -1357,6 +1389,21 @@ document.addEventListener("click", async e => {
       try{ const r = await api("customEmail", { key:c.key, subject:email.subject, body:email.body, button:email.button }); S.busy = ""; if(r.ok){ S.compose = null; toast("Email sent to " + first(get(c.key).name)); load(true); } else toast(r.error || "Email didn't send."); }
       catch(err){ S.busy = ""; failToast(err); }
       renderLayer(); return;
+    }
+    // Approving, denying, moving: show it done straight away, save + email in the background, put it back if that fails.
+    const bk = get(c.key);
+    if(bk && (c.changes && c.changes.status || c.request)){
+      const before = JSON.parse(JSON.stringify(bk));
+      if(c.changes && c.changes.status) bk.status = c.changes.status;
+      if(c.request) bk.request = null;
+      S.compose = null; render(); toast(c.doneText + (email.send ? " — sending email…" : ""));
+      const undo = () => { Object.keys(bk).forEach(f => delete bk[f]); Object.assign(bk, before); };
+      try{
+        const r = await api("adminAct", { key:c.key, changes:c.changes || {}, request:c.request, email });
+        if(r && r.ok){ const i = S.data.bookings.findIndex(b => b.key === c.key); if(i >= 0 && r.booking) S.data.bookings[i] = r.booking; cacheSave(); render(); if(r.emailed) toast(c.doneText + " — email sent ✓"); refreshSoon(); }
+        else { undo(); render(); toast((r && r.error) || "That didn't save — it's back in your list. Try again."); }
+      }catch(err){ undo(); render(); failToast(err); }
+      return;
     }
     act({ key:c.key, changes:c.changes || {}, request:c.request, email }, "Saving…", c.doneText);
     return;
