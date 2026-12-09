@@ -592,8 +592,12 @@ function addressShape_(b){
   return out;
 }
 // Morning of: a short "see you today" email to each approved client with their deposit in (no address in the email itself).
+// Runs every hour from DAYOF_EMAIL_HOUR, so a deposit marked (or a same-day booking approved) later in the day still gets it.
+// Each client gets it once; nobody gets it after their appointment time has passed.
 function sendDayOfEmails(){
   if(!studioAddress_()) return;
+  const now = new Date();
+  if(now.getHours() < DAYOF_EMAIL_HOUR) return;
   withLock(() => {
     const sheet = getSheet(), cm = getColumns(sheet).map;
     const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -601,6 +605,8 @@ function sendDayOfEmails(){
       const day = parseDay(b);
       if(!day || day.getTime() !== today.getTime() || b.status !== "approved" || isConsult(b) || !b.email) return;
       if((!isBundle(b) && !isPaid(b)) || isTrue(b.dayOfEmailed)) return;
+      const startMin = parseMinutes(b);
+      if(startMin !== null && startMin !== undefined && startMin + 60 < now.getHours() * 60 + now.getMinutes()) return;   // already started a while ago
       try{ if(sendTemplate(b, "dayOf")) setCell(sheet, cm, "dayOfEmailed", b.row, true); }catch(err){ console.error("day-of email row " + b.row + ": " + err); }
     });
   });
@@ -628,8 +634,11 @@ function ensureConfirmTrigger_(){
 }
 function ensureDayOfTrigger_(){
   try{
-    if(!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === "sendDayOfEmails"))
-      ScriptApp.newTrigger("sendDayOfEmails").timeBased().everyDays(1).atHour(DAYOF_EMAIL_HOUR).create();
+    const p = PropertiesService.getScriptProperties(), mine = ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === "sendDayOfEmails");
+    if(p.getProperty("dayOfHourly") === "1" && mine.length) return;
+    mine.forEach(t => ScriptApp.deleteTrigger(t));                       // swap the old once-a-day one for an hourly one
+    ScriptApp.newTrigger("sendDayOfEmails").timeBased().everyHours(1).create();
+    p.setProperty("dayOfHourly", "1");
   }catch(e){}
 }
 // Menu item: save (or change) your address and any notes for finding you.
