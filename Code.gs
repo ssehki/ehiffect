@@ -269,7 +269,7 @@ function publicConfig_(){
   const out = { ok: true, v: API_VERSION, prices: c.prices, saleEnds: c.saleEnds, hours: c.hours, latest: c.latest,
     regularsOn: c.regulars !== false && c.regularsPasswordSet,   // the homepage "Regulars" link: on in admin AND a password set
     cardPay: !!square_(), cardFee: { percent: CARD_FEE_PERCENT, min: CARD_FEE_MIN },   // Square card checkout on/off, and its fee
-    deals: c.deals.map(d => { const o = Object.assign({}, d); delete o.cost; delete o.oneTime; return o; }), reviews: publicReviews_() };
+    deals: c.deals.map(d => { const o = Object.assign({}, d); delete o.cost; delete o.oneTime; return o; }), reviews: publicReviews_(), reviewStats: reviewStats_() };
   try{ cache.put("pubcfg", JSON.stringify(out), 60); }catch(e){}
   return out;
 }
@@ -2475,6 +2475,14 @@ function publicReviews_(){
     return readFeedback_().filter(f => f.share && f.shown && f.enjoyed.trim()).reverse().slice(0, 30)
       .map(f => ({ r: f.rating, t: f.enjoyed.trim(), s: f.service }));
   }catch(e){ return []; }
+}
+
+// Your overall rating for the homepage: the average of EVERY feedback star rating (not only the ones you show), and how many.
+function reviewStats_(){
+  try{
+    const r = readFeedback_().map(f => f.rating).filter(n => n >= 1 && n <= 5);
+    return r.length ? { avg: Math.round(r.reduce((a, b) => a + b, 0) / r.length * 10) / 10, n: r.length } : { avg: 0, n: 0 };
+  }catch(e){ return { avg: 0, n: 0 }; }
 }
 
 function handleCustomEmail(body){

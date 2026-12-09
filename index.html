@@ -139,6 +139,20 @@
   .length-btn.custom-style-btn{ width:100%; flex:none; text-align:center; min-height:0; padding:5px 4px; font-size:12px; }
   .style-row .opt-flag{ letter-spacing:.06em; font-size:7.5px; white-space:nowrap; margin-bottom:2px; }
   .home-reviews{ margin-top:34px; }
+  .hr-score{ display:flex; align-items:baseline; justify-content:center; gap:8px; margin:0 0 14px; font-size:12.5px; color:#8C7B7E; }
+  .hr-score b{ font-family:'Cormorant Garamond', serif; font-size:30px; font-weight:600; color:#211A1B; line-height:1; }
+  .hr-score .hr-stars{ color:#C9A24B; letter-spacing:2px; font-size:14px; }
+  .home-about{ margin-top:46px; background:#171214; color:#F4EAE5; }
+  .home-about-in{ max-width:480px; margin:0 auto; padding:46px 24px 34px; text-align:center; }
+  .home-about .eyebrow{ color:#C9A24B; margin:0 0 8px; }
+  .home-about h2{ margin:0 0 14px; font-family:'Cormorant Garamond', serif; font-style:italic; font-weight:500; font-size:30px; color:#F4EAE5; }
+  .home-about-in p:not(.eyebrow){ margin:0 0 12px; font-size:14px; line-height:1.65; color:#CDBFC2; }
+  .home-foot{ max-width:480px; margin:0 auto; padding:22px 24px 90px; border-top:1px solid rgba(244,234,229,.12); text-align:center; font-size:12px; color:#9C8D90; }
+  .home-foot-links{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px 18px; margin:0 0 14px; }
+  .home-foot-links button, .home-foot-links a{ border:none; background:none; padding:4px 0; font-family:'Work Sans', sans-serif; font-size:13px; color:#F4EAE5; text-decoration:none; cursor:pointer; }
+  .home-foot-links button:hover, .home-foot-links a:hover{ color:#E38AAE; }
+  .home-foot p{ margin:0 0 4px; }
+  .home-foot-small{ font-size:11px; opacity:.7; }
   .hr-card{ margin:0 0 10px; padding:14px 16px; background:#FFFFFF; border:1px solid var(--line); border-radius:8px; text-align:left; }
   .hr-stars{ color:#B85C82; font-size:13px; letter-spacing:.08em; margin-bottom:4px; }
   .hr-card blockquote{ margin:0; font-size:14px; line-height:1.5; color:#211A1B; }
@@ -608,7 +622,7 @@
   .takedown-note li + li{ margin-top:4px; }
   /* homepage: full-screen Luxury Care Kit photo, logo on top, Reserve at the bottom; it drifts and fades as you scroll */
   .home-hero{ position:relative; height:100vh; height:100svh; min-height:540px; overflow:hidden; background:#F3E6E4; }
-  .home-hero-bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 85%; transform:translateY(var(--lift, 0px)) scale(1.04); will-change:transform; }
+  .home-hero-bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 30%; transform:translateY(var(--lift, 0px)) scale(1.04); will-change:transform; }
   .home-hero-veil{ position:absolute; inset:0; background:linear-gradient(to bottom, rgba(248,243,239,.94) 0%, rgba(248,243,239,.7) 30%, rgba(248,243,239,0) 50%, rgba(36,19,24,0) 64%, rgba(36,19,24,.38) 100%); }
   .home-hero-top{ position:relative; text-align:center; padding:58px 20px 0; opacity:var(--fade, 1); }
   .home-hero-bottom{ position:absolute; left:0; right:0; bottom:0; max-width:480px; margin:0 auto; padding:0 20px 26px; text-align:center; opacity:var(--fade, 1); }
@@ -2649,7 +2663,7 @@ function catFrom(key){
   return 0;
 }
 function catTilesHTML(){
-  return `<div class="svc-menu">${CATEGORIES.filter(c => !c.hidden).map(c => { const t = CAT_TILES[c.key] || {}, from = catFrom(c.key);
+  return `<div class="svc-menu">${CATEGORIES.filter(c => !c.hidden && !(c.key === 'treatments' && TREATMENTS.every(t => t.unavailable))).map(c => { const t = CAT_TILES[c.key] || {}, from = catFrom(c.key);
     return `<button type="button" class="svc-item" data-action="pick-category" data-key="${c.key}">
       <span class="svc-item-txt"><b>${c.name}</b>${t.sub ? `<span>${t.sub}</span>` : ''}</span>
       ${from ? `<span class="svc-item-price">from ${c.key === 'si' ? priceWithReg('si', from, 0) : money(from)}</span>` : ''}
@@ -2824,8 +2838,12 @@ function announceTick(){
   const p = document.querySelector('.ann-pop'); if(!p) return;
   setTimeout(() => p.classList.add('in'), 700);          // slides down a moment after the page opens
   annTimer = setTimeout(annClose, 12000);                 // and tucks itself away after 12 seconds
+  const onScroll = () => { if(window.scrollY > 120){ window.removeEventListener('scroll', onScroll); annClose(); } };
+  window.addEventListener('scroll', onScroll, { passive:true });   // or as soon as they scroll down
 }
 
+// The big photo at the top of the homepage.
+const HERO_PHOTO = "photos/sew-in-kinky-straight.jpg";
 // Homepage "recent work" photos. Real client photos only; put the files in the photos/ folder next to index.html.
 // The first one shows large. Any file that isn't there yet is simply left out.
 const HOME_PHOTOS = ["photos/sew-in-kinky-straight.jpg", "photos/sew-in-versatile-360.jpg", "photos/sew-in-leave-out.jpg", "photos/sew-in-middle-part.jpg"];
@@ -3071,7 +3089,7 @@ window.addEventListener('scroll', () => {
 function renderLanding(){
   return `
   <section class="home-hero theme-light" aria-label="The Ehiffect">
-    <img class="home-hero-bg" src="${KIT_PHOTOS.closed}" alt="" fetchpriority="high" onerror="this.remove()"/>
+    <img class="home-hero-bg" src="${HERO_PHOTO}" alt="" fetchpriority="high" onerror="this.remove()"/>
     <div class="home-hero-veil"></div>
     ${REGULARS_ON || REGULARS ? `<button type="button" class="regulars-link" data-action="go-regulars">${REGULARS ? '★ Regulars' : 'Regulars'}</button>` : ''}
     <div class="home-hero-top">
@@ -3087,7 +3105,14 @@ function renderLanding(){
   </section>
   <button class="cta-btn home-pin" data-action="landing-pick" data-key="service" tabindex="-1">Reserve Your Appointment</button>
   <div class="wrap theme-light landing-wrap" style="min-height:0; padding-top:40px;">
-    <div>
+    <section class="home-work" aria-label="Recent work" style="margin-top:0;">
+      <p class="eyebrow" style="margin-bottom:12px;">recent work</p>
+      <div class="home-work-grid">${HOME_PHOTOS.filter(src => !MISSING_PHOTOS.has(src)).map((src, i) => `<div class="home-tile${i===0?' lead':''}"><img src="${src}" alt="Hair styled by The Ehiffect" onload="this.parentNode.classList.add('ok')" onerror="MISSING_PHOTOS.add(this.getAttribute('src')); this.parentNode.remove()"/></div>`).join('')}</div>
+    </section>
+
+    ${homeReviewsHTML()}
+
+    <div style="margin-top:34px;">
       ${searchRowHTML(false)}
       <div class="home-pair">
         <button class="cta-btn secondary" data-action="landing-pick" data-key="bundles">Shop Hair</button>
@@ -3111,22 +3136,45 @@ function renderLanding(){
       <p class="eyebrow" style="margin:16px 0 6px;">the luxury care kit</p>
       <p class="home-kit-text">Wrapped in pink with a satin ribbon: a satin bonnet, a nourishing oil and a note from me. Included with qualifying packages, or add it when you book.</p>
     </section>`}
-    <section class="home-work" aria-label="Recent work">
-      <p class="eyebrow" style="margin-bottom:12px;">recent work</p>
-      <div class="home-work-grid">${HOME_PHOTOS.filter(src => !MISSING_PHOTOS.has(src)).map((src, i) => `<div class="home-tile${i===0?' lead':''}"><img src="${src}" alt="Hair styled by The Ehiffect" onload="this.parentNode.classList.add('ok')" onerror="MISSING_PHOTOS.add(this.getAttribute('src')); this.parentNode.remove()"/></div>`).join('')}</div>
-    </section>
-
-    ${homeReviewsHTML()}
-  </div>`;
+  </div>
+  ${homeAboutHTML()}`;
 }
 
 // Up to three of the reviews you turned on (Feedback tab, Show on website), newest first. Hidden when there are none.
 function homeReviewsHTML(){
   const list = (typeof REVIEWS !== 'undefined' ? REVIEWS : []).slice(0, 3);
   if(!list.length) return '';
+  const st = REVIEW_STATS && REVIEW_STATS.n >= 3 ? REVIEW_STATS : null;   // your average from ALL feedback, once there are a few
   return `<section class="home-reviews" aria-label="What clients say">
     <p class="eyebrow" style="margin-bottom:12px;">what clients say</p>
+    ${st ? `<div class="hr-score"><b>${st.avg.toFixed(1)}</b><span class="hr-stars" aria-hidden="true">${'★'.repeat(Math.round(st.avg))}${'☆'.repeat(5 - Math.round(st.avg))}</span><span>from ${st.n} client reviews</span></div>` : ''}
     ${list.map(r => `<figure class="hr-card"><div class="hr-stars" aria-label="${r.r} out of 5 stars">${'★'.repeat(r.r)}${'☆'.repeat(5 - r.r)}</div><blockquote>“${escapeHTML(r.t)}”</blockquote>${r.s ? `<figcaption>${escapeHTML(r.s)}</figcaption>` : ''}</figure>`).join('')}
+  </section>`;
+}
+
+// The bottom of the homepage: a few words about you, then the footer. Change the words in ABOUT_TEXT.
+const ABOUT_TEXT = [
+  "I'm Ehi, a stylist in Bloomington. I specialize in sew-ins and quick weaves, plus braids, cornrows and takedowns.",
+  "Everything is by appointment, so when you're in my chair, you have my full attention. My goal is simple: you leave feeling taken care of, never rushed.",
+];
+const INSTAGRAM = "ehiffect";
+function homeAboutHTML(){
+  return `<section class="home-about" aria-label="About Ehi">
+    <div class="home-about-in">
+      <p class="eyebrow">about</p>
+      <h2>hi, I'm Ehi.</h2>
+      ${ABOUT_TEXT.map(t => `<p>${escapeHTML(t)}</p>`).join('')}
+    </div>
+    <footer class="home-foot">
+      <nav class="home-foot-links" aria-label="More">
+        <button type="button" data-action="go-services-search">Services &amp; Prices</button>
+        <button type="button" data-action="go-aftercare">Aftercare</button>
+        <button type="button" data-action="go-questions">Questions</button>
+        <a href="https://instagram.com/${INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>
+      </nav>
+      <p>@${INSTAGRAM} · Bloomington, Indiana · by appointment</p>
+      <p class="home-foot-small">© ${new Date().getFullYear()} The Ehiffect</p>
+    </footer>
   </section>`;
 }
 
@@ -5470,6 +5518,7 @@ function applyLiveConfig(cfg){
   });
   LATEST_BOOKABLE_TIME = /^\d{2}:\d{2}$/.test(cfg.latest || '') ? cfg.latest : LATEST_BOOKABLE_DEFAULT;
   REVIEWS = (Array.isArray(cfg.reviews) ? cfg.reviews : []).filter(r => r && r.t && r.r >= 1 && r.r <= 5);
+  REVIEW_STATS = cfg.reviewStats && cfg.reviewStats.n > 0 && cfg.reviewStats.avg >= 1 ? cfg.reviewStats : null;
   REGULARS_ON = cfg.regularsOn === true;
   CARD_PAY = cfg.cardPay === true;
   if(cfg.cardFee && cfg.cardFee.percent >= 0) CARD_FEE = { percent: Number(cfg.cardFee.percent) || 0, min: Number(cfg.cardFee.min) || 0 };
@@ -5479,12 +5528,13 @@ function applyLiveConfig(cfg){
 /* ============== review pop-ups (homepage) ==============
    Reviews you switched on in admin (Feedback tab) slide up at the bottom one at a time, stay a few
    seconds, then make way for the next. Lives outside #app so re-renders don't restart it.          */
-let REVIEWS = [];
+let REVIEWS = [], REVIEW_STATS = null;
+const REVIEW_POPUPS = false;   // true = reviews also slide up at the bottom of the homepage
 const REVIEW_SHOW_MS = 7000, REVIEW_GAP_MS = 1800, REVIEW_HIDE_KEY = "ehiffectReviewsHidden";
 const reviewTicker = { i: 0, timer: null, running: false, paused: false };
 function reviewsHidden(){ try{ return sessionStorage.getItem(REVIEW_HIDE_KEY) === "1"; }catch(e){ return false; } }
 function syncReviewPop(){
-  const want = state.view === 'landing' && !state.quizOpen && REVIEWS.length > 0 && !reviewsHidden();
+  const want = REVIEW_POPUPS && state.view === 'landing' && !state.quizOpen && REVIEWS.length > 0 && !reviewsHidden();
   let root = document.getElementById('review-root');
   if(!want){
     if(root) root.classList.remove('in');
