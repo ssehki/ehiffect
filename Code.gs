@@ -2607,6 +2607,7 @@ function ensureTriggersOnce_(){
   try{ ensureReportTrigger(); }catch(e){}
   try{ if(studioAddress_()) ensureDayOfTrigger_(); }catch(e){}
   try{ ensureConfirmTrigger_(); }catch(e){}
+  try{ ensureCalendarTrigger_(); }catch(e){}
   try{
     if(!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === "keepWarm"))
       ScriptApp.newTrigger("keepWarm").timeBased().everyMinutes(5).create();
@@ -3158,10 +3159,25 @@ function runQueuedRefresh(){
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === "runQueuedRefresh")
     .forEach(t => { try{ ScriptApp.deleteTrigger(t); }catch(e){} });
   PropertiesService.getScriptProperties().deleteProperty("refreshPending");   // cleared first, so a save during the rebuild schedules a fresh one
-  withLock(() => refreshViews());
+  try{ withLock(() => refreshViews()); }
+  catch(err){ console.error("queued refresh couldn't run, trying again: " + err); refreshSoon(); }   // the sheet was busy: try again shortly
+}
+
+// Safety net: every 15 minutes the calendar is checked against your approved bookings (only changes are written,
+// so it's quick). If a save's own refresh ever gets missed, the calendar still catches up within 15 minutes.
+function calendarTick(){
+  const lock = LockService.getScriptLock();
+  if(!lock.tryLock(5000)) return;                                // busy right now; the next tick gets it
+  try{ syncCalendar(); } finally { lock.releaseLock(); }
+}
+function ensureCalendarTrigger_(){
+  if(!CALENDAR_SYNC) return;
+  if(!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === "calendarTick"))
+    ScriptApp.newTrigger("calendarTick").timeBased().everyMinutes(15).create();
 }
 
 function refreshViews(prefetched){
+  try{ syncCalendar(); }catch(err){ console.error("calendar sync failed: " + err); }   // first, on its own: nothing else can stop it
   try{
     let all = prefetched || readBookings();
     try{
@@ -3173,7 +3189,6 @@ function refreshViews(prefetched){
     }catch(err){ console.error("tidy failed: " + err); }
     try{ applyBookingsVisibility(all); }catch(err){ console.error("row hiding failed: " + err); }
     syncChecks(all);
-    syncCalendar();                                              // before the sheets are drawn so the Dashboard can show how it went
     const clients = buildClients(all);
     writeClientsSheet(clients);
     writeKitsSheet(all);
@@ -3327,6 +3342,7 @@ function createEhiffectCalendar(){
 // Run this once from the Apps Script editor (function dropdown -> authorizeAll -> Run) to give the script permission for
 // Calendar, Gmail and Drive. It works from the editor (the menu items below only work from inside the sheet).
 function authorizeAll(){
+  try{ ensureCalendarTrigger_(); }catch(e){}
   const r = syncCalendar();
   let left = "?"; try{ left = MailApp.getRemainingDailyQuota(); }catch(e){ left = "problem: " + e.message; }
   try{ DriveApp.getRootFolder(); }catch(e){}
@@ -3336,6 +3352,7 @@ function authorizeAll(){
 // Menu item: runs the calendar sync now and tells you what happened.
 function syncCalendarNow(){
   const ui = SpreadsheetApp.getUi();
+  try{ ensureCalendarTrigger_(); }catch(e){}
   const r = syncCalendar();
   if(!r.error){
     ui.alert("Calendar synced ✓", r.added + " added, " + r.updated + " changed, " + r.removed + " removed.\n\nCalendar used: " +
