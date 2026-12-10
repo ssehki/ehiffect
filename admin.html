@@ -413,7 +413,7 @@ function toast(t){ S.toast = t; renderLayer(); clearTimeout(toast.t); toast.t = 
 async function load(silent){
   if(!silent){ S.loading = true; render(); }
   try{
-    const d = await api("adminData");
+    const d = await api("adminData", null, { timeout: 60000, tries: 2 });
     if(d && d.ok){
       const before = S.data ? new Set(S.data.bookings.filter(x => x.status === "pending").map(x => x.key)) : null;
       S.data = d; S.stale = false; S.refreshFailed = false; cacheSave(); setTimeout(prefetchDrafts, 300);
@@ -424,6 +424,7 @@ async function load(silent){
   }catch(err){
     if(S.stale && !(err && err.auth)) S.refreshFailed = true;
     if(S.key && !silent) toast("Couldn't reach your Sheet — check your connection.");
+    if(!S.data && !silent && !(err && err.auth)) S.loginErr = "Your Sheet didn't answer in time. Tap Log in to try again.";
   }
   S.loading = false; render();
 }
@@ -605,7 +606,7 @@ function topNav(n, fbN){
 function render(){
   const app = document.getElementById("app");
   if(!S.key || (!S.data && !S.loading)){ app.innerHTML = loginScreen(); renderLayer(); const i = document.getElementById("pass"); if(i) i.focus(); return; }
-  if(S.loading && !S.data){ app.innerHTML = `<div class="login"><h1>The Ehiffect</h1><p>Loading your bookings…</p></div>`; renderLayer(); return; }
+  if(S.loading && !S.data){ app.innerHTML = `<div class="login"><h1>The Ehiffect</h1><p>Loading your bookings…</p><p class="hint">Your Sheet can take up to a minute to wake up.</p></div>`; renderLayer(); return; }
   const screen = { inbox, schedule, clients, hair, more, feedback: feedbackScreen, models: modelsScreen }[S.tab] || inbox;
   const n = needsCount(), fbN = S.tab === "feedback" ? 0 : fbNewCount();
   const outdated = needsNewScript() ? `<div class="box alert" style="margin:0 0 14px;"><h4>Your Sheet's script needs updating</h4>
@@ -1315,9 +1316,9 @@ document.addEventListener("click", async e => {
   if(el.tagName === "INPUT" && el.type === "checkbox" && a !== "c-toggle" && a !== "tick" && a !== "past") return;
 
   if(a === "login"){
-    const v = document.getElementById("pass").value.trim(); if(!v){ S.loginErr = "Enter your passcode."; render(); return; }
+    const v = document.getElementById("pass").value.trim() || store.get(); if(!v){ S.loginErr = "Enter your passcode."; render(); return; }
     S.key = v; S.loginErr = ""; S.loading = true; render();
-    try{ const d = await api("adminData"); if(d && d.ok){ S.data = d; store.set(v, document.getElementById("remember") ? document.getElementById("remember").checked : true); } else { S.key = ""; S.loginErr = (d && d.error) || "Couldn't log in."; } }
+    try{ const d = await api("adminData", null, { timeout: 60000, tries: 2 }); if(d && d.ok){ S.data = d; store.set(v, document.getElementById("remember") ? document.getElementById("remember").checked : true); } else { S.key = ""; S.loginErr = (d && d.error) || "Couldn't log in."; } }
     catch(err){ if(S.key){ S.key = ""; S.loginErr = "Couldn't reach your Sheet — check your connection."; } }
     S.loading = false; render(); return;
   }
