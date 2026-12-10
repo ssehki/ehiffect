@@ -858,7 +858,14 @@ const MODEL_DEPOSIT = 30;
 const MODEL_MINUTES = 210;
 function isModel_(b){ return /^MODEL CALL/i.test(String(b && b.serviceLabel || "")); }
 function modelStyle_(b){ return String(b.serviceLabel || "").replace(/^MODEL CALL\s*[—-]\s*/i, "").split(" (")[0].trim(); }
-function depositFor_(b){ return isModel_(b) ? MODEL_DEPOSIT : getSettings().depositAmount; }
+// Deposit: model calls $30; when you're providing the hair it's half the total (you're buying the hair up front); otherwise the normal deposit.
+const HAIR_DEPOSIT_PCT = 0.5;
+function depositFor_(b){
+  if(isModel_(b)) return MODEL_DEPOSIT;
+  const base = getSettings().depositAmount, total = Number(b && b.total);
+  if(b && !isBundle(b) && needsHairFromMe(b) && total > 0) return Math.max(base, Math.round(total * HAIR_DEPOSIT_PCT));
+  return base;
+}
 const MODEL_DEPOSIT_HOURS = 24;   // model-call deposits are due within this many hours of approval
 // When a model's deposit is due (ISO), or "" if not a model / already paid / not approved yet.
 function modelDepositDue_(b){
@@ -1013,7 +1020,7 @@ function whenText(b){
 }
 
 function messageFor(b, depositAmount){
-  depositAmount = isModel_(b) ? MODEL_DEPOSIT : (depositAmount || getSettings().depositAmount);
+  depositAmount = depositFor_(b);
   const hi = "Hi " + firstName(b) + "! ";
   if(isBundle(b) && b.status !== "denied")
     return hi + "Thanks for your bundle request! I'm confirming pricing and shipping timing and will text you your final price and pickup date shortly.";
@@ -1319,6 +1326,7 @@ function handleUpdateStatus(body){
 // A spaced-out, email-shaped version of the approval message — messageFor() is written as one
 // dense sentence for a text message, which reads as a cramped wall of text in an email inbox.
 function approvalEmailBody(b, depositAmount){
+  depositAmount = depositFor_(b);
   const lines = [
     "Hi " + firstName(b) + ",",
     "",
@@ -2846,6 +2854,7 @@ function defaultEmailType(b){
 // The little ready-made email for a booking. You can edit the text in the sheet before sending.
 function emailTemplate(type, b, dep){
   if(!b) return { subject: "", body: "" };
+  dep = depositFor_(b);
   const hi = "Hi " + firstName(b) + ",\n\n";
   const footer = "\n\nQuestions? Just reply to this email or DM @ehiffect on Instagram.\n\nEhi";
   const owed = isPaid(b) && !isRefunded(b);
@@ -3703,6 +3712,7 @@ function whenOf(b){ return (asDate(b.date) + " " + asTime(b.time)).trim() || "�
 
 // What happened to the $ deposit on this booking, in plain words.
 function depositText(b, dep){
+  dep = depositFor_(b);
   if(isRefunded(b)) return "Refunded ✓";
   if(isPaid(b)){
     if(b.status === "denied" || b.status === "cancelled") return "Paid $" + dep + " — refund owed";
@@ -3716,6 +3726,7 @@ function depositText(b, dep){
 // already applied every deal) minus the deposit if it's been paid and not refunded.
 // Denied / cancelled / rescheduled bookings owe nothing, so they show blank.
 function grandTotalOf(b, dep){
+  dep = depositFor_(b);
   if(isMoved(b)) return "";
   if(hasGrandOverride(b)) return Number(b.grandTotal);
   if(b.total === "" || isNaN(Number(b.total))) return "";
@@ -3724,6 +3735,7 @@ function grandTotalOf(b, dep){
 }
 
 function bannerFor(b, dep){
+  dep = depositFor_(b);
   const owed = isPaid(b) && !isRefunded(b);
   if(b.status === "denied")
     return "✖ DENIED — that day is open again on the website.  " + (owed ? "Deposit of $" + dep + " is owed back — tick \"Refund sent?\" on the Denied & Rescheduled tab once sent." : isRefunded(b) ? "Deposit already refunded ✓" : "No deposit was taken.");
@@ -3897,11 +3909,11 @@ function writeDashboardSheet(all, clients){
     "Kits to pack":        { head: withHead("Kit", "Progress"),
                              rows: toPack.map(b => [b, mk(b, kitLabel(b), kitProgress(b))]) },
     "Alerts":              { head: withHead("Status", "What's wrong"),
-                             rows: alertList.map(b => [b, mk(b, b.status, toRefund.indexOf(b) !== -1 ? "Refund owed: $" + dep + " deposit" : alertsOf(b))]) },
+                             rows: alertList.map(b => [b, mk(b, b.status, toRefund.indexOf(b) !== -1 ? "Refund owed: $" + depositFor_(b) + " deposit" : alertsOf(b))]) },
     "Latest bookings":     { head: withHead("Status", "Booked"),
                              rows: newest.slice(0, 15).map(b => [b, mk(b, b.status, asText(b.submittedAt) || "—")]) },
     "Refunds owed":        { head: withHead("Status", "Next step"),
-                             rows: toRefund.map(b => [b, mk(b, b.status, "Send back $" + dep + ", then tick Refund sent? on the Denied & Rescheduled tab")]) },
+                             rows: toRefund.map(b => [b, mk(b, b.status, "Send back $" + depositFor_(b) + ", then tick Refund sent? on the Denied & Rescheduled tab")]) },
     "Denied / rescheduled":{ head: withHead("Status", "Deposit"),
                              rows: moved.map(b => [b, mk(b, b.status, depositText(b, dep))]) },
     "Bundle orders":       { head: withHead("Status", "Text to send"),
@@ -4324,9 +4336,9 @@ function writeMovedSheet(all){
     sheet.getRange(first, 7, n, 1).setNumberFormat("$#,##0");
     sheet.getRange(first, 1, n, TEXT_W).setValues(rows.map(b => {
       let todo;
-      if(b.status === "rescheduled") todo = isPaid(b) ? "Book their new date — the $" + dep + " deposit carries over" : "Waiting for their new date";
+      if(b.status === "rescheduled") todo = isPaid(b) ? "Book their new date — the $" + depositFor_(b) + " deposit carries over" : "Waiting for their new date";
       else if(isRefunded(b)) todo = "Done — deposit refunded ✓";
-      else if(isPaid(b)) todo = "Send back $" + dep + ", then tick \"Refund sent?\" →";
+      else if(isPaid(b)) todo = "Send back $" + depositFor_(b) + ", then tick \"Refund sent?\" →";
       else todo = "Nothing owed — no deposit was taken";
       return [b.status, b.name, fmtPhone(b.phone), b.serviceLabel, whenOf(b), depositText(b, dep), money(b), todo, b.notes || "—"];
     }));

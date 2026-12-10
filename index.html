@@ -659,6 +659,7 @@
   .home-hero-bottom .cta-btn{ margin:0; box-shadow:0 10px 28px rgba(36,19,24,.22); }
   .home-hero-scroll{ display:inline-block; margin-top:16px; padding:6px 10px; border:none; background:none; cursor:pointer; font-family:'Work Sans', sans-serif; font-size:10.5px; font-weight:600; letter-spacing:.3em; text-transform:uppercase; color:#FBF6F2; animation:heroHint 2.4s ease-in-out infinite; }
   .home-hero-tag2{ display:none; }
+  .home-hero-what{ position:relative; margin:0 0 14px; font-size:12px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; color:#FBF6F2; text-shadow:0 1px 10px rgba(36,19,24,.45); }
   /* small logo top-left, the words move down by the button, so nothing sits on the box */
   @media (min-width:0px){
     .home-hero-top{ text-align:center; padding:22px 18px 0; max-width:none; }
@@ -846,7 +847,8 @@
   #announce-root{ position:fixed; top:0; left:0; right:0; z-index:90; pointer-events:none; }
   .ann-pop{ pointer-events:auto; position:relative; max-width:420px; margin:10px auto 0; width:calc(100% - 24px); padding:14px 40px 12px 16px; border-radius:14px; background:#F8E1EA; color:#2B1B20; box-shadow:0 14px 40px rgba(23,18,20,.35); transform:translateY(-140%); opacity:0; transition:transform .55s cubic-bezier(.2,.9,.25,1.1), opacity .4s ease; font-family:'Work Sans', sans-serif; }
   .ann-pop.in{ transform:none; opacity:1; }
-  .ann-row + .ann-row{ margin-top:10px; padding-top:10px; border-top:1px solid rgba(169,92,128,.2); }
+  .ann-row{ display:none; }
+  .ann-row.on{ display:block; }
   .ann-tag{ display:block; margin:0 0 3px; font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:#A95C80; }
   .ann-pop p{ margin:0; font-size:13.5px; line-height:1.45; }
   .ann-pop s{ opacity:.55; }
@@ -2048,7 +2050,7 @@ function kitCardHTML(){
 
 function fullPolicyHTML(){
   return `
-    <div><b>Deposit:</b> $${CONFIG.depositAmount} required — refunded only if the appointment is cancelled at least 24 hours ahead. Always required unless you've already paid for a consultation, which counts toward it.</div>
+    <div><b>Deposit:</b> $${CONFIG.depositAmount} required (half the total when I'm providing your hair) — refunded only if the appointment is cancelled at least 24 hours ahead. Always required unless you've already paid for a consultation, which counts toward it.</div>
     <div style="margin-top:8px;"><b>No call / no show:</b> no rebooking.</div>
     <div style="margin-top:8px;"><b>Late fee:</b> $${CONFIG.lateFeeAmount} after ${CONFIG.lateFeeMinutes} minutes late, appointment cancelled after ${CONFIG.lateCancelMinutes} minutes (exception if communicated at least 2 hours prior).</div>
     <div style="margin-top:8px;"><b>Hair prep:</b> please arrive with your hair already washed and dried — I don't currently offer washing/drying services.</div>
@@ -2530,6 +2532,15 @@ function dealsLabelText(clientFacing){
   if(isThanksgivingWeek(state.date)) dealDetails.push(clientFacing ? 'Thanksgiving Week (15% off)' : 'Thanksgiving week (auto 15% off)');
   return dealDetails.join(', ');
 }
+// Half the total is due as the deposit when I'm providing the hair; otherwise the normal deposit.
+const HAIR_DEPOSIT_PCT = 0.5;
+function hairIncluded(label){ const s = String(label || ''); return !/installation only|service only|client has own hair/i.test(s) && /synthetic hair|human hair|raw hair|hair package/i.test(s); }
+function depositDue(){
+  if(state.category === 'bundles' || state.category === 'consult') return CONFIG.depositAmount;
+  let label = ''; try{ label = serviceLabelText(); }catch(e){}
+  const t = calcTotal();
+  return hairIncluded(label) && t > 0 ? Math.max(CONFIG.depositAmount, Math.round(t * HAIR_DEPOSIT_PCT)) : CONFIG.depositAmount;
+}
 function serviceLabelText(){
   if(state.category==='qw' || state.category==='si'){
     const tier = currentTier(); if(!tier) return '';
@@ -2842,8 +2853,8 @@ function stylePic(key){
   return src ? `<span class="sty-pic"><img src="${src}" alt="" loading="lazy"/></span>` : `<span class="sty-pic sty-pic-empty" aria-hidden="true">${key === 'own' ? '✎' : '✦'}</span>`;
 }
 
-// The pop-up notification at the top of the site: slides down once per visit, shows every message in full,
-// and closes with the × (or by itself after a while). Edit or delete a message here.
+// The pop-up notification at the top of the site: once per visit, one message slides down, stays a few seconds,
+// slides away, then the next one comes. The × closes them all. Edit, add or delete a message here.
 const ANNOUNCEMENTS = [
   () => holidayOn() ? { tag:"Holiday special", text:`Sew-ins are <s>$175</s> <b>$120</b> all December. Book yours before the 31st.` } : null,
   () => ({ tag:"Coming soon", text:`Hair! Soon you'll be able to shop my bundles right here on the site.` }),
@@ -2864,13 +2875,25 @@ function annClose(){
   const p = document.querySelector('.ann-pop'); if(p){ p.classList.remove('in'); setTimeout(() => { const r = document.getElementById('announce-root'); if(r){ r.innerHTML = ''; r.setAttribute('data-html', ''); } }, 400); }
   clearTimeout(annTimer);
 }
+const ANN_SHOW_MS = 6000;   // how long each message stays up
 function announceTick(){
   clearTimeout(annTimer);
   const p = document.querySelector('.ann-pop'); if(!p) return;
-  setTimeout(() => p.classList.add('in'), 700);          // slides down a moment after the page opens
-  annTimer = setTimeout(annClose, 12000);                 // and tucks itself away after 12 seconds
+  const rows = [...p.querySelectorAll('.ann-row')]; let i = 0;
+  const show = n => rows.forEach((r, k) => r.classList.toggle('on', k === n));
+  show(0);
+  const next = () => {
+    if(i >= rows.length - 1){ annClose(); return; }          // that was the last one
+    p.classList.remove('in');                                // slide this one away…
+    annTimer = setTimeout(() => {
+      if(!document.body.contains(p)) return;
+      show(++i); p.classList.add('in');                      // …and bring the next one down
+      annTimer = setTimeout(next, ANN_SHOW_MS);
+    }, 650);
+  };
+  annTimer = setTimeout(() => { p.classList.add('in'); annTimer = setTimeout(next, ANN_SHOW_MS); }, 700);   // first one, a moment after the page opens
   const onScroll = () => { if(window.scrollY > 120){ window.removeEventListener('scroll', onScroll); annClose(); } };
-  window.addEventListener('scroll', onScroll, { passive:true });   // or as soon as they scroll down
+  window.addEventListener('scroll', onScroll, { passive:true });   // all gone as soon as they scroll down
 }
 
 // The three photos side by side at the top of the homepage (under your logo).
@@ -3157,6 +3180,7 @@ function renderLanding(){
     </div>
     <div class="home-hero-bottom">
       <p class="home-hero-tag2">uncomplicated &amp; at your service</p>
+      <p class="home-hero-what">sew-ins &amp; quick weaves</p>
       <button class="cta-btn" data-action="landing-pick" data-key="service">Reserve Your Appointment</button>
       <button type="button" class="home-hero-scroll" onclick="document.querySelector('.landing-wrap').scrollIntoView({behavior:'smooth'})">scroll ↓</button>
     </div>
@@ -3212,7 +3236,7 @@ function homeReviewsHTML(){
 
 // The bottom of the homepage: a few words about you, then the footer. Change the words in ABOUT_TEXT.
 const ABOUT_TEXT = [
-  "I'm Ehi, a stylist in Bloomington. I specialize in sew-ins and quick weaves, plus braids, cornrows and takedowns.",
+  "A stylist in Bloomington. I specialize in sew-ins and quick weaves, plus braids, cornrows and takedowns.",
   "Everything is by appointment, so when you're in my chair, you have my full attention. My goal is simple: you leave feeling taken care of, never rushed.",
 ];
 const INSTAGRAM = "ehiffect";
@@ -4421,7 +4445,7 @@ function renderBook(){
       <div class="deposit-note">
         ${state.category==='consult'
           ? `Once I confirm your consultation, you'll get an email with a link to pay the <b>${money(CONFIG.depositAmount)} fee</b> (card, Cash App or Zelle). It counts toward your deposit if you book a service after.`
-          : `Once I approve your request, you'll get an email with a link to pay your <b>${money(CONFIG.depositAmount)} deposit</b> (card, Cash App or Zelle). Your appointment is locked in once it's paid, and it comes off your total.`}
+          : `Once I approve your request, you'll get an email with a link to pay your <b>${money(depositDue())} deposit</b>${depositDue() > CONFIG.depositAmount ? ' (half your total, since I\'m buying your hair for you)' : ''} (card, Cash App or Zelle). Your appointment is locked in once it's paid, and it comes off your total.`}
       </div>
 
       <div class="agree-row">
@@ -4585,7 +4609,7 @@ function renderConfirm(){
   <p>Once it's confirmed, your email will have a link to pay your <b>${money(CONFIG.depositAmount)}</b> consultation fee${CARD_PAY ? ' by card' : ''}, Cash App or Zelle. It goes toward your deposit if you reserve a service afterward.</p>
   ` : `
   <p style="margin-top:16px;">Your request is <b>awaiting approval</b>. You’ll receive an email within <b>24 hours</b> letting you know whether it’s confirmed.</p>
-  <p>Once it's approved, your email will have a link to pay your <b>${money(CONFIG.depositAmount)}</b> deposit${CARD_PAY ? ' by card' : ''}, Cash App or Zelle to secure your time.</p>
+  <p>Once it's approved, your email will have a link to pay your <b>${money(depositDue())}</b> deposit${depositDue() > CONFIG.depositAmount ? ' (half your total, since I\'m buying your hair for you)' : ''}${CARD_PAY ? ' by card' : ''}, Cash App or Zelle to secure your time.</p>
   `}
   <div class="m-info" style="text-align:left; margin-top:14px;">Check your email${state.email ? ` (<b>${escapeHTML(state.email)}</b>)` : ''} for your confirmation, which includes a link to change or cancel your request. If you don’t see it, check spam or promotions.</div>
   <button data-action="book-again">${state.category==='bundles' ? 'Shop More Hair' : 'Reserve Another Appointment'}</button>
