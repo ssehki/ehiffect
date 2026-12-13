@@ -92,6 +92,7 @@
   .btn.ok{ border-color:#4c7a47; color:var(--good); } .btn.no{ border-color:#8a4f4d; color:var(--bad); }
   .btn.block{ display:block; width:100%; padding:14px; font-size:14px; }
   .btn:disabled{ opacity:.45; cursor:not-allowed; }
+  a.btn{ text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
   .btn-row{ display:flex; gap:8px; flex-wrap:wrap; }
   .link-btn{ border:none; background:none; padding:0; color:var(--pink); font-size:13px; text-decoration:underline; text-underline-offset:3px; }
 
@@ -516,6 +517,24 @@ const lateId = b => 'l:' + b.key + ':' + String(b.lateNote || '').length;
 const xBtn = (id, label) => `<button type="button" class="x-btn" data-a="dismiss" data-k="${esc(id)}" aria-label="${label || 'Dismiss'}" title="${label || 'Dismiss'}">×</button>`;
 function setTheme(t){ localStorage.setItem('ehi-theme', t); document.documentElement.classList.toggle('light', t !== 'dark'); const m = document.querySelector('meta[name=theme-color]'); if(m) m.content = t === 'dark' ? '#171214' : '#F8F3EF'; }
 const isLight = () => document.documentElement.classList.contains('light');
+// ── Moving with no date yet: their booking is marked Rescheduled, the old time opens up, and the deposit stays theirs ──
+const phone10 = x => String(x.phone || "").replace(/\D/g, "").slice(-10);
+const sameClient = (a, b) => (phone10(a).length >= 7 && phone10(a) === phone10(b)) || (!!a.email && !!b.email && String(a.email).trim().toLowerCase() === String(b.email).trim().toLowerCase());
+const newerThan = (x, old) => sentAt(x) > sentAt(old) || (!!x.dateIso && !!old.dateIso && x.dateIso > old.dateIso);
+// their newer booking, if they've already picked a new date
+function rebookedBy(old){ return S.data.bookings.find(x => x.key !== old.key && (x.status === "pending" || x.status === "approved") && !x.isBundle && sameClient(x, old) && newerThan(x, old)); }
+// a deposit they paid on a booking that moved with no date, which this new booking can use
+function carriedFrom(b){
+  if(b.isBundle || b.depositPaid || !(b.status === "pending" || b.status === "approved")) return null;
+  return S.data.bookings.filter(o => o.key !== b.key && o.status === "rescheduled" && o.depositPaid && !o.depositRefunded && sameClient(o, b) && newerThan(b, o))
+    .sort((a, c) => sentAt(c) - sentAt(a))[0] || null;
+}
+const depOf = b => Number(b.deposit) || (S.data.settings && S.data.settings.depositAmount) || 20;
+function carriedNote(b){ const o = carriedFrom(b); return o ? "↻ $" + depOf(o) + " deposit carried over from " + (o.date || "their old booking") + (depOf(b) > depOf(o) ? " · $" + (depOf(b) - depOf(o)) + " more due" : "") : ""; }
+function waitingText(b){
+  const dep = b.depositPaid && !b.depositRefunded ? " Your $" + depOf(b) + " deposit carries over 💗" : " 💗";
+  return "Hey " + first(b.name) + "! Whenever you're ready, you can pick your new date here: " + SITE_URL + dep + " — Ehi";
+}
 function lists(){
   const all = S.data.bookings, t = todayIso();
   const upcoming = b => !b.dateIso || b.dateIso >= t;
@@ -532,6 +551,7 @@ function lists(){
                 ((b.needsHair && !b.hairOrdered) || (b.kit && b.kit !== "—" && !b.kitPacked))).sort(byWhen),
     week: all.filter(b => (b.status === "approved" || b.status === "pending") && !b.isBundle && b.dateIso && b.dateIso >= t && daysAway(b.dateIso) <= 6 &&
                 (b.dateIso > t || todo(b))).sort(byWhen),
+    waiting: all.filter(b => b.status === "rescheduled" && !b.isBundle && !rebookedBy(b) && !isGone("w:" + b.key)).sort((a, c) => String(c.dateIso || "").localeCompare(String(a.dateIso || ""))),
     wrap: all.filter(b => b.status === "approved" && !wrappedUp(b) && b.dateIso && (b.dateIso < t || (b.dateIso === t && b.timeMin !== null && b.timeMin + 240 < new Date().getHours()*60 + new Date().getMinutes()))).sort(byWhen),
   };
 }
@@ -702,7 +722,7 @@ function inbox(){
     ${needsStrip}
     ${sec("New requests", L.pending, L.pending.map(b => bookingRow(b, { noPill:true,
         sub: when(b) + " · " + svc(b) + " · " + money(b.total) + (b.waiting ? " · waiting " + b.waiting : ""),
-        note: [!b.isBundle && !b.isConsult && !/^takedown/i.test(b.serviceLabel || "") ? (b.checkIn ? "📋 Hair check-in is in" + (b.checkInPhotos && b.checkInPhotos.length ? " (" + b.checkInPhotos.length + " photo" + (b.checkInPhotos.length === 1 ? "" : "s") + ")" : "") + " — tap to read it" : "⚠ No hair check-in yet — you may want it before approving") : "", /LESS THAN 24 HRS/.test(b.serviceLabel) ? "⏰ Last-minute squeeze-in (less than 24 hrs away)" : "", clashes(b).length ? "⚠ Overlaps with " + clashes(b).map(x => first(x.name) + " at " + (x.time || "?")).join(", ") : "", b.dealAlert, String(b.checks||"").includes("⚠") ? b.checks : ""].filter(Boolean).map(esc).join("<br>") || "",
+        note: [!b.isBundle && !b.isConsult && !/^takedown/i.test(b.serviceLabel || "") ? (b.checkIn ? "📋 Hair check-in is in" + (b.checkInPhotos && b.checkInPhotos.length ? " (" + b.checkInPhotos.length + " photo" + (b.checkInPhotos.length === 1 ? "" : "s") + ")" : "") + " — tap to read it" : "⚠ No hair check-in yet — you may want it before approving") : "", /LESS THAN 24 HRS/.test(b.serviceLabel) ? "⏰ Last-minute squeeze-in (less than 24 hrs away)" : "", clashes(b).length ? "⚠ Overlaps with " + clashes(b).map(x => first(x.name) + " at " + (x.time || "?")).join(", ") : "", b.dealAlert, carriedNote(b), String(b.checks||"").includes("⚠") ? b.checks : ""].filter(Boolean).map(esc).join("<br>") || "",
         actions: `<button class="btn ok" data-a="status" data-s="approved" data-k="${esc(b.key)}">Approve</button><button class="btn no" data-a="status" data-s="denied" data-k="${esc(b.key)}">Deny</button>` })).join(""))}
     ${sec("Time changes", L.requests, L.requests.map(b => bookingRow(b, { noPill:true,
         sub: svc(b), note: (b.request.within24 ? "🚨 Within 24 hrs<br>" : "") + "<s>" + esc(when(b)) + "</s> → <b>" + esc(b.request.date + " " + b.request.time) + "</b>" + (b.request.reason ? "<br>“" + esc(b.request.reason) + "”" : ""),
@@ -730,7 +750,17 @@ function inbox(){
     </div>
     ${sec("This week" + (L.prep.length ? " · " + L.prep.length + " to prep" : ""), L.week, weekBody(L.week))}
     ${sec("Wrap up", L.wrap, L.wrap.map(b => bookingRow(b, { noPill:true, sub: when(b) + " · " + svc(b),
-        actions: `<button class="btn primary" data-a="wrap" data-k="${esc(b.key)}">Wrap up</button>` })).join(""))}
+        actions: `<div style="display:flex; flex-direction:column; gap:6px; align-items:stretch;"><button class="btn primary" data-a="wrap" data-k="${esc(b.key)}">Wrap up</button><button class="btn" data-a="no-date" data-k="${esc(b.key)}">No date yet</button></div>` })).join(""))}
+    ${sec("Waiting on a new date", L.waiting, L.waiting.map(b => `<div class="row" style="cursor:default; align-items:flex-start;">
+        <div class="row-main" data-a="open" data-k="${esc(b.key)}" style="cursor:pointer;">
+          <div class="row-title">${esc(b.name || "No name")}${loyaltyTag(b)}</div>
+          <div class="row-sub">was ${esc(when(b))} · ${esc(svcName(b))}</div>
+          <div>${b.depositPaid && !b.depositRefunded ? '<span class="tag good">$' + depOf(b) + ' deposit carries over</span>' : '<span class="tag">no deposit paid</span>'}${b.dateIso ? '<span class="tag">waiting ' + Math.max(0, -daysAway(b.dateIso)) + ' days</span>' : ''}</div>
+          <div class="btn-row" style="margin-top:8px;">
+            ${b.email ? `<button class="btn" data-a="invite-rebook" data-k="${esc(b.key)}">Invite to rebook</button>` : ''}
+            ${smsHref(b, waitingText(b)) ? `<a class="btn" href="${esc(smsHref(b, waitingText(b)))}">💬 Text</a>` : ''}
+          </div>
+        </div>${xBtn("w:" + b.key, "Hide — they stay Rescheduled in Clients")}</div>`).join(""), true)}
     ${sec("Waiting on deposit", L.deposits, L.deposits.map(b => bookingRow(b, { noPill:true, sub: when(b) + " · " + svc(b),
         actions: `<button class="btn" data-a="deposit" data-k="${esc(b.key)}">Received</button>` })).join(""), true)}
     ${sec("Refunds to send", L.refunds, L.refunds.map(b => bookingRow(b, { sub: when(b) + " · deposit paid", note: b.cancelInfo ? esc(b.cancelInfo) : "",
@@ -991,10 +1021,13 @@ function sameDay(b){
 function detailSheet(b){
   const st = b.status, upcoming = !b.dateIso || b.dateIso >= todayIso();
   const quick = [];
+  const co = carriedFrom(b);
+  if(co) quick.push(`<button class="btn primary" data-a="use-carried" data-k="${esc(b.key)}">Use their carried $${depOf(co)} deposit</button>`);
   if(st === "pending") quick.push(`<button class="btn ok" data-a="status" data-s="approved" data-k="${esc(b.key)}">Approve</button>`, `<button class="btn no" data-a="status" data-s="denied" data-k="${esc(b.key)}">Deny</button>`);
   if(st === "approved"){
     if(!b.isBundle) quick.push(b.depositPaid ? `<span class="tag good" style="padding:8px 10px;">Deposit in ✓</span>` : `<button class="btn" data-a="deposit" data-k="${esc(b.key)}">Deposit received</button>`);
     quick.push(b.serviced ? `<button class="btn" data-a="wrap" data-k="${esc(b.key)}">Done ✓ · edit paid & tip</button>` : `<button class="btn primary" data-a="wrap" data-k="${esc(b.key)}">Wrap up</button>`);
+    if(!b.serviced && !b.isBundle) quick.push(`<button class="btn" data-a="no-date" data-k="${esc(b.key)}">Moving · no date yet</button>`);
     if(upcoming) quick.push(`<button class="btn no" data-a="status" data-s="cancelled" data-k="${esc(b.key)}">Cancel</button>`);
     else quick.push(`<button class="btn no" data-a="status" data-s="no-show" data-k="${esc(b.key)}">No-show</button>`);
   }
@@ -1420,6 +1453,15 @@ document.addEventListener("click", async e => {
       else toast((r && r.error) ? "Calendar problem: " + r.error : "Calendar didn't sync, try again.");
     }catch(err){ S.calBusy = false; render(); failToast(err); }
     return;
+  }
+  if(a === "no-date"){
+    const b = get(k); if(!b) return;
+    if(!confirm("Move " + first(b.name) + " to \"Waiting on a new date\"?\n\nTheir " + (b.date || "") + " time opens up again" + (b.depositPaid ? ", and their deposit carries over to whatever date they pick." : ".") + " No email is sent.")) return;
+    S.open = null; act({ key:k, changes:{ status:"rescheduled" } }, "Saving…", first(b.name) + " is waiting on a new date"); return;
+  }
+  if(a === "use-carried"){
+    const b = get(k), o = b && carriedFrom(b); if(!o) return;
+    act({ key:k, changes:{ depositPaid:true } }, "Saving…", "Deposit carried over for " + first(b.name)); return;
   }
   if(a === "dismiss"){ e.stopPropagation(); dismiss(k); render(); return; }
   if(a === "theme"){ setTheme(isLight() ? 'dark' : 'light'); render(); return; }

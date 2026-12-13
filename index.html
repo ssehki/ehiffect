@@ -2,15 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>The Ehiffect · Hair Studio, Bloomington</title>
-<meta name="theme-color" content="#171214" />
+<meta name="theme-color" content="#F8F3EF" />
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black" />
 <meta name="apple-mobile-web-app-title" content="Ehiffect" />
+<script>try{ if(localStorage.getItem('ehiffectMode') === 'dark'){ document.documentElement.classList.add('site-dark'); } }catch(e){}</script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Work+Sans:wght@300;400;500;600&display=swap');
 
@@ -33,7 +34,7 @@
   }
 
   /* light pages: homepage, aftercare, Services & Prices, Regulars */
-  .theme-light{
+  html:not(.site-dark) .theme-light{
     --pink-text:#A95C80;
     --pink-soft: rgba(227,138,174,0.12);
     --gold:#A88A5E;
@@ -97,7 +98,7 @@
   .back-link:hover{ color:var(--cream); }
 
   .card{ background:var(--panel); border:1px solid var(--line); border-radius:2px; padding:26px 22px; }
-  .theme-light .card{ border:none; }
+  html:not(.site-dark) .theme-light .card{ border:none; }
   .card + .card{ margin-top:18px; }
 
   .step-label{ display:flex; align-items:baseline; gap:10px; margin-bottom:16px; }
@@ -305,6 +306,8 @@
 
   .submit-btn{ width:100%; background:var(--pink); color:#241318; border:none; border-radius:2px; padding:16px; font-family:'Work Sans', sans-serif; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:0.12em; cursor:pointer; margin-top:18px; }
   .submit-btn:hover{ background:var(--cream); }
+  html:not(.site-dark) .theme-light .submit-btn:hover{ background:#EB9DBD; }
+  @media (hover:none){ .submit-btn:hover, .theme-light .submit-btn:hover{ background:var(--pink); } }
   .submit-btn:disabled{ opacity:0.5; cursor:not-allowed; }
 
   .error-text{ color:var(--pink-text); font-size:12.5px; margin-top:8px; }
@@ -612,7 +615,7 @@
   .quiz-disclaimer{ font-size:11.5px; line-height:1.55; color:var(--muted); text-align:center; margin:20px 8px 10px; }
   .quiz-wrap .quiz-match{ color:var(--pink-text); text-align:left; font-size:30px; margin:4px 0 8px; }
   .quiz-wrap .quiz-progress{ text-transform:uppercase; letter-spacing:0.14em; font-size:11px; font-weight:600; color:var(--pink-text); }
-  .theme-light .opt.selected .opt-sub{ color:#3a2128; }
+  html:not(.site-dark) .theme-light .opt.selected .opt-sub{ color:#3a2128; }
   .quiz-check{ width:22px; height:22px; flex-shrink:0; border:1px solid var(--line); border-radius:2px; display:flex; align-items:center; justify-content:center; color:#241318; font-size:13px; font-weight:700; }
   .opt.selected .quiz-check{ background:var(--pink); border-color:var(--pink); }
   .cta-btn:disabled{ opacity:0.45; cursor:not-allowed; }
@@ -1089,7 +1092,7 @@
   .confirm-steps li::marker{ color:var(--gold); font-family:'Cormorant Garamond', serif; }
 
   /* checkout: pinned total + request button, quick date picks, "this is missing" highlight */
-  .pinbar{ position:fixed; left:0; right:0; bottom:0; z-index:40; background:#171214; border-top:1px solid var(--line); padding:12px 16px calc(14px + env(safe-area-inset-bottom)); box-shadow:0 -10px 30px rgba(0,0,0,.35); }
+  .pinbar{ position:fixed; left:0; right:0; bottom:0; z-index:40; background:#171214; border-top:1px solid var(--line); padding:12px 16px max(26px, calc(16px + env(safe-area-inset-bottom))); box-shadow:0 -10px 30px rgba(0,0,0,.35); }
   .pinbar::after{ content:""; position:absolute; left:0; right:0; top:100%; height:80px; background:#171214; }
   .pinbar-in{ max-width:440px; margin:0 auto; display:flex; align-items:center; gap:14px; }
   .pinbar-total{ flex:0 0 auto; min-width:0; display:flex; flex-direction:column; }
@@ -1097,7 +1100,24 @@
   .pinbar-total b{ font-family:'Cormorant Garamond', serif; font-size:28px; font-weight:500; color:var(--cream); line-height:1.05; }
   .submit-btn.pinbar-btn{ flex:1; width:auto; min-height:54px; margin:0; padding:14px 12px; font-size:12px; letter-spacing:.14em; line-height:1.25; }
   .pinbar-err{ max-width:440px; margin:6px auto 0; font-size:12px; line-height:1.4; color:var(--pink-text); }
-  .wrap:has(.pinbar){ padding-bottom:calc(140px + env(safe-area-inset-bottom)); }
+  html:not(.site-dark) .theme-light .pinbar, html:not(.site-dark) .theme-light .pinbar::after{ background:#FFFFFF; }
+  html:not(.site-dark) .theme-light .pinbar{ box-shadow:0 -8px 24px rgba(36,19,24,.08); }
+  html:not(.site-dark) body:has(.wrap.theme-light){ background:#F8F3EF; }
+  /* the ☾ / ☀ button: light or dark, remembered on their phone */
+  .mode-btn{ position:absolute; z-index:5; width:34px; height:34px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--bg); color:var(--cream); font-size:15px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .stepbar .mode-btn{ right:12px; top:50%; transform:translateY(-50%); width:30px; height:30px; font-size:13px; }
+  .home-hero .mode-btn{ top:calc(58px + env(safe-area-inset-top)); left:14px; background:rgba(255,255,255,.55); border-color:rgba(255,255,255,.7); color:#241318; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  html.site-dark .home-hero .mode-btn{ background:rgba(23,18,20,.55); border-color:rgba(244,234,229,.3); color:#F4EAE5; }
+  /* "keep me on your home screen" card for regulars */
+  .app-card{ position:relative; margin:26px 0 0; padding:18px 44px 18px 18px; border-radius:16px; background:var(--panel); border:1px solid var(--line); text-align:left; }
+  .app-card-row{ display:flex; gap:14px; align-items:center; }
+  .app-card img{ width:52px; height:52px; border-radius:12px; flex-shrink:0; box-shadow:0 4px 14px rgba(36,19,24,.12); }
+  .app-card b{ display:block; font-family:'Cormorant Garamond', serif; font-size:21px; font-weight:600; color:var(--cream); line-height:1.15; }
+  .app-card p{ margin:4px 0 0; font-size:13px; line-height:1.45; color:var(--muted); }
+  .app-card .app-steps{ margin:12px 0 0; font-size:13px; line-height:1.55; color:var(--cream); }
+  .app-card .app-go{ margin-top:12px; width:100%; padding:12px; border:none; border-radius:999px; background:var(--pink); color:#241318; font-family:'Work Sans', sans-serif; font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; }
+  .app-card .app-x{ position:absolute; top:8px; right:8px; width:30px; height:30px; border:none; background:none; color:var(--muted); font-size:20px; cursor:pointer; }
+  .wrap:has(.pinbar){ padding-bottom:calc(160px + env(safe-area-inset-bottom)); }
   .quick-dates{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 12px; }
   .quick-dates .opt-sub{ flex:0 0 100%; margin:0 0 2px; }   /* label on its own line, the three days side by side */
   .quick-dates .m-chip{ flex:1 1 0; min-width:0; margin:0; padding-left:6px; padding-right:6px; white-space:nowrap; text-align:center; }
@@ -2174,6 +2194,33 @@ function stepOneError(){
 // Top menu: Back, then Home / Booking / Bundles / Checkout.
 // The menu at the top of booking and Shop Hair: "home · booking · checkout" (or "home · bundles · checkout"),
 // thin and underlined. Booking/bundles is step 1, checkout is step 2; the step you're on is underlined in pink.
+// Light or dark, picked with the ☾ / ☀ button and remembered on their phone.
+const isDarkMode = () => document.documentElement.classList.contains('site-dark');
+function modeBtnHTML(){ const d = isDarkMode(); return `<button type="button" class="mode-btn" data-action="toggle-mode" aria-label="${d ? 'Switch to light' : 'Switch to dark'}" title="${d ? 'Light mode' : 'Dark mode'}">${d ? '☀' : '☾'}</button>`; }
+function setSiteMode(dark){
+  document.documentElement.classList.toggle('site-dark', dark);
+  try{ localStorage.setItem('ehiffectMode', dark ? 'dark' : 'light'); }catch(e){}
+  const m = document.querySelector('meta[name=theme-color]'); if(m) m.content = dark ? '#171214' : '#F8F3EF';
+}
+// "Keep The Ehiffect on your home screen": for people who've booked before (and right after booking), never inside the app itself.
+const APP_X_KEY = 'ehiffectAppCardX';
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+const inApp = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+function appCardHTML(force){
+  if(inApp()) return '';
+  try{ if(localStorage.getItem(APP_X_KEY)) return ''; }catch(e){}
+  let returning = false; try{ returning = !!localStorage.getItem(ME_KEY); }catch(e){}
+  if(!force && !returning) return '';
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  return `<div class="app-card" role="note">
+    <button type="button" class="app-x" data-action="app-card-x" aria-label="Hide">×</button>
+    <div class="app-card-row"><img src="/icons/apple-touch-icon.png" alt=""/><div><b>Keep me on your home screen</b><p>Book your next appointment in two taps. Your details are already saved.</p></div></div>
+    ${installEvt ? '<button type="button" class="app-go" data-action="install-app">Add to home screen</button>'
+      : ios ? '<p class="app-steps">In Safari, tap <b style="display:inline; font:inherit; font-weight:600;">Share</b> <span aria-hidden="true">⬆︎</span>, then <b style="display:inline; font:inherit; font-weight:600;">Add to Home Screen</b>.</p>'
+      : '<p class="app-steps">Open your browser menu <span aria-hidden="true">⋮</span>, then tap <b style="display:inline; font:inherit; font-weight:600;">Add to Home screen</b>.</p>'}
+  </div>`;
+}
 function flowNavHTML(){
   const inBundles = state.view === 'bundles';
   const co = state.bookStep === 'checkout' && serviceChosen();
@@ -2182,6 +2229,7 @@ function flowNavHTML(){
     <button type="button" data-action="go-landing">home</button><span class="stepbar-sep" aria-hidden="true">·</span>
     <button type="button" class="stepbar-mid" data-action="${mid[0]}"${co ? '' : ' aria-current="step"'}>${mid[1]}</button><span class="stepbar-sep" aria-hidden="true">·</span>
     <button type="button" class="stepbar-end" data-action="nav-checkout"${co ? ' aria-current="step"' : ''}${serviceChosen() ? '' : ' aria-disabled="true" title="Pick a service first"'}>checkout</button>
+    ${modeBtnHTML()}
   </nav>`;
 }
 function checkoutSummaryHTML(){
@@ -3174,6 +3222,7 @@ function renderLanding(){
   <section class="home-hero theme-light" aria-label="The Ehiffect">
     <img class="home-hero-bg" src="${KIT_PHOTOS.closed}" alt="" fetchpriority="high" onerror="this.remove()"/>
     <div class="home-hero-veil"></div>
+    ${modeBtnHTML()}
     ${REGULARS_ON || REGULARS ? `<button type="button" class="regulars-link" data-action="go-regulars">${REGULARS ? '★ Regulars' : 'Regulars'}</button>` : ''}
     <div class="home-hero-top">
       <p class="eyebrow">by appointment · bloomington</p>
@@ -3191,6 +3240,8 @@ function renderLanding(){
       <p class="eyebrow" style="margin-bottom:12px;">recent work</p>
       ${heroRailHTML()}
     </section>
+
+    ${appCardHTML(false)}
 
     ${homeReviewsHTML()}
 
@@ -3381,7 +3432,7 @@ function renderGallery(){
   const open = state.galleryOpen;
   const cur = (open !== null && open !== undefined) ? GALLERY[open] : null;
   return `
-  <div class="wrap gal-wrap">
+  <div class="wrap theme-light gal-wrap">
     <span class="back-link" data-action="go-back" role="button" tabindex="0">&lsaquo; back</span>
     <div class="hero" style="padding-top:4px; margin-bottom:22px;">
       <p class="eyebrow">My work</p>
@@ -3693,7 +3744,7 @@ function mWhen(d, t){ return [d, t].filter(Boolean).join(" at ") || "date to be 
 
 function renderManage(){
   const shell = inner => `
-  <div class="wrap m-wrap">
+  <div class="wrap theme-light m-wrap">
     <div class="hero" style="margin-bottom:20px;">
       <p class="eyebrow" style="margin-bottom:6px;">The Ehiffect</p>
       <h1 class="title" style="margin:0 0 8px;">Your Appointment</h1>
@@ -4054,7 +4105,7 @@ function renderBook(){
 
   const co = showDetails && state.bookStep === 'checkout';
   return `
-  <div class="wrap">
+  <div class="wrap theme-light">
     ${flowNavHTML()}
     <div class="hero">
       <h1 class="title" style="margin-top:0;">${co ? 'Checkout' : 'Reserve Your Appointment'}</h1>
@@ -4062,6 +4113,7 @@ function renderBook(){
       ${co ? '' : `<p class="tagline" style="font-style:normal; font-size:11.5px; letter-spacing:0.03em; margin-top:10px; color:var(--pink-text);">select your service · confirmed within 24 hours · your deposit secures your time</p>`}
       ${regularsBannerHTML()}
     </div>
+    ${co ? '' : `<div style="margin:0 0 18px;">${searchRowHTML(false)}</div>`}
 
     ${co ? checkoutSummaryHTML() : `<div class="card ${state.category ? '' : 'pick-card'}">
       ${state.category
@@ -4487,7 +4539,7 @@ function renderBundles(){
   if(state.bookStep === 'checkout') fillSavedMe();
   const co = state.bookStep === 'checkout';
   return `
-  <div class="wrap">
+  <div class="wrap theme-light">
     ${flowNavHTML()}
     <div class="hero">
       <h1 class="title" style="margin-top:0;">${co ? 'Checkout' : 'The Hair Shop'}</h1>
@@ -4590,7 +4642,7 @@ function renderConfirm(){
     : state.category === 'consult'
     ? ['I confirm your time by email (within 24 hours)', 'You pay the consultation fee from the email link', 'I call you at your time']
     : ['I review your request (within 24 hours)', 'You pay your deposit from the email link', 'Your time is locked in. See you soon'];
-  return `<div class="wrap"><div class="confirm">${checkSVG}<h2>Your request has been received</h2>
+  return `<div class="wrap theme-light"><div class="confirm">${checkSVG}<h2>Your request has been received</h2>
   <p class="confirm-thanks">Thank you${firstName ? ', ' + escapeHTML(firstName) : ''}. I can't wait to see you.</p>
   <ol class="confirm-steps">${nextSteps.map(t => `<li>${t}</li>`).join('')}</ol>
   <div class="policy-box" style="text-align:left;">
@@ -4615,11 +4667,12 @@ function renderConfirm(){
   <button data-action="book-again">${state.category==='bundles' ? 'Shop More Hair' : 'Reserve Another Appointment'}</button>
   <button data-action="go-landing" style="margin-top:10px;">Return Home</button>
   <div class="back-link" data-action="go-questions" style="margin-top:16px;">Questions about your visit ›</div>
+  ${state.category === 'bundles' ? '' : appCardHTML(true)}
   </div></div>`;
 }
 
 function renderQuestions(){
-  return `<div class="wrap">
+  return `<div class="wrap theme-light">
     <div class="hero">
       <h1 class="title" style="margin-top:0;">How Can I Help?</h1>
       <p class="tagline">uncomplicated &amp; at your service</p>
@@ -4669,7 +4722,7 @@ const FEEDBACK_AGAIN = ["Yes", "Maybe", "No"];
 function renderFeedback(){
   const stars = [1,2,3,4,5].map(n=>`<button class="fb-star ${state.fbRating>=n?'on':''}" data-action="fb-rate" data-key="${n}" aria-label="${n} star${n>1?'s':''}" aria-pressed="${state.fbRating===n}">★</button>`).join('');
   const words = ["", "Not great", "Could be better", "It was okay", "Really good", "Loved it!"];
-  return `<div class="wrap">
+  return `<div class="wrap theme-light">
     <div class="hero">
       <h1 class="title" style="margin-top:0;">How Was Your Visit?</h1>
       <p class="tagline">uncomplicated &amp; at your service</p>
@@ -4845,6 +4898,9 @@ function attachHandlers(){
         else { state.view = 'book'; state.category = null; state.fabPop = true; }
       }
       else if(action.indexOf('mc-') === 0){ if((await modelAction(action, key, el)) === false) return; }
+      else if(action==='toggle-mode'){ setSiteMode(!isDarkMode()); }
+      else if(action==='app-card-x'){ try{ localStorage.setItem(APP_X_KEY, '1'); }catch(e){} }
+      else if(action==='install-app'){ if(installEvt){ installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){} installEvt = null; } }
       else if(action==='go-landing'){ state.view = 'landing'; state.landingMenu = false; state.error = ''; window.scrollTo(0,0); }
       else if(action==='go-back'){ if(goBack()) return; }
       else if(action==='nav-booking' || action==='nav-bundles'){
