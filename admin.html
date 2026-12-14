@@ -2293,17 +2293,22 @@ const shortAt = s => { const m = String(s || "").match(/^(\d{2})\/(\d{2})\/(\d{4
 async function loadChats(quiet){
   try{ const d = await api("chatList", null, { tries: 1, timeout: 30000 }); if(d && d.ok){ S.chats = d.chats; if(S.tab === "chats" && !S.chat) render(); else if(!quiet) render(); } }catch(e){}
 }
+// Each conversation is kept on this phone, so it opens instantly; the fresh copy replaces it a moment later.
+const CHAT_CACHE_KEY = "ehiChatCache";
+function chatCacheGet(email){ try{ return (JSON.parse(localStorage.getItem(CHAT_CACHE_KEY) || "{}"))[email] || null; }catch(e){ return null; } }
+function chatCachePut(d){ try{ const all = JSON.parse(localStorage.getItem(CHAT_CACHE_KEY) || "{}"); all[d.email] = { email: d.email, name: d.name, messages: d.messages, history: d.history, at: Date.now() }; const keys = Object.keys(all).sort((x, y) => all[y].at - all[x].at).slice(0, 30); const keep = {}; keys.forEach(k => keep[k] = all[k]); localStorage.setItem(CHAT_CACHE_KEY, JSON.stringify(keep)); }catch(e){} }
 async function openChat(email, quiet){
   S.chat = email;
-  if(!quiet){ S.chatData = (S.chatData && S.chatData.email === email) ? S.chatData : { email, loading: true, messages: [], history: [] }; render(); }
+  if(!quiet){ const hit = chatCacheGet(email); S.chatData = (S.chatData && S.chatData.email === email) ? S.chatData : hit ? Object.assign({}, hit, { refreshing: true }) : { email, loading: true, messages: [], history: [] }; render(); scrollChat(); }
   try{
     const d = await api("chatGet", { email }, { tries: 2, timeout: 30000 });
     if(d && d.ok && S.chat === email){
       const grew = !S.chatData || (d.messages.length !== (S.chatData.messages || []).length);
-      S.chatData = d; (chatsOf().find(c => c.email === email) || {}).unread = false;
+      const was = S.chatData && S.chatData.refreshing; S.chatData = d; chatCachePut(d); (chatsOf().find(c => c.email === email) || {}).unread = false;
+      if(was) { render(); scrollChat(); }
       if(!quiet || grew){ render(); scrollChat(); }
     }
-  }catch(e){ if(!quiet){ S.chatData.loading = false; S.chatData.err = true; render(); } }
+  }catch(e){ if(!quiet && S.chatData){ S.chatData.loading = false; if(!S.chatData.refreshing) S.chatData.err = true; S.chatData.refreshing = false; render(); } }
 }
 function scrollChat(){ const t = document.querySelector(".chat-thread"); if(t) t.scrollTop = t.scrollHeight; }
 clearInterval(window.__chatPoll);

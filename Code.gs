@@ -2296,7 +2296,8 @@ function markChatRead_(email){
 function adminChat_(action, body){
   const email = normEmail_(body.email);
   if(action === "chatList") return { ok: true, chats: chatList_() };
-  if(action === "chatGet"){ if(!email) return { ok: false }; withLock(() => markChatRead_(email)); const all = readBookings(); return { ok: true, email: email, messages: conversation_(email, all), history: historyOf_(email, all), name: (clientBookings_(email, all).slice(-1)[0] || {}).name || "" }; }
+  // chatGet: no lock, so opening a chat never waits behind the Sheet's background refresh
+  if(action === "chatGet"){ if(!email) return { ok: false }; try{ markChatRead_(email); }catch(e){} const all = readBookings(); return { ok: true, email: email, messages: conversation_(email, all), history: historyOf_(email, all), name: (clientBookings_(email, all).slice(-1)[0] || {}).name || "" }; }
   if(action === "chatSend"){
     const text = clip(body.text, 1000);
     if(!email || !text) return { ok: false, error: "Write a message first." };

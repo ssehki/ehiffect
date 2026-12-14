@@ -599,6 +599,7 @@
     .rv-text{ font-size:15.5px; line-height:1.3; -webkit-line-clamp:2; }
   }
   @media (prefers-reduced-motion: reduce){ #review-root{ transition:opacity .2s linear; } }
+  body.app-nav #review-root{ bottom:calc(84px + env(safe-area-inset-bottom)); }   /* sits above the app's tab bar */
   .fb-stars{ display:flex; gap:4px; }
   .fb-star{ background:none; border:none; padding:2px 4px; font-size:34px; line-height:1; color:var(--line); cursor:pointer; }
   .fb-star.on{ color:var(--pink-text); }
@@ -3879,8 +3880,8 @@ function renderLanding(){
 // Up to three of the reviews you turned on (Feedback tab, Show on website), newest first. Hidden when there are none.
 function homeReviewsHTML(){
   const list = (typeof REVIEWS !== 'undefined' ? REVIEWS : []).slice(0, 3);
-  if(!list.length) return '';
-  const st = REVIEW_STATS && REVIEW_STATS.n >= 3 ? REVIEW_STATS : null;   // your average from ALL feedback, once there are a few
+  const st = REVIEW_STATS && REVIEW_STATS.n >= 3 ? REVIEW_STATS : null;   // your average from ALL feedback shows even before you pick reviews to show
+  if(!list.length && !st) return '';
   return `<section class="home-reviews" aria-label="What clients say">
     <p class="eyebrow" style="margin-bottom:12px;">what clients say</p>
     ${st ? `<div class="hr-score"><b>${st.avg.toFixed(1)}</b><span class="hr-stars" aria-hidden="true">${'★'.repeat(Math.round(st.avg))}${'☆'.repeat(5 - Math.round(st.avg))}</span><span>from ${st.n} client reviews</span></div>` : ''}
@@ -6371,7 +6372,7 @@ function applyLiveConfig(cfg){
    Reviews you switched on in admin (Feedback tab) slide up at the bottom one at a time, stay a few
    seconds, then make way for the next. Lives outside #app so re-renders don't restart it.          */
 let REVIEWS = [], REVIEW_STATS = null;
-const REVIEW_POPUPS = false;   // true = reviews also slide up at the bottom of the homepage
+const REVIEW_POPUPS = true;    // true = reviews also slide up at the bottom of the homepage
 const REVIEW_SHOW_MS = 7000, REVIEW_GAP_MS = 1800, REVIEW_HIDE_KEY = "ehiffectReviewsHidden";
 const reviewTicker = { i: 0, timer: null, running: false, paused: false };
 function reviewsHidden(){ try{ return sessionStorage.getItem(REVIEW_HIDE_KEY) === "1"; }catch(e){ return false; } }
@@ -6399,6 +6400,7 @@ function syncReviewPop(){
 function showNextReview(){
   const root = document.getElementById('review-root');
   if(!root || !reviewTicker.running) return;
+  if(window.scrollY < window.innerHeight * 0.7){ reviewTicker.timer = setTimeout(showNextReview, 1500); return; }   // never over the hero's Reserve button
   const rv = REVIEWS[reviewTicker.i % REVIEWS.length]; reviewTicker.i++;
   root.innerHTML = `<div class="rv-head"><span class="rv-stars" aria-label="${rv.r} out of 5 stars">${'★'.repeat(rv.r)}${'☆'.repeat(5 - rv.r)}</span>${rv.s ? `<span class="rv-svc">${escapeHTML(rv.s)}</span>` : ''}</div>
     <div class="rv-text">“${escapeHTML(rv.t)}”</div>
