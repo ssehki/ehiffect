@@ -142,7 +142,8 @@
   .in, .field input, .field textarea, .field select{ width:100%; background:var(--panel-2); border:1px solid var(--line); border-radius:3px; padding:11px 12px; font-size:15px; color:var(--cream); }
   .field textarea{ min-height:90px; resize:vertical; line-height:1.5; }
   .in:focus, .field input:focus, .field textarea:focus, .field select:focus{ outline:2px solid var(--pink); outline-offset:1px; }
-  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .grid2{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+  .grid2 > .field{ min-width:0; }
   .grid2 input[type=date]{ min-width:0; width:100%; box-sizing:border-box; }
   .rg-row{ display:grid; grid-template-columns:1.1fr 1.35fr .65fr auto; gap:6px; margin-bottom:6px; align-items:center; }
   .rg-row input{ min-width:0; padding:9px 8px; font-size:14px; }
