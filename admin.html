@@ -1641,6 +1641,35 @@ document.addEventListener("click", async e => {
     }catch(err){ failToast(err); }
     return;
   }
+  if(a === "fb-hidden"){ S.fbShowHidden = !S.fbShowHidden; render(); return; }
+  if(a === "fb-hide"){
+    const f = (S.data.feedback || []).find(x => x.id === k), hide = el.getAttribute("data-on") === "1";
+    if(!f) return;
+    try{
+      const r = await api("feedbackHide", { id: k, hidden: hide });
+      if(r && r.ok){ f.hidden = hide; if(hide) f.shown = f.shown; cacheSave(); render(); toast(hide ? "Hidden. It's out of your list, your average and your homepage" : "Back in your list"); }
+      else toast((r && r.error) || "Couldn't save. Is your Sheet's script updated?");
+    }catch(err){ failToast(err); }
+    return;
+  }
+  if(a === "rv-star"){ const v = id => (document.getElementById(id) || {}).value; S.rvDraft = Object.assign(S.rvDraft || {}, { rating: Number(k), name: v("rv-name") ?? (S.rvDraft || {}).name, service: v("rv-service") ?? (S.rvDraft || {}).service, words: v("rv-words") ?? (S.rvDraft || {}).words }); render(); return; }
+  if(a === "rv-open"){ S.rvOpen = !S.rvOpen; render(); return; }
+  if(a === "rv-add"){
+    const v = id => (document.getElementById(id) || {}).value || "";
+    const d = Object.assign(S.rvDraft || {}, { name: v("rv-name"), service: v("rv-service"), words: v("rv-words") });
+    const ok = (document.getElementById("rv-ok") || {}).checked;
+    if(!d.rating){ toast("Pick the stars first."); return; }
+    if(!d.words.trim()){ toast("Type what they said."); return; }
+    if(!ok){ toast("Only add reviews the client said you can post."); return; }
+    S.busy = "Adding…"; renderLayer();
+    try{
+      const r = await api("feedbackAdd", { rating: d.rating, name: d.name, service: d.service, words: d.words });
+      S.busy = "";
+      if(r && r.ok){ S.data.feedback = r.feedback; S.rvDraft = null; S.rvOpen = false; cacheSave(); render(); toast("Added. It's on your homepage in about a minute"); }
+      else { renderLayer(); toast((r && r.error) || "Couldn't add. Is your Sheet's script updated?"); }
+    }catch(err){ S.busy = ""; renderLayer(); failToast(err); }
+    return;
+  }
   if(a === "fb-svc"){ S.fbService = k; render(); return; }
   if(a === "fb-clear"){ S.fbStars = 0; S.fbLast = 0; S.fbService = ""; render(); return; }
   if(a === "copy-feedback"){
@@ -1830,11 +1859,12 @@ function fbSeen(){ try{ return JSON.parse(localStorage.getItem(FB_SEEN_KEY) || "
 function fbNewCount(){ const F = (S.data && S.data.feedback) || [], seen = fbSeen(); return F.filter(f => seen.indexOf(f.id) === -1).length; }
 function fbMarkSeen(){ try{ localStorage.setItem(FB_SEEN_KEY, JSON.stringify(((S.data && S.data.feedback) || []).map(f => f.id))); }catch(e){} }
 function feedbackScreen(){
-  const all = S.data.feedback;
+  const allRaw = S.data.feedback, all = allRaw ? allRaw.filter(f => !f.hidden) : allRaw, hiddenN = allRaw ? allRaw.length - all.length : 0;
   const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
   const onSite = (all || []).filter(f => f.shown && f.share).length;
   const top = `<p class="hint" style="margin:-6px 0 12px;">Clients get this in the thank-you email after you wrap up. It's anonymous: you see their answers, never who sent them.</p>
     <div class="box" style="margin:0 0 14px;"><label class="check" style="padding:0;"><input type="checkbox" id="ra-toggle" ${cfgOf().reviewAsks !== false ? "checked" : ""}/> <span><b>Ask for a review 2 days later</b><br><span class="hint" style="margin:0;">One short "How's your hair?" email with a Rate my appointment button, 2 days after you wrap someone up. Change the wording in Money → Emails → "How did I do?".</span></span></label></div>
+    ${addReviewBox()}
     ${all ? `<p class="hint" style="margin:0 0 12px;">⭐ <b>${onSite}</b> review${onSite === 1 ? "" : "s"} popping up on your homepage. Tap "Show on website" on any response the client said was okay to post. Only the stars, service, and what they enjoyed are shown.</p>` : ''}
     <div class="btn-row" style="margin:0 0 18px;"><button class="btn primary" data-a="copy-feedback" data-k="">Copy feedback link</button>
       <a class="btn" href="${feedbackLink("")}" target="_blank" rel="noopener" style="text-decoration:none;">See the form ↗</a></div>`;
@@ -1842,7 +1872,7 @@ function feedbackScreen(){
     `<div class="box alert"><h4>One more step</h4><div style="font-size:13.5px; line-height:1.55;">To see feedback here, update your Sheet's script: <b>Extensions → Apps Script</b> → paste the new Code.gs over everything → <b>Save</b> → <b>Deploy → Manage deployments → ✏️ → New version → Deploy</b>.</div></div>`;
   const services = Array.from(new Set(all.map(f => f.service || "Not said")));
   const svcF = S.fbService && services.indexOf(S.fbService) !== -1 ? S.fbService : "";
-  const F = all.filter(f => (!svcF || (f.service || "Not said") === svcF) && (!S.fbStars || (S.fbStars === "low" ? f.rating <= 3 : f.rating === S.fbStars)));
+  const F = (S.fbShowHidden ? allRaw : all).filter(f => (!svcF || (f.service || "Not said") === svcF) && (!S.fbStars || (S.fbStars === "low" ? f.rating <= 3 : f.rating === S.fbStars)));
   const pool = all.filter(f => !svcF || (f.service || "Not said") === svcF);
   const avg = pool.length ? Math.round(pool.reduce((t, f) => t + f.rating, 0) / pool.length * 10) / 10 : 0;
   const answered = pool.filter(f => f.again), yes = answered.filter(f => f.again === "Yes").length;
@@ -1863,21 +1893,39 @@ function feedbackScreen(){
       <span style="width:26px; text-align:right; font-size:13px; color:var(--muted);">${c}</span></button>`).join("")}</div>
     <h2 class="sec">Responses<span class="n quiet">${F.length}</span></h2>
     <div class="btn-row" style="margin:-4px 0 8px; flex-wrap:wrap;">${chip("fb-stars", "", "All ratings", !S.fbStars)}${chip("fb-stars", "low", "3 ★ or less", S.fbStars === "low")}${S.fbStars && S.fbStars !== "low" ? chip("fb-stars", S.fbStars, S.fbStars + " ★ only", true) : ""}</div>
+    ${hiddenN ? `<div class="btn-row" style="margin:0 0 8px;">${chip("fb-hidden", "", S.fbShowHidden ? "Done looking at hidden" : "Show hidden (" + hiddenN + ")", !!S.fbShowHidden)}</div>` : ""}
     ${services.length > 1 ? `<div class="btn-row" style="margin:0 0 12px; flex-wrap:wrap;">${chip("fb-svc", "", "All services", !svcF)}${services.map(x => chip("fb-svc", x, x, svcF === x)).join("")}</div>` : ""}
     ${F.length ? `<div class="list">${F.map(f => `<div class="row" style="cursor:default; display:block;">
-      <div class="row-title"><span style="color:var(--pink); letter-spacing:.05em;">${stars(f.rating)}</span> ${seen.indexOf(f.id) === -1 ? '<span class="tag warn">new</span>' : ''} ${f.again ? `<span class="tag ${f.again === "Yes" ? "good" : f.again === "No" ? "bad" : ""}">book again: ${esc(f.again.toLowerCase())}</span>` : ''}</div>
+      <div class="row-title"><span style="color:var(--pink); letter-spacing:.05em;">${stars(f.rating)}</span>${f.added ? ' <span class="tag">added by you' + (f.added.replace(/^you:?\s*/, "") ? ' · ' + esc(f.added.replace(/^you:?\s*/, "")) : '') + '</span>' : ''}${f.hidden ? ' <span class="tag bad">hidden</span>' : ''} ${seen.indexOf(f.id) === -1 ? '<span class="tag warn">new</span>' : ''} ${f.again ? `<span class="tag ${f.again === "Yes" ? "good" : f.again === "No" ? "bad" : ""}">book again: ${esc(f.again.toLowerCase())}</span>` : ''}</div>
       <div class="row-sub">${esc([f.service || "Service not said", f.on].filter(Boolean).join(" · "))}</div>
       ${f.enjoyed ? `<div class="row-note"><b>Enjoyed:</b> ${esc(f.enjoyed)}</div>` : ''}
       ${f.improve ? `<div class="row-note" style="border-left-color:var(--warn);"><b>Could be better:</b> ${esc(f.improve)}</div>` : ''}
       ${!f.enjoyed && !f.improve ? '<div class="hint" style="margin:6px 0 0;">Just a rating, no comments.</div>' : ''}
       ${f.share && f.enjoyed ? `<div class="btn-row" style="margin:10px 0 0;">${f.shown
-          ? `<span class="tag good" style="align-self:center;">on your website ✓</span><button class="btn" data-a="fb-show" data-k="${esc(f.id)}" data-on="0" style="padding:6px 12px; font-size:12.5px;">Hide it</button>`
+          ? `<span class="tag good" style="align-self:center;">on your website ✓</span><button class="btn" data-a="fb-show" data-k="${esc(f.id)}" data-on="0" style="padding:6px 12px; font-size:12.5px;">Take off website</button>`
           : `<button class="btn" data-a="fb-show" data-k="${esc(f.id)}" data-on="1" style="padding:6px 12px; font-size:12.5px;">Show on website</button>`}</div>`
         : f.enjoyed ? '<div class="hint" style="margin:8px 0 0;">Didn\'t okay posting, so it stays private.</div>' : ''}
+      <div style="text-align:right; margin-top:6px;"><button class="btn" data-a="fb-hide" data-k="${esc(f.id)}" data-on="${f.hidden ? 0 : 1}" style="padding:4px 10px; font-size:12px; opacity:.8;">${f.hidden ? "Unhide" : "Hide from list"}</button></div>
     </div>`).join("")}</div>` : `<p class="empty">No responses match. <button class="btn" data-a="fb-clear">Show all</button></p>`}` :
     `<p class="empty">No feedback yet. It'll show up here as soon as someone fills out the form.</p>`);
   fbMarkSeen();
   return out;
+}
+// "Add a review": for kind words a client sent you by text or DM and said you can post.
+function addReviewBox(){
+  const d = S.rvDraft || {};
+  if(!S.rvOpen) return `<div class="btn-row" style="margin:0 0 16px;"><button class="btn" data-a="rv-open">+ Add a review a client sent you</button></div>`;
+  const svcs = ["Sew-In", "Quick Weave", "Braids & Twists", "Cornrows", "Takedown"];
+  return `<div class="box" style="margin:0 0 16px;">
+    <h4 style="margin:0 0 4px;">Add a review</h4>
+    <p class="hint" style="margin:0 0 10px;">For something a client texted or DMed you and said you can post. It goes on your homepage right away.</p>
+    <div style="display:flex; gap:4px; margin:0 0 10px;" role="group" aria-label="Stars">${[1,2,3,4,5].map(n => `<button class="btn" data-a="rv-star" data-k="${n}" aria-label="${n} stars" style="padding:6px 10px; font-size:18px; color:${(d.rating || 0) >= n ? 'var(--pink)' : 'var(--muted)'};">★</button>`).join("")}</div>
+    <div class="grid2"><div class="field"><label>Their name (optional)</label><input id="rv-name" value="${esc(d.name || "")}" placeholder="e.g. Kim L."/></div>
+      <div class="field"><label>Service</label><select id="rv-service"><option value="">Not said</option>${svcs.map(x => `<option ${d.service === x ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
+    <div class="field"><label>What they said</label><textarea id="rv-words" rows="3" style="width:100%; font:inherit; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--panel); color:var(--cream); box-sizing:border-box;">${esc(d.words || "")}</textarea></div>
+    <label class="check" style="padding:0; margin:6px 0 10px;"><input type="checkbox" id="rv-ok"/> They said I can post this</label>
+    <div class="btn-row"><button class="btn primary" data-a="rv-add">Add to my website</button><button class="btn" data-a="rv-open">Cancel</button></div>
+  </div>`;
 }
 function reportSection(){
   const per = (v, l) => `<option value="${v}" ${(S.rpPeriod || "month") === v ? "selected" : ""}>${l}</option>`;

@@ -1509,7 +1509,7 @@ function doGet(e){
   }
 
   // The admin site (admin.html). Same passcode as your dashboard.
-  if(["adminData", "emailDraft", "adminAct", "adminCreate", "customEmail", "saveTemplate", "setDaysOff", "adminDelete", "inquiryDone", "saveConfig", "feedbackShow", "chatList", "chatGet", "chatSend", "chatDelete", "inviteList", "inviteSend"].indexOf(action) !== -1){
+  if(["adminData", "emailDraft", "adminAct", "adminCreate", "customEmail", "saveTemplate", "setDaysOff", "adminDelete", "inquiryDone", "saveConfig", "feedbackShow", "feedbackHide", "feedbackAdd", "chatList", "chatGet", "chatSend", "chatDelete", "inviteList", "inviteSend"].indexOf(action) !== -1){
     let body;
     try{ body = JSON.parse(e.parameter.payload); }catch(err){ return json({ ok: false, error: "bad payload" }); }
     const auth = checkAdmin_(body.adminKey); if(auth !== "ok") return json({ ok: false, error: auth });
@@ -2719,7 +2719,7 @@ function handleInquiryDone(body){
 // The link only carries the service type (e.g. #feedback=si), never who the client is. Only the day it came in
 // is kept (no time), so a review can't be matched to an appointment by the clock.
 // okToShare = the client ticked "okay to post"; showOnSite = you chose to show it on the homepage (Feedback tab in admin).
-const FEEDBACK_HEADERS = ["id", "receivedOn", "service", "rating", "bookAgain", "enjoyed", "improve", "okToShare", "showOnSite"];
+const FEEDBACK_HEADERS = ["id", "receivedOn", "service", "rating", "bookAgain", "enjoyed", "improve", "okToShare", "showOnSite", "hidden", "addedBy"];
 const FEEDBACK_AGAIN = ["Yes", "Maybe", "No"];
 function feedbackUrl_(b){ const k = b ? guideKey_(b) : ""; return SITE_URL + "#feedback" + (k && k !== "general" ? "=" + k : ""); }
 function feedbackSheet_(){
@@ -2740,7 +2740,8 @@ function readFeedback_(){
   if(!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, FEEDBACK_HEADERS.length).getValues().map((r, i) => ({
     id: String(r[0]), on: asDate(r[1]) || String(r[1]), service: String(r[2]), rating: Number(r[3]) || 0,
-    again: String(r[4]), enjoyed: String(r[5]), improve: String(r[6]), share: isTrue(r[7]), shown: isTrue(r[8]), row: i + 2
+    again: String(r[4]), enjoyed: String(r[5]), improve: String(r[6]), share: isTrue(r[7]), shown: isTrue(r[8]),
+    hidden: isTrue(r[9]), added: String(r[10] || ""), row: i + 2
   })).filter(f => f.id);
 }
 function handleFeedback(body){
@@ -2755,7 +2756,7 @@ function handleFeedback(body){
   if(hourly >= 30) return { ok: false, error: "Lots of feedback right now. Please try again in a little while." };
   cache.put("fb_hour", String(hourly + 1), 3600);
   const day = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "MM/dd/yyyy");
-  feedbackSheet_().appendRow([Utilities.getUuid().slice(0, 8), day, service, rating, again, enjoyed, improve, share, false]);
+  feedbackSheet_().appendRow([Utilities.getUuid().slice(0, 8), day, service, rating, again, enjoyed, improve, share, false, false, ""]);
   try{
     sendMail_({ to: OWNER_EMAIL, subject: "⭐ New anonymous feedback: " + rating + "/5" + (service ? " (" + service + ")" : ""),
       body: "Someone left feedback on your website.\n\nRating: " + "★".repeat(rating) + "☆".repeat(5 - rating) + " (" + rating + "/5)\n" +
@@ -2768,6 +2769,24 @@ function handleFeedback(body){
 }
 
 // Turn one review on or off for the homepage. Only works for people who said it's okay to post.
+// Hide a response (a duplicate, a test): it leaves your list, your average and your homepage. Unhide brings it back.
+function handleFeedbackHide(body){
+  const f = readFeedback_().find(x => x.id === String(body.id || ""));
+  if(!f) return { ok: false, error: "Feedback not found" };
+  feedbackSheet_().getRange(f.row, FEEDBACK_HEADERS.indexOf("hidden") + 1).setValue(!!body.hidden);
+  try{ CacheService.getScriptCache().remove("pubcfg"); }catch(e){}
+  return { ok: true };
+}
+// A review a client sent you somewhere else (text, DM) and said you can post. It goes straight on your homepage.
+function handleFeedbackAdd(body){
+  const rating = Math.round(Number(body.rating)), words = clip(body.words, 1500).trim(), name = clip(body.name, 40).trim(), service = clip(body.service, 60).trim();
+  if(!(rating >= 1 && rating <= 5)) return { ok: false, error: "Pick the stars first." };
+  if(!words) return { ok: false, error: "Type what they said." };
+  const day = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "MM/dd/yyyy"), id = Utilities.getUuid().slice(0, 8);
+  feedbackSheet_().appendRow([id, day, service, rating, "", words, "", true, true, false, "you" + (name ? ": " + name : "")]);
+  try{ CacheService.getScriptCache().remove("pubcfg"); }catch(e){}
+  return { ok: true, feedback: readFeedback_().reverse().slice(0, 200) };
+}
 function handleFeedbackShow(body){
   const f = readFeedback_().find(x => x.id === String(body.id || ""));
   if(!f) return { ok: false, error: "Feedback not found" };
@@ -2780,15 +2799,15 @@ function handleFeedbackShow(body){
 // "what I enjoyed" words, and the service, never the "could be better" part.
 function publicReviews_(){
   try{
-    return readFeedback_().filter(f => f.share && f.shown && f.enjoyed.trim()).reverse().slice(0, 30)
-      .map(f => ({ r: f.rating, t: f.enjoyed.trim(), s: f.service }));
+    return readFeedback_().filter(f => f.share && f.shown && !f.hidden && f.enjoyed.trim()).reverse().slice(0, 30)
+      .map(f => ({ r: f.rating, t: f.enjoyed.trim(), s: [f.added.replace(/^you:?\s*/, ""), f.service].filter(Boolean).join(" · ") }));
   }catch(e){ return []; }
 }
 
 // Your overall rating for the homepage: the average of EVERY feedback star rating (not only the ones you show), and how many.
 function reviewStats_(){
   try{
-    const r = readFeedback_().map(f => f.rating).filter(n => n >= 1 && n <= 5);
+    const r = readFeedback_().filter(f => !f.hidden).map(f => f.rating).filter(n => n >= 1 && n <= 5);
     return r.length ? { avg: Math.round(r.reduce((a, b) => a + b, 0) / r.length * 10) / 10, n: r.length } : { avg: 0, n: 0 };
   }catch(e){ return { avg: 0, n: 0 }; }
 }
@@ -2948,6 +2967,8 @@ function adminApi(action, body){
   if(action === "calendarSync") return adminCalendar_(body);
   if(action === "regularsSave") return handleRegularsSave(body);
   if(action === "feedbackShow") return handleFeedbackShow(body);
+  if(action === "feedbackHide") return handleFeedbackHide(body);
+  if(action === "feedbackAdd") return handleFeedbackAdd(body);
   if(action === "emailDraft") return emailDraft(body);
   if(action === "adminAct") return handleAdminAct(body);
   if(action === "customEmail") return handleCustomEmail(body);
