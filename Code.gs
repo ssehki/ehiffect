@@ -2159,7 +2159,7 @@ function handleReply(body){
    ================================================================ */
 const CHAT_SHEET = "Client Chats", ACCT_SHEET = "Client Accounts";
 const CHAT_HEAD = ["id", "email", "name", "from", "text", "at", "deleted"];
-const ACCT_HEAD = ["email", "name", "phone", "tokens", "created", "lastSeen", "invited", "lastRead", "city"];
+const ACCT_HEAD = ["email", "name", "phone", "tokens", "created", "lastSeen", "invited", "lastRead", "city", "appInstalled"];
 // Where a client books: what they picked in the app, else the city of their latest booking ("" = not known yet).
 function clientCity_(a, bs){ if(a && CITIES.indexOf(String(a.city)) !== -1) return String(a.city); const c = (bs || []).slice().reverse().filter(b => CITIES.indexOf(String(b.city)) !== -1)[0]; return c ? String(c.city) : ""; }
 function normEmail_(e){ return String(e || "").trim().toLowerCase(); }
@@ -2266,6 +2266,10 @@ function handleAccount(body){
       return acctShape_(a, all);
     });
   }
+  if(type === "installed"){                             // opened from their home screen while signed in: they have the app
+    if(!String(a.appInstalled || "").trim()){ hit.t.set(a._row, "appInstalled", nowStamp()); a.appInstalled = nowStamp(); }
+    return { ok: true };
+  }
   if(type === "city"){                                  // "I usually book in…", so your city emails reach the right people
     const city = CITIES.indexOf(body.city) !== -1 ? body.city : "";
     hit.t.set(a._row, "city", city); a.city = city;
@@ -2362,7 +2366,7 @@ function adminChat_(action, body){
       c.visits++; c.name = b.name || c.name; if(isoOf(b) > c.lastIso) c.lastIso = isoOf(b);
     });
     return { ok: true, clients: Object.keys(by).map(e => Object.assign(by[e], {
-      regular: !!regularFor_(by[e].name, ""), city: clientCity_(accts[e], clientBookings_(e, all)), invited: String((accts[e] || {}).invited || ""), signedUp: !!(accts[e] && String(accts[e].tokens || "").trim()) }))
+      regular: !!regularFor_(by[e].name, ""), city: clientCity_(accts[e], clientBookings_(e, all)), invited: String((accts[e] || {}).invited || ""), app: String((accts[e] || {}).appInstalled || "").trim().split(" ")[0], signedUp: !!(accts[e] && String(accts[e].tokens || "").trim()) }))
       .sort((x, y) => y.lastIso.localeCompare(x.lastIso)) };
   }
   if(action === "inviteSend"){
@@ -2377,9 +2381,9 @@ function adminChat_(action, body){
         const paras = custom ? custom.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).concat(reg ? ["★ You're one of my regulars, so your regular rate is applied automatically when you're signed in."] : []) : [
           "I made booking with me easier. Open the link below, sign in with this email, and you'll have:",
           "💬 a chat with me, right in the app\n🗓 every service you've had with me\n" + (reg ? "★ your regular rate, already applied\n" : "") + "📲 one-tap booking from your home screen",
-          "To add it to your home screen: on iPhone tap Share → Add to Home Screen. On Android tap ⋮ → Add to Home screen."
+          "Tap the button below. It shows you how to add me to your home screen in about 10 seconds (iPhone or Android), then sign in with this email."
         ];
-        const ok = sendClientEmail(last, clip(body.subject, 120) || "Ehiffect is on your phone now 💗", paras, (CITIES.indexOf(body.city) !== -1 ? { url: SITE_URL + "#city=" + encodeURIComponent(body.city), linkLabel: "Book in " + body.city } : { url: SITE_URL + "#me", linkLabel: "Open My Ehiffect" }));
+        const ok = sendClientEmail(last, clip(body.subject, 120) || "Ehiffect is on your phone now 💗", paras, (CITIES.indexOf(body.city) !== -1 ? { url: SITE_URL + "#city=" + encodeURIComponent(body.city), linkLabel: "Book in " + body.city } : { url: SITE_URL + "#app", linkLabel: "Add the app" }));
         if(ok){
           sent++;
           const a = t.rows.find(r => normEmail_(r.email) === e);

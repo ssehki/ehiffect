@@ -2360,7 +2360,7 @@ function blastDraft(){
   const ord = x => x + (x % 10 === 1 && x !== 11 ? "st" : x % 10 === 2 && x !== 12 ? "nd" : x % 10 === 3 && x !== 13 ? "rd" : "th");
   return { subject: "Big updates at The Ehiffect 💗", message: [
     "Thank you for trusting me with your hair this year. I have a few updates for you:",
-    "📲 The Ehiffect is now an app! Tap the button below and sign in with this email. Then add it to your home screen (iPhone: Share → Add to Home Screen. Android: ⋮ → Add to Home screen).",
+    "📲 The Ehiffect is now an app! Tap the button below. It shows you how to add it to your home screen in about 10 seconds (iPhone or Android). Then sign in with this email.",
     "💬 You can message me right in the app, see every service you've had with me, and book again in a couple of taps.",
     d ? "📅 I'm now opening my books a month at a time. On the " + ord(d) + " of every month, the next month's dates open, so set a reminder to grab your spot!" : "",
     "Can't wait to see you in my chair again!"
@@ -2374,20 +2374,23 @@ function inviteScreen(){
   const dr = S.blast || (S.blast = blastDraft());
   const quota = S.data && S.data.mailErrors && typeof S.data.mailErrors.quota === "number" ? S.data.mailErrors.quota : null;
   return `<div class="chat-top" style="margin-bottom:12px;"><button class="btn" data-a="invite-close">‹ Chats</button><b style="flex:1;">Email your clients</b></div>
-    <p class="hint" style="margin:0 0 12px;">I wrote this for you. Change anything you want. Each email starts with "Hi [their name]," and ends with your name and ${S.inviteCity ? `a <b>Book in ${esc(S.inviteCity)}</b> button that opens booking with ${esc(S.inviteCity)} already picked` : "an <b>Open My Ehiffect</b> button"}. Regulars also get a line about their kept rate. Nothing sends until you tap Send.</p>
+    <p class="hint" style="margin:0 0 12px;">I wrote this for you. Change anything you want. Each email starts with "Hi [their name]," and ends with your name and ${S.inviteCity ? `a <b>Book in ${esc(S.inviteCity)}</b> button that opens booking with ${esc(S.inviteCity)} already picked` : "an <b>Add the app</b> button that shows them the steps for their phone"}. Regulars also get a line about their kept rate. Nothing sends until you tap Send.</p>
     <div class="field"><label>Subject</label><input class="in" id="blast-subject" value="${esc(dr.subject)}" style="margin:0;"/></div>
     <div class="field" style="margin-top:10px;"><label>Message</label><textarea id="blast-message" rows="12" style="width:100%; font:inherit; font-size:14.5px; line-height:1.5; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--panel); color:var(--cream); box-sizing:border-box;">${esc(dr.message)}</textarea></div>
     <div class="btn-row" style="margin:6px 0 18px;"><button class="btn" data-a="blast-reset">Start over from my draft</button></div>
     <h2 class="sec" style="margin-top:0;">Who gets it<span class="n">${n}</span></h2>
+    <p class="hint" style="margin:-4px 0 10px;">📲 <b>${L.filter(c => c.app).length}</b> of ${L.length} clients have added the app. I mark someone once they open it from their home screen and sign in.</p>
     ${quota !== null && n > quota ? `<div class="box warn" style="margin:0 0 10px;"><div style="font-size:13.5px;">Gmail lets you send about <b>${quota}</b> more emails today. Send to ${quota} now and the rest tomorrow.</div></div>` : ''}
-    <div style="display:flex; gap:8px; margin:0 0 10px; flex-wrap:wrap;"><button class="btn" data-a="invite-every">Everyone</button>${CITIES.map(c => `<button class="btn" data-a="invite-city" data-k="${c}">📍 ${c}</button>`).join("")}<button class="btn" data-a="invite-city" data-k="?">City not known</button><button class="btn" data-a="invite-all">Not on the app yet</button><button class="btn" data-a="invite-none">Clear</button></div>
+    <div style="display:flex; gap:8px; margin:0 0 10px; flex-wrap:wrap;"><button class="btn" data-a="invite-every">Everyone</button>${CITIES.map(c => `<button class="btn" data-a="invite-city" data-k="${c}">📍 ${c}</button>`).join("")}<button class="btn" data-a="invite-city" data-k="?">City not known</button><button class="btn" data-a="invite-all">No app yet</button><button class="btn" data-a="invite-none">Clear</button></div>
     ${S.inviteCity ? `<p class="hint" style="margin:-4px 0 10px;">I ticked everyone I know books in ${esc(S.inviteCity)}. Clients whose city I don't know yet are under "City not known". Tick the ones you know are ${esc(S.inviteCity)} too.</p>` : ''}
     <div class="list">${L.map(c => `<label class="row" style="cursor:pointer;"><input type="checkbox" data-a="invite-tick" data-k="${esc(c.email)}" ${sel[c.email] ? 'checked' : ''} style="margin-right:10px;"/>
-      <div class="row-main"><div class="row-title">${esc(c.name || c.email)}${c.regular ? ' <span class="tag warn">★ regular</span>' : ''}${c.city ? ' <span class="tag">📍 ' + esc(c.city) + '</span>' : ''}${c.signedUp ? ' <span class="tag good">on the app</span>' : c.invited ? ' <span class="tag">invited ' + esc(String(c.invited).split(' ')[0]) + '</span>' : ''}</div>
+      <div class="row-main"><div class="row-title">${esc(c.name || c.email)}${c.regular ? ' <span class="tag warn">★ regular</span>' : ''}${c.city ? ' <span class="tag">📍 ' + esc(c.city) + '</span>' : ''}${c.app ? ' <span class="tag good">📲 has the app' + (c.app ? ' · ' + esc(c.app) : '') + '</span>' : c.signedUp ? ' <span class="tag">signed in, no app yet</span>' : c.invited ? ' <span class="tag">invited ' + esc(String(c.invited).split(' ')[0]) + '</span>' : ''}</div>
       <div class="row-sub">${c.visits} ${c.visits === 1 ? 'visit' : 'visits'}${c.lastIso ? ' · last ' + esc(new Date(c.lastIso + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })) : ''}</div></div></label>`).join("")}</div>
     <div class="syncbar" style="position:sticky;"><span>${n} selected</span><button class="btn primary" data-a="invite-send" ${n ? '' : 'disabled'}>Send to ${n || ''} ${n === 1 ? 'client' : 'clients'}</button></div>`;
 }
 
+function tripBoxChanged(e){ if(["trip-start", "trip-end", "trip-city"].includes(e.target.id)){ S.tripDraft = S.tripDraft || { start: "", end: "", city: "Fort Wayne" }; S.tripDraft[e.target.id.slice(5)] = e.target.value; } }
+document.addEventListener("change", tripBoxChanged);
 document.addEventListener("input", e => {
   if(e.target.id === "chat-text") S.chatDraft = e.target.value;
   if(["trip-start", "trip-end", "trip-city"].includes(e.target.id)){ S.tripDraft = S.tripDraft || { start: "", end: "", city: "Fort Wayne" }; S.tripDraft[e.target.id.slice(5)] = e.target.value; if(e.target.id === "trip-start" && !S.tripDraft.end){ S.tripDraft.end = e.target.value; const en = document.getElementById("trip-end"); if(en) en.value = e.target.value; } }
@@ -2419,7 +2422,9 @@ document.addEventListener("click", async e => {
     return;
   }
   if(a === "trip-add"){
-    const d = S.tripDraft || {}; const st = d.start, en = d.end || d.start;
+    const val = id => { const el = document.getElementById(id); return el ? el.value : ""; };   // read the boxes themselves: iPhone date pickers don't always send an input event
+    const d = Object.assign({}, S.tripDraft || {}); if(val("trip-start")) d.start = val("trip-start"); if(val("trip-end")) d.end = val("trip-end"); if(val("trip-city")) d.city = val("trip-city");
+    const st = d.start, en = d.end || d.start;
     if(!st){ toast("Pick the first day of the trip."); return; }
     if(en < st){ toast("The last day is before the first day."); return; }
     S.openTrips = true;
@@ -2449,7 +2454,7 @@ document.addEventListener("click", async e => {
   }
   if(a === "invite-close"){ S.inviting = false; render(); return; }
   if(a === "invite-tick"){ S.inviteSel = S.inviteSel || {}; S.inviteSel[k] = el.checked; render(); return; }
-  if(a === "invite-all"){ S.inviteSel = {}; (S.inviteList || []).forEach(c => { if(!c.invited && !c.signedUp) S.inviteSel[c.email] = true; }); render(); return; }
+  if(a === "invite-all"){ S.inviteSel = {}; (S.inviteList || []).forEach(c => { if(!c.app) S.inviteSel[c.email] = true; }); render(); return; }
   if(a === "invite-every"){ S.inviteSel = {}; (S.inviteList || []).forEach(c => { S.inviteSel[c.email] = true; }); render(); return; }
   if(a === "blast-reset"){ if(!confirm("Replace what you wrote with my draft?")) return; S.blast = S.inviteCity && S.blastTrip ? tripDraft(S.blastTrip) : blastDraft(); render(); return; }
   if(a === "invite-none"){ S.inviteSel = {}; render(); return; }

@@ -1277,6 +1277,28 @@
   body.app-nav .home-hero-bottom{ padding-bottom:calc(100px + env(safe-area-inset-bottom)); }   /* the Book tab does this job in the app look */
   body.app-nav .quiz-fab-wrap{ bottom:calc(112px + env(safe-area-inset-bottom)); }
   .landing-wrap > .me-card{ margin:0 auto 30px; }
+  .getapp-wrap{ padding-top:calc(44px + env(safe-area-inset-top)); max-width:560px; }
+  .getapp-h{ margin:0 0 18px; font-family:'Cormorant Garamond', serif; font-weight:500; font-size:38px; line-height:1.1; text-align:center; color:var(--cream); }
+  .getapp-wrap .app-card{ margin-top:0; padding-right:18px; }
+  .getapp-p{ text-align:center; color:var(--muted); margin:0 0 20px; }
+  /* iPad and bigger: a wider page, and the photo/video strips run edge to edge like the cover photo */
+  @media (min-width:700px){
+    .wrap.landing-wrap, .wrap.apphome{ max-width:860px; padding-left:48px; padding-right:48px; }
+    .home-reel, .apphome-trend{ margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); }
+    .home-reel .eyebrow{ padding:0; }
+    .hero-rail.box-roll-rail{ height:min(48vh, 540px); }
+    .apphome-trend{ gap:14px; padding-left:max(48px, calc((100vw - 860px) / 2 + 48px)); padding-right:48px; scroll-padding-left:max(48px, calc((100vw - 860px) / 2 + 48px)); }
+    .apphome-t{ width:clamp(200px, 26vw, 260px); height:clamp(320px, 42vw, 420px); border-radius:18px; }
+    .apphome-t b{ font-size:16px; } .apphome-t small{ font-size:12.5px; }
+    .apphome-hi{ font-size:54px; margin-top:28px; } .apphome-sub{ font-size:17px; margin-bottom:26px; }
+    .apphome-book{ height:min(52vh, 520px); padding:36px; border-radius:28px; }
+    .apphome-book b{ font-size:52px; } .apphome-book-k{ font-size:12.5px; } .apphome-book-go{ padding:14px 26px; font-size:13px; }
+    .apphome-row-h{ margin-top:44px; } .apphome-card{ padding:26px; }
+    .home-reviews .hr-score b{ font-size:52px; }
+    html, body{ overflow-x:clip; }
+    .city-banner-d{ font-size:40px; } .city-banner-k{ font-size:12.5px; } .city-banner-s{ font-size:15.5px; } .city-banner-go{ font-size:13px; }
+    .me-card b, .me-card-t{ font-size:30px; }
+  }
   .home-about .me-card{ margin:30px auto 0; text-align:left; background:rgba(244,234,229,.06); border-color:rgba(244,234,229,.18); color:#F4EAE5; }
   .home-about .me-card small{ color:rgba(244,234,229,.7); }
   .home-about .me-card b{ color:#F4EAE5; }
@@ -2461,14 +2483,14 @@ const APP_X_KEY = 'ehiffectAppCardX';
 let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 const inApp = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-function appCardHTML(force){
+function appCardHTML(force, page){
   if(inApp()) return '';
-  try{ if(localStorage.getItem(APP_X_KEY)) return ''; }catch(e){}
+  if(!page){ try{ if(localStorage.getItem(APP_X_KEY)) return ''; }catch(e){} }
   let returning = false; try{ returning = !!localStorage.getItem(ME_KEY); }catch(e){}
   if(!force && !returning) return '';
-  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   return `<div class="app-card" role="note">
-    <button type="button" class="app-x" data-action="app-card-x" aria-label="Hide">×</button>
+    ${page ? '' : '<button type="button" class="app-x" data-action="app-card-x" aria-label="Hide">×</button>'}
     <div class="app-card-row"><img src="/icons/apple-touch-icon.png" alt=""/><div><b>Get the Ehiffect app</b><p>It's free and takes 10 seconds. No app store needed.</p></div></div>
     <ul class="app-perks">
       <li>✨ <b>First dibs</b> on my new dates and my Fort Wayne trips</li>
@@ -2483,6 +2505,23 @@ function appCardHTML(force){
     <p class="app-steps" style="margin-top:8px;">Then open it from your home screen and sign in with the email you book with.</p>
   </div>`;
 }
+// The page the "Add the app" email opens (#app): just the steps. Once it's opened from the home screen and signed in, I note it.
+function renderGetApp(){
+  const done = inApp();
+  return `<div class="wrap theme-light getapp-wrap">
+    <p class="eyebrow" style="margin-bottom:10px;">the ehiffect app</p>
+    <h1 class="getapp-h">${done ? "You're all set 💗" : "Add me to your home screen"}</h1>
+    ${done ? `<p class="getapp-p">${ACCT ? "You're signed in. Everything is on your home screen now." : "Last step: sign in with the email you book with."}</p>
+      <button type="button" class="cta-btn" data-action="${ACCT ? 'go-landing' : 'go-me'}">${ACCT ? 'Go to my app' : 'Sign in'}</button>` : appCardHTML(true, true)}
+    ${done ? '' : '<p style="text-align:center; margin:22px 0 0;"><span class="back-link" data-action="go-landing" role="button" tabindex="0">‹ back to the website</span></p>'}
+  </div>`;
+}
+const APP_NOTED_KEY = 'ehiffectAppNoted';
+function noteAppInstall(){            // signed in AND opened from the home screen = they have the app (told to your Sheet once per phone)
+  if(!inApp() || !ACCT || !ACCT.token) return;
+  try{ if(localStorage.getItem(APP_NOTED_KEY) === ACCT.email) return; }catch(e){}
+  acctCall({ type: 'installed' }).then(j => { if(j && !j.error){ try{ localStorage.setItem(APP_NOTED_KEY, ACCT.email); }catch(e){} } }).catch(() => {});
+}
 /* ============== My Ehiffect: past clients sign in (email + emailed code) to chat with me and see their services ==============
    The sign-in is kept on this phone. Regulars I put on my list get their kept rate applied automatically. */
 const ACCT_KEY = 'ehiffectAcct', ACCT_SEEN_KEY = 'ehiffectAcctSeen';
@@ -2496,6 +2535,7 @@ function meFromServer(j){
   ACCT = Object.assign({}, ACCT || {}, { email: j.email, first: j.first, name: j.name, phone: j.phone, regular: j.regular, city: j.city || '', token: j.token || (ACCT && ACCT.token) });
   if(j.city && !state.city) saveCity(j.city);
   state.meMsgs = j.messages || []; state.meHist = j.history || []; state.meLoaded = true;
+  setTimeout(noteAppInstall, 0);
   saveAcct();
   if(j.regular && !(state.regular && !state.regular.acct)) state.regular = { name: j.name, first: j.first, rate: Number(j.regular.rate), acct: true };
   if(!state.name && j.name) state.name = j.name;
@@ -2904,6 +2944,7 @@ function render(){
   else if(state.view === "me") app.innerHTML = renderMe();
   else if(state.view === "styles") app.innerHTML = renderStyles();
   else if(state.view === "model") app.innerHTML = renderModel();
+  else if(state.view === "getapp") app.innerHTML = renderGetApp();
   // Style Finder modal: keep the scroll position inside it unless they moved to a new step
   const prevQmScroll = (document.querySelector('.qm-body')||{}).scrollTop || 0;
   if(state.quizOpen) app.insertAdjacentHTML('beforeend', renderQuiz());
@@ -3845,8 +3886,6 @@ function renderLanding(){
       ${heroRailHTML()}
       <button type="button" class="home-reel-more" data-action="go-styles">Browse all styles ›</button>
     </section>
-
-    ${appCardHTML(true)}
 
     ${homeReviewsHTML()}
 
@@ -6459,6 +6498,7 @@ function checkRoute(){
   else if(window.location.hash === '#services'){ state.view = 'services'; }
   else if(window.location.hash === '#styles'){ state.view = 'styles'; }
   else if(/^#city=/.test(window.location.hash)){ const c = decodeURIComponent(window.location.hash.slice(6)); if(CITIES.includes(c)) saveCity(c); state.view = 'book'; state.category = null; }
+  else if(window.location.hash === '#app'){ state.view = inApp() ? (ACCT ? 'landing' : 'me') : 'getapp'; }
   else if(window.location.hash === '#me'){ state.view = 'me'; if(ACCT) refreshMe(true); }
   else if(/^#model(call)?$/i.test(window.location.hash)){ state.view = 'model'; loadModelBusy(); }
   else if(/^#feedback(=[a-z]+)?$/.test(window.location.hash)){
