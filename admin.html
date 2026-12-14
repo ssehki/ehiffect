@@ -2366,6 +2366,20 @@ function blastDraft(){
     "Can't wait to see you in my chair again!"
   ].filter(Boolean).join("\n\n") };
 }
+// "Email your clients" uses the same people as your Clients tab (everyone who has booked with an email on file),
+// plus what your Sheet knows about each of them (has the app, invited, city).
+function inviteFromClients(server){
+  const norm = e => String(e || "").trim().toLowerCase();
+  const by = {}; (server || []).forEach(c => { by[norm(c.email)] = c; });
+  const out = [], seen = {};
+  clientGroups().forEach(g => {
+    const e = norm(g.email); if(!e || seen[e]) return; seen[e] = 1;
+    const s = by[e] || {}, dated = g.bookings.filter(b => b.dateIso), last = dated[dated.length - 1] || {}, withCity = g.bookings.slice().reverse().find(b => b.city);
+    out.push(Object.assign({ regular: false, invited: "", app: "", signedUp: false }, s, { email: e, name: g.name || s.name || e, visits: g.visits, lastIso: last.dateIso || s.lastIso || "", city: s.city || (withCity ? withCity.city : "") }));
+  });
+  (server || []).forEach(c => { const e = norm(c.email); if(e && !seen[e]){ seen[e] = 1; out.push(c); } });
+  return out.sort((x, y) => String(y.lastIso || "").localeCompare(String(x.lastIso || "")));
+}
 function inviteScreen(){
   const L = S.inviteList;
   if(!L) return header("Email your clients", "") + '<p class="hint">Loading your clients…</p>';
@@ -2379,13 +2393,13 @@ function inviteScreen(){
     <div class="field" style="margin-top:10px;"><label>Message</label><textarea id="blast-message" rows="12" style="width:100%; font:inherit; font-size:14.5px; line-height:1.5; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--panel); color:var(--cream); box-sizing:border-box;">${esc(dr.message)}</textarea></div>
     <div class="btn-row" style="margin:6px 0 18px;"><button class="btn" data-a="blast-reset">Start over from my draft</button></div>
     <h2 class="sec" style="margin-top:0;">Who gets it<span class="n">${n}</span></h2>
-    <p class="hint" style="margin:-4px 0 10px;">📲 <b>${L.filter(c => c.app).length}</b> of ${L.length} clients have added the app. I mark someone once they open it from their home screen and sign in.</p>
+    <p class="hint" style="margin:-4px 0 10px;">📲 <b>${L.filter(c => c.app).length}</b> of ${L.length} clients have added the app. I mark someone once they open it from their home screen and sign in.${(() => { const none = clientGroups().filter(g => !String(g.email || "").trim()).length; return none ? " " + none + " client" + (none === 1 ? " in your Clients tab has" : "s in your Clients tab have") + " no email on file, so " + (none === 1 ? "they" : "they") + " can't get this." : ""; })()}</p>
     ${quota !== null && n > quota ? `<div class="box warn" style="margin:0 0 10px;"><div style="font-size:13.5px;">Gmail lets you send about <b>${quota}</b> more emails today. Send to ${quota} now and the rest tomorrow.</div></div>` : ''}
     <div style="display:flex; gap:8px; margin:0 0 10px; flex-wrap:wrap;"><button class="btn" data-a="invite-every">Everyone</button>${CITIES.map(c => `<button class="btn" data-a="invite-city" data-k="${c}">📍 ${c}</button>`).join("")}<button class="btn" data-a="invite-city" data-k="?">City not known</button><button class="btn" data-a="invite-all">No app yet</button><button class="btn" data-a="invite-none">Clear</button></div>
     ${S.inviteCity ? `<p class="hint" style="margin:-4px 0 10px;">I ticked everyone I know books in ${esc(S.inviteCity)}. Clients whose city I don't know yet are under "City not known". Tick the ones you know are ${esc(S.inviteCity)} too.</p>` : ''}
     <div class="list">${L.map(c => `<label class="row" style="cursor:pointer;"><input type="checkbox" data-a="invite-tick" data-k="${esc(c.email)}" ${sel[c.email] ? 'checked' : ''} style="margin-right:10px;"/>
       <div class="row-main"><div class="row-title">${esc(c.name || c.email)}${c.regular ? ' <span class="tag warn">★ regular</span>' : ''}${c.city ? ' <span class="tag">📍 ' + esc(c.city) + '</span>' : ''}${c.app ? ' <span class="tag good">📲 has the app' + (c.app ? ' · ' + esc(c.app) : '') + '</span>' : c.signedUp ? ' <span class="tag">signed in, no app yet</span>' : c.invited ? ' <span class="tag">invited ' + esc(String(c.invited).split(' ')[0]) + '</span>' : ''}</div>
-      <div class="row-sub">${c.visits} ${c.visits === 1 ? 'visit' : 'visits'}${c.lastIso ? ' · last ' + esc(new Date(c.lastIso + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })) : ''}</div></div></label>`).join("")}</div>
+      <div class="row-sub">${c.visits ? c.visits + (c.visits === 1 ? ' visit' : ' visits') : 'New client'}${c.lastIso ? (c.lastIso >= todayIso() ? ' · booked ' : ' · last ') + esc(new Date(c.lastIso + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })) : ''}</div></div></label>`).join("")}</div>
     <div class="syncbar" style="position:sticky;"><span>${n} selected</span><button class="btn primary" data-a="invite-send" ${n ? '' : 'disabled'}>Send to ${n || ''} ${n === 1 ? 'client' : 'clients'}</button></div>`;
 }
 
@@ -2442,13 +2456,13 @@ document.addEventListener("click", async e => {
   if(a === "trip-email"){
     const [st, en, city] = String(k).split("|");
     S.tab = "chats"; S.chat = null; S.blastTrip = { start: st, end: en, city }; S.blast = tripDraft(S.blastTrip); S.inviteCity = city; S.inviting = true; S.inviteList = null; window.scrollTo(0, 0); render();
-    try{ const r = await api("inviteList"); if(r && r.ok){ S.inviteList = r.clients; S.inviteSel = {}; r.clients.forEach(c => { if(c.city === city) S.inviteSel[c.email] = true; }); render(); } else throw 0; }
+    try{ const r = await api("inviteList"); if(r && r.ok){ S.inviteList = inviteFromClients(r.clients); S.inviteSel = {}; S.inviteList.forEach(c => { if(c.city === city) S.inviteSel[c.email] = true; }); render(); } else throw 0; }
     catch(err){ S.inviting = false; render(); toast("Couldn't load your clients — try again."); }
     return;
   }
   if(a === "invite-city"){ S.inviteSel = {}; (S.inviteList || []).forEach(c => { if(k === "?" ? !c.city : c.city === k) S.inviteSel[c.email] = true; }); render(); return; }
   if(a === "invite-open"){ S.inviting = true; S.inviteList = null; S.inviteCity = ""; if(S.blastTrip) S.blast = null; S.blastTrip = null; render();
-    try{ const r = await api("inviteList"); if(r && r.ok){ S.inviteList = r.clients; S.inviteSel = {}; r.clients.forEach(c => { S.inviteSel[c.email] = true; }); render(); } else throw 0; }
+    try{ const r = await api("inviteList"); if(r && r.ok){ S.inviteList = inviteFromClients(r.clients); S.inviteSel = {}; S.inviteList.forEach(c => { S.inviteSel[c.email] = true; }); render(); } else throw 0; }
     catch(err){ S.inviting = false; render(); toast("Couldn't load your clients — try again."); }
     return;
   }
