@@ -2779,7 +2779,7 @@ function renderMe(){
   const tab = state.meTab === 'services' ? 'services' : 'chat';
   const msgs = state.meMsgs || [], hist = state.meHist || [];
   const n = meUnread();
-  const regLine = ACCT.regular ? `<div class="me-reg">★ You're one of my regulars. Your sew-in install rate (${money(Number(ACCT.regular.rate))}) is applied when you book.</div>` : '';
+  const regLine = ACCT.regular ? `<div class="me-reg">★ You're one of my regulars. Your sew-in install rate (${money(Number(ACCT.regular.rate))}) is applied when you book, or today's price if that's ever lower.</div>` : '';
   const chat = `<div class="me-thread" aria-live="polite">${!state.meLoaded ? '<p class="opt-sub">Loading…</p>' : msgs.length ? msgs.map(m => `<div class="me-bub ${m.from === 'me' ? 'them' : 'mine'}"><div>${escapeHTML(m.text)}</div><span>${m.from === 'me' ? 'Ehi' : 'You'} · ${escapeHTML(m.at || '')}${m.about ? ' · ' + escapeHTML(m.about) : ''}</span>${canUnsend(m) ? `<button type="button" class="me-unsend" data-action="me-unsend" data-key="${escapeHTML(m.id)}">Unsend</button>` : ''}</div>`).join('') : '<p class="opt-sub" style="text-align:center; padding:30px 10px;">Say hi! Ask me anything: a style, a date, your hair. I usually answer the same day.</p>'}</div>
     <div class="me-compose"><textarea id="me-text" rows="1" placeholder="Message Ehi">${escapeHTML(state.meText || '')}</textarea><button type="button" class="me-send" data-action="me-send" ${state.meBusy ? 'disabled' : ''} aria-label="Send">${state.meBusy ? '…' : '↑'}</button></div>
     ${state.meErr ? `<div class="error-text" role="alert">${escapeHTML(state.meErr)}</div>` : ''}
@@ -3302,12 +3302,13 @@ function priceWithReg(cat, now, fee){
   const r = regPrice(cat, 'service');
   return r && r > now - (fee || 0) ? `<s class="was">${money(r + (fee || 0))}</s> ${money(now)}` : money(now);
 }
+function siServiceNow(){ const t = INSTALLS.si.tiers.find(x => x.key === 'service'); return t ? t.price : Infinity; }
 function tierPrice(t){
-  return (state.regular && state.category === 'si' && t.key === 'service') ? state.regular.rate : t.price;
+  return (state.regular && state.category === 'si' && t.key === 'service') ? Math.min(state.regular.rate, t.price) : t.price;   // regulars never pay more than today's price
 }
 function regularPanelHTML(){
   if(state.regular){
-    return `<div class="reg-ok">Welcome back, <b>${escapeHTML(state.regular.first)}</b>! ${(state.category==='si' && state.tierKey==='service') ? `Your regular Sew-In installation-only price (${money(state.regular.rate)}) is applied.` : `You're verified as a regular client.`} <span class="reg-undo" data-action="regular-clear" role="button" tabindex="0">Not you?</span></div>`;
+    return `<div class="reg-ok">Welcome back, <b>${escapeHTML(state.regular.first)}</b>! ${(state.category==='si' && state.tierKey==='service') ? (siServiceNow() < state.regular.rate ? `Today's price (${money(siServiceNow())}) is lower than your regular rate, so you get that.` : `Your regular Sew-In installation-only price (${money(state.regular.rate)}) is applied.`) : `You're verified as a regular client.`} <span class="reg-undo" data-action="regular-clear" role="button" tabindex="0">Not you?</span></div>`;
   }
   return `<div class="back-link" data-action="regular-toggle" role="button" tabindex="0" style="display:block; text-align:left; margin:0 0 12px;">Regular client? ${state.regularOpen ? '‹' : '›'}</div>` +
     (state.regularOpen ? `<div class="reg-panel">
