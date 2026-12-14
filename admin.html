@@ -1725,7 +1725,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden && S.k
 const pct = x => (isFinite(x) ? Math.round(x * 100) : 0) + "%";
 const ceil5 = n => Math.ceil(n / 5) * 5;
 const parseMoney = v => { const t = String(v === undefined || v === null ? "" : v).replace(/[$,\s]/g, ""); if(t === "") return null; const n = Number(t); return isNaN(n) || n < 0 ? NaN : n; };
-const cfgOf = () => (S.data && S.data.config) || { prices:{}, deals:[], hours:{}, saleEnds:"", latest:"", rebookEmails:true, regulars:true, openDay:0, trips:[] };
+const cfgOf = () => (S.data && S.data.config) || { prices:{}, deals:[], hours:{}, saleEnds:"", latest:"", rebookEmails:true, reviewAsks:true, regulars:true, openDay:0, trips:[] };
 const needsNewScript = () => !!(S.outdated || (S.data && !S.stale && (S.data.version || 0) < ADMIN_NEEDS_VERSION));
 
 /* ---------- profit report + price predictor ---------- */
@@ -1834,6 +1834,7 @@ function feedbackScreen(){
   const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
   const onSite = (all || []).filter(f => f.shown && f.share).length;
   const top = `<p class="hint" style="margin:-6px 0 12px;">Clients get this in the thank-you email after you wrap up. It's anonymous: you see their answers, never who sent them.</p>
+    <div class="box" style="margin:0 0 14px;"><label class="check" style="padding:0;"><input type="checkbox" id="ra-toggle" ${cfgOf().reviewAsks !== false ? "checked" : ""}/> <span><b>Ask for a review 2 days later</b><br><span class="hint" style="margin:0;">One short "How's your hair?" email with a Rate my appointment button, 2 days after you wrap someone up. Change the wording in Money → Emails → "How did I do?".</span></span></label></div>
     ${all ? `<p class="hint" style="margin:0 0 12px;">⭐ <b>${onSite}</b> review${onSite === 1 ? "" : "s"} popping up on your homepage. Tap "Show on website" on any response the client said was okay to post. Only the stars, service, and what they enjoyed are shown.</p>` : ''}
     <div class="btn-row" style="margin:0 0 18px;"><button class="btn primary" data-a="copy-feedback" data-k="">Copy feedback link</button>
       <a class="btn" href="${feedbackLink("")}" target="_blank" rel="noopener" style="text-decoration:none;">See the form ↗</a></div>`;
@@ -2259,6 +2260,7 @@ document.addEventListener("change", e => {
     else{ dr.body = dr.body.replace("\n\n" + line, "").replace(line, ""); dr.button = ""; }
     renderLayer(); return;
   }
+  if(t.id === "ra-toggle"){ saveConfig({ reviewAsks: t.checked }, t.checked ? "Review emails are on" : "Review emails are off"); return; }
   if(t.id === "rb-toggle"){ saveConfig({ rebookEmails: t.checked }, t.checked ? "Rebooking emails are on" : "Rebooking emails are off"); return; }
   if(t.id === "reg-toggle"){ saveConfig({ regulars: t.checked }, t.checked ? "Regulars is showing on your website" : "Regulars is hidden on your website"); return; }
   if(S.dealEdit){

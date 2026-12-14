@@ -258,7 +258,7 @@ function cityOnDate_(iso){ const t = (cfgGet_("cfg_trips", []) || []).filter(x =
 function getSiteConfig_(){
   return {
     prices: cfgGet_("cfg_prices", {}), saleEnds: cfgGet_("cfg_sale", ""), deals: cfgGet_("cfg_deals", []),
-    hours: cfgGet_("cfg_hours", {}), latest: cfgGet_("cfg_latest", ""), rebookEmails: cfgGet_("cfg_rebook", true),
+    hours: cfgGet_("cfg_hours", {}), latest: cfgGet_("cfg_latest", ""), rebookEmails: cfgGet_("cfg_rebook", true), reviewAsks: cfgGet_("cfg_reviewAsks", true),
     regulars: cfgGet_("cfg_regulars", true), regularsPasswordSet: !!regularsKey_(),
     openDay: Number(cfgGet_("cfg_openday", 0)) || 0,         // 0 = always open; 1–28 = next month's dates open on this day
     trips: cfgGet_("cfg_trips", [])                           // [{ start, end, city, added }]: when you're away from Bloomington
@@ -336,6 +336,7 @@ function handleSaveConfig(body){
   if(c.hours && typeof c.hours === "object") cfgSet_("cfg_hours", normHours_(c.hours));
   if(c.latest !== undefined) cfgSet_("cfg_latest", /^\d{2}:\d{2}$/.test(String(c.latest)) ? String(c.latest) : "");
   if(c.rebookEmails !== undefined) cfgSet_("cfg_rebook", c.rebookEmails !== false);
+  if(c.reviewAsks !== undefined) cfgSet_("cfg_reviewAsks", c.reviewAsks !== false);
   if(c.regulars !== undefined) cfgSet_("cfg_regulars", c.regulars !== false);
   if(c.openDay !== undefined){ const d = Math.round(Number(c.openDay)) || 0; cfgSet_("cfg_openday", d >= 1 && d <= 28 ? d : 0); }
   if(Array.isArray(c.trips)){                               // your away dates; a new trip remembers when you added it (app users get 24 hours of first dibs)
@@ -627,6 +628,26 @@ function sendDayOfEmails(){
     });
   });
 }
+// Every morning (with the 9 AM prep reminder): clients whose appointment was 2–6 days ago and that you wrapped up get one
+// "How did I do?" email with the anonymous feedback link. Once per booking; never for anyone you unticked the thank-you
+// email for in Wrap up, consults or bundles. The 6-day cap means switching it on never emails old clients.
+function sendReviewAsks_(){
+  if(getSiteConfig_().reviewAsks === false) return;
+  withLock(() => {
+    const sheet = getSheet(), cm = getColumns(sheet).map;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    let sent = 0;
+    readBookings().forEach(b => {
+      if(sent >= 40) return;
+      if(!b.email || !isServiced(b) || isBundle(b) || isConsult(b)) return;
+      if(String(b.rebookEmailed || "").trim() === "skipped" || String(b.reviewAsked || "").trim() !== "") return;
+      const day = parseDay(b); if(!day) return;
+      const ago = Math.round((today.getTime() - day.getTime()) / 864e5);
+      if(ago < 2 || ago > 6) return;
+      try{ if(sendTemplate(b, "reviewAsk")){ setCell(sheet, cm, "reviewAsked", b.row, nowStamp()); sent++; } }catch(err){ console.error("review ask row " + b.row + ": " + err); }
+    });
+  });
+}
 // Every evening: models with an approved appointment tomorrow get the "tap to confirm" email (once).
 const CONFIRM_EMAIL_HOUR = 17;
 function sendConfirmAsks(){
@@ -724,7 +745,7 @@ const HEADERS = [
   "manageToken", "reqDate", "reqTime", "reqReason", "reqAt", "reqWithin24", "lateNote", "checkIn", "checkInPhotos", "checkInAt",
   "thread", "threadNeedsReply", "depositEmailed", "statusEmailed", "cancelInfo", "tip", "hairCost", "source", "contentOk", "regular", "regularRate",
   "squareDeposit", "squareBalance", "balancePaid", "paidOnline", "dayOfEmailed", "rescheduleCount",
-  "approvedAt", "confirmedAt", "confirmEmailed", "city"
+  "approvedAt", "confirmedAt", "confirmEmailed", "city", "reviewAsked"
 ];
 
 // Other header names that mean the same thing (ignores case, spaces, punctuation).
@@ -1784,6 +1805,9 @@ const EMAIL_DEFAULTS = {
   rebook: { label: "Thank you + aftercare + rebook", when: "After an appointment is wrapped up (you can switch it off for any one client in Wrap up)",
     subject: "Thank you, {first}! Your aftercare guide and next steps 💗", button: "See my aftercare guide", button2: "Book my next appointment", button3: "Leave anonymous feedback",
     body: "Thank you so much for coming in, {first}! I loved doing your {service}. 💗\n\nYour {guideTitle} aftercare guide is ready. Tap the first button below to read it any time.\n\n{rebookTiming}\n\nWhen you're ready for your next appointment, tap the second button to book. If you post your hair, tag @ehiffect. I'd love to see it!\n\nI'd also love to hear how your appointment went. The last button opens a quick feedback form. It's anonymous (your name and contact info aren't attached), so please be honest!" },
+  reviewAsk: { label: "How did I do? (review request)", when: "2 days after an appointment you wrapped up (switch it off in the Feedback tab)",
+    subject: "How's your hair, {first}? 💗", button: "Rate my appointment ★",
+    body: "Hi {first}! It's been a couple of days since your {service}, and I'd love to know how it's holding up.\n\nCould you take 30 seconds to rate your appointment? It's anonymous, so please be honest. If you loved it, you can let me share what you said, and it helps other clients find me. 💗\n\nThank you for trusting me with your hair!" },
   rebookInvite: { label: "Invite to rebook", when: "Only when you choose to send it, for someone who cancelled or didn't come",
     subject: "Book a new time with The Ehiffect", button: "Book a new time",
     body: "I'd love to see you again, {first}. Whenever you're ready, you can pick a new time with the button below." },
@@ -1885,6 +1909,7 @@ function sendTemplate(b, kind, extra, override){
       { label: t.button2 || "Book my next appointment", url: SITE_URL },
       { label: t.button3 || "Leave anonymous feedback", url: feedbackUrl_(b) } ] });
   }
+  if(kind === "reviewAsk") return sendClientEmail(b, subject, paras, { linkLabel: button || "Rate my appointment", url: feedbackUrl_(b) });
   const toSite = ["cancelled", "denied", "clientCancelled", "rebookInvite"].indexOf(kind) !== -1;    // these buttons go to the booking site, not the manage page
   return sendClientEmail(b, subject, paras, button ? { linkLabel: button, tab: tab, url: toSite ? SITE_URL : "" } : { link: false });
 }
@@ -2830,6 +2855,7 @@ function prepItems(all){
 
 function dailyPrepReminder(){
   try{ sendPendingRebooks_(); }catch(e){ console.error("rebook sweep failed: " + e); }
+  try{ sendReviewAsks_(); }catch(e){ console.error("review ask sweep failed: " + e); }
   const { prep, wrap } = prepItems(readBookings());
   if(!prep.length && !wrap.length) return;
   const lines = [];
@@ -4753,7 +4779,7 @@ function formatBookingsSheet(){
 
   // technical columns stay out of sight (their info lives on the Clients tab)
   ["id", "visitCount", "loyaltyFlag", "dealKeys", "approvalEmailed", "calendarEvent", "emailLog", "rebookEmailed", "manageToken", "checkIn", "thread",
-   "reqWithin24", "threadNeedsReply", "depositEmailed", "statusEmailed"].forEach(f => sheet.hideColumns(c[f] + 1));
+   "reqWithin24", "threadNeedsReply", "depositEmailed", "statusEmailed", "reviewAsked"].forEach(f => { if(c[f] !== undefined) sheet.hideColumns(c[f] + 1); });
 
   // Partner details fold into a group you can open with the small [+] above the headers.
   if(c.partnerContact - c.bookingType === 2){
