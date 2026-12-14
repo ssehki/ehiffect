@@ -1268,6 +1268,12 @@
   .apphome-links{ display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin:18px 0 6px; }
   .apphome-links button{ padding:9px 4px; white-space:nowrap; border:1px solid rgba(184,92,130,.3); border-radius:999px; background:transparent; color:var(--cream); font:inherit; font-size:12.5px; cursor:pointer; }
   html.site-dark .apphome-card{ background:var(--panel); border-color:var(--line); }
+  /* dark mode: the bright client videos/photos are toned down a little so they sit in the page instead of glaring */
+  html.site-dark .roll-vid, html.site-dark .apphome-t img, html.site-dark .reel-v, html.site-dark .home-strip-pic img{ filter:brightness(.86) contrast(1.1) saturate(1.06); }
+  html.site-dark .hr-score{ color:#A6969A; } html.site-dark .hr-score b{ color:#F4EAE5; }
+  html.site-dark .hr-card{ background:var(--panel); border-color:var(--line); } html.site-dark .hr-card blockquote{ color:#F4EAE5; } html.site-dark .hr-card figcaption{ color:#A6969A; }
+  .confirm-touch{ margin:22px 0 0; text-align:left; } .confirm-touch h3{ margin:0 0 8px; font-family:'Cormorant Garamond', serif; font-weight:500; font-size:26px; text-align:center; color:var(--cream); }
+  .confirm-touch .app-card{ margin-top:12px; padding-right:18px; }
   html.site-dark .apphome-pill{ background:rgba(120,190,130,.15); color:#9FD6A8; }
   html.site-dark .apphome-again, html.site-dark .apphome-quick button{ background:var(--panel); border-color:var(--line); }
   html.site-dark .appnav{ background:rgba(23,18,20,.96); border-top-color:var(--line); }
@@ -2491,7 +2497,7 @@ function appCardHTML(force, page){
   const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   return `<div class="app-card" role="note">
     ${page ? '' : '<button type="button" class="app-x" data-action="app-card-x" aria-label="Hide">×</button>'}
-    <div class="app-card-row"><img src="/icons/apple-touch-icon.png" alt=""/><div><b>Get the Ehiffect app</b><p>It's free and takes 10 seconds. No app store needed.</p></div></div>
+    <div class="app-card-row"><img src="/icons/apple-touch-icon.png" alt=""/><div><b>Get the Ehiffect app</b><p>Message me directly, right from your home screen. It's free, takes 10 seconds, and there's no app store needed.</p></div></div>
     <ul class="app-perks">
       <li>✨ <b>First dibs</b> on my new dates and my Fort Wayne trips</li>
       <li>💬 Message me right from your phone</li>
@@ -5312,10 +5318,12 @@ function renderConfirm(){
   <p>Once it's approved, your email will have a link to pay your <b>${money(depositDue())}</b> deposit${depositDue() > CONFIG.depositAmount ? ' (half your total, since I\'m buying your hair for you)' : ''}${CARD_PAY ? ' by card' : ''}, Cash App or Zelle to secure your time.</p>
   `}
   <div class="m-info" style="text-align:left; margin-top:14px;">Check your email${state.email ? ` (<b>${escapeHTML(state.email)}</b>)` : ''} for your confirmation, which includes a link to change or cancel your request. If you don’t see it, check spam or promotions.</div>
-  <button data-action="book-again">${state.category==='bundles' ? 'Shop More Hair' : 'Reserve Another Appointment'}</button>
+  ${state.category === 'bundles' || inApp() ? '' : `<div class="confirm-touch"><h3>Stay in touch with me</h3>
+    <div class="m-info">📬 Everything about your appointment comes to your email: your approval, your deposit link and reminders. Add my email to your contacts so nothing lands in spam.</div>
+    ${appCardHTML(true, true)}</div>`}
+  <button data-action="book-again" style="margin-top:18px;">${state.category==='bundles' ? 'Shop More Hair' : 'Reserve Another Appointment'}</button>
   <button data-action="go-landing" style="margin-top:10px;">Return Home</button>
   <div class="back-link" data-action="go-questions" style="margin-top:16px;">Questions about your visit ›</div>
-  ${state.category === 'bundles' ? '' : appCardHTML(true)}
   </div></div>`;
 }
 
