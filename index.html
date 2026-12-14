@@ -1011,6 +1011,8 @@
   @keyframes styRowIn{ from{ opacity:0; transform:translateY(-8px); } to{ opacity:1; transform:none; } }
   @media (prefers-reduced-motion: reduce){ .sty-row:not(.kept){ animation:none; } }
   .sty-row{ display:flex; flex-direction:column; gap:10px; }
+  .look-chosen{ margin-top:4px; } .look-chosen .sr-media{ width:130px; } .look-chosen .sr-body{ gap:4px; }
+  .look-change{ align-self:flex-start; margin-top:6px; padding:0; border:none; background:none; color:var(--pink-text); font:inherit; font-size:13px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
   .sr-card{ display:flex; gap:12px; align-items:stretch; padding:10px; border:1px solid rgba(244,234,229,.15); border-radius:8px; }
   .sr-card.on{ border-color:var(--pink); }
   .sr-media{ position:relative; flex:0 0 42%; aspect-ratio:3/4; border-radius:6px; overflow:hidden; background:linear-gradient(160deg, #4A2C3B 0%, #2B1D24 100%); }
@@ -1286,7 +1288,9 @@
   .apphome-tile small{ margin-top:5px; font-size:10px; letter-spacing:.16em; text-transform:uppercase; opacity:.88; }
   /* client photos and videos are shot on bright walls: a touch more contrast and color so they don't look washed out */
   /* the older clips (client-01..10) play with the same grade their covers got; covers are already graded in the files */
-  video[src*="videos/client-"]:not([src*="client-11"]){ filter:contrast(1.14) saturate(1.14) brightness(.95); }
+  video[src*="videos/client-"]:not([src*="client-11"]):not([src*="client-02"]):not([src*="client-09"]){ filter:contrast(1.14) saturate(1.14) brightness(.95); }
+  /* the two Flipover clips were filmed in dim light: lift them instead */
+  video[src*="client-02"]{ filter:brightness(1.3) contrast(.97) saturate(1.06); } video[src*="client-09"]{ filter:brightness(1.18) saturate(1.04); }
   .apphome-links{ display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin:18px 0 6px; }
   .apphome-links button{ padding:9px 4px; white-space:nowrap; border:1px solid rgba(184,92,130,.3); border-radius:999px; background:transparent; color:var(--cream); font:inherit; font-size:12.5px; cursor:pointer; }
   html.site-dark .apphome-card{ background:var(--panel); border-color:var(--line); }
@@ -2676,7 +2680,7 @@ function bookLook(key){
   const l = (STYLE_LOOKS[cat] || []).find(x => x.id === id);
   refreshTakenDates(); resetSelection();
   state.view = 'book'; state.category = cat; state.bookStep = 'service'; state.error = '';
-  if(l){ state.lookView = (l.tiles || [l.name])[0]; pickLookId(id); state.scrollLook = true; }
+  if(l){ state.lookView = (l.tiles || [l.name])[0]; pickLookId(id); state.fromLook = id; }   // came from "Book this style": show just that style, ready to go
   window.scrollTo(0, 0);
 }
 // The style from their last finished visit, matched by name, so "Book again" can open it.
@@ -3362,7 +3366,7 @@ function serviceBlock(key){
 // Holiday special: the regular price shows crossed out next to today's price until HOLIDAY.until.
 // Today's price still comes from your admin (Prices); this only adds the crossed-out regular price.
 const HOLIDAY = { until:"2026-12-31", label:"Holiday special", reg:{ si:{ service:175 } } };
-function holidayOn(){ return liveToday() <= HOLIDAY.until; }
+function holidayOn(){ return liveToday() <= HOLIDAY.until && siServiceNow() < HOLIDAY.reg.si.service; }   // only while the sew-in price is actually below the regular price
 function regPrice(cat, key){ const r = holidayOn() && (HOLIDAY.reg[cat] || {})[key]; return r || 0; }
 // "$120" or "<s>$175</s> $120" for an installation-based price (+ any styling fee)
 function priceWithReg(cat, now, fee){
@@ -3527,6 +3531,15 @@ function styleLooksHTML(){
   const tiles = lookTiles();
   if(!tiles.length) return '';
   const thumb = l => l.poster || l.img || '';
+  const fl = state.fromLook && state.fromLook === state.styleLook && (STYLE_LOOKS[state.category] || []).find(x => x.id === state.styleLook);
+  if(fl) return `<div class="sr-card on look-chosen">
+      ${thumb(fl) ? `<div class="sr-media">${fl.vid ? `<video class="lf-vid" src="${fl.vid}" poster="${thumb(fl)}" muted loop playsinline autoplay preload="metadata"></video>` : `<img src="${fl.img}" alt="${escapeHTML(fl.name)}"/>`}</div>` : ''}
+      <div class="sr-body"><b>${escapeHTML(fl.name)}</b>
+      <span class="sr-desc">${escapeHTML(fl.desc || '')}</span>
+      <span class="sr-price">${lookPriceText(fl)}${lookBundles(fl) ? ` · ${lookBundles(fl)} bundles` : ''}</span>
+      <span class="sr-pick on" style="pointer-events:none;">✓ Your style</span>
+      <button type="button" class="look-change" data-action="look-change">Change style</button></div>
+    </div>`;
   const shortPrice = l => lookPriceText(l).replace(/^from /, '');
   const card = l => { const on = state.styleLook === l.id;
     const media = l.vid ? `<video class="lf-vid" src="${l.vid}" poster="${thumb(l)}" muted loop playsinline autoplay preload="metadata"></video>`
@@ -3575,7 +3588,7 @@ function stylePic(key){
 // The pop-up notification at the top of the site: once per visit, one message slides down, stays a few seconds,
 // slides away, then the next one comes. The × closes them all. Edit, add or delete a message here.
 const ANNOUNCEMENTS = [
-  () => holidayOn() ? { tag:"Holiday special", text:`Sew-ins are <s>$175</s> <b>$120</b> all December. Book yours before the 31st.` } : null,
+  () => holidayOn() ? { tag:"Holiday special", text:`Sew-ins are <s>${money(HOLIDAY.reg.si.service)}</s> <b>${money(siServiceNow())}</b> all December. Book yours before the 31st.` } : null,
   () => ({ tag:"Coming soon", text:`Hair! Soon you'll be able to shop my bundles right here on the site.` }),
 ];
 const ANN_KEY = 'ehiffectAnnSeen';
@@ -5598,6 +5611,7 @@ function attachHandlers(){
       else if(action==='go-styles'){ state.view = 'styles'; state.reelFilter = 'all'; state.reelStart = key || ''; window.scrollTo(0,0); }
       else if(action==='reel-filter'){ state.reelFilter = key; }
       else if(action==='reel-book'){ bookLook(key); }
+      else if(action==='look-change'){ state.fromLook = ''; state.scrollLook = true; }
       else if(action==='again-cat'){ refreshTakenDates(); resetSelection(); state.view = 'book'; state.category = key || null; state.bookStep = 'service'; window.scrollTo(0,0); }
       else if(action==='reel-save'){
         let sv = savedLooks(); const on = !sv.includes(key);
