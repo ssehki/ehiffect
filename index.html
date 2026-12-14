@@ -41,7 +41,7 @@
     --gold-line: rgba(168,138,94,0.40);
     --cream:#211A1B;
     --muted:#77686B;
-    --line: rgba(184,92,130,0.22);
+    --line: rgba(184,92,130,0.38);
     --bg:#F8F3EF;
     --panel:#FFFFFF;
     --panel-2:#FFFFFF;
@@ -98,7 +98,7 @@
   .back-link:hover{ color:var(--cream); }
 
   .card{ background:var(--panel); border:1px solid var(--line); border-radius:2px; padding:26px 22px; }
-  html:not(.site-dark) .theme-light .card{ border:none; }
+  html:not(.site-dark) .theme-light .card{ border:1px solid rgba(184,92,130,.20); border-radius:10px; box-shadow:0 6px 22px rgba(36,19,24,.06); }
   .card + .card{ margin-top:18px; }
 
   .step-label{ display:flex; align-items:baseline; gap:10px; margin-bottom:16px; }
@@ -229,6 +229,7 @@
   .cal-dow span{ text-align:center; font-size:9.5px; color:var(--muted); letter-spacing:0.05em; text-transform:uppercase; }
   .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); grid-auto-rows:38px; gap:4px; }
   .cal-day{ width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:13px; border:1px solid rgba(227,138,174,0.7); border-radius:3px; cursor:pointer; background:transparent; color:var(--cream); font-weight:600; }
+  .cal-opens{ text-align:center; font-size:13px; color:var(--pink-text); margin:0 0 10px; padding:8px 10px; border:1px dashed var(--pink); border-radius:8px; }
   .cal-day.empty{ border-color:transparent; background:transparent; cursor:default; }
   .cal-day.past{ background:var(--panel-2); border-color:var(--line); color:var(--muted); opacity:0.4; cursor:default; font-weight:400; }
   .cal-day.blocked{ background:var(--panel-2); border-color:var(--line); color:var(--muted); opacity:0.6; cursor:not-allowed; font-weight:400; text-decoration:line-through; }
@@ -1092,24 +1093,216 @@
   .confirm-steps li::marker{ color:var(--gold); font-family:'Cormorant Garamond', serif; }
 
   /* checkout: pinned total + request button, quick date picks, "this is missing" highlight */
-  .pinbar{ position:fixed; left:0; right:0; bottom:0; z-index:40; background:#171214; border-top:1px solid var(--line); padding:12px 16px max(26px, calc(16px + env(safe-area-inset-bottom))); box-shadow:0 -10px 30px rgba(0,0,0,.35); }
+  .pinbar{ position:fixed; left:0; right:0; bottom:0; z-index:40; background:#171214; border-top:1px solid var(--line); padding:14px 18px max(38px, calc(30px + env(safe-area-inset-bottom))); box-shadow:0 -10px 30px rgba(0,0,0,.35); }
   .pinbar::after{ content:""; position:absolute; left:0; right:0; top:100%; height:80px; background:#171214; }
   .pinbar-in{ max-width:440px; margin:0 auto; display:flex; align-items:center; gap:14px; }
   .pinbar-total{ flex:0 0 auto; min-width:0; display:flex; flex-direction:column; }
   .pinbar-total span{ font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
   .pinbar-total b{ font-family:'Cormorant Garamond', serif; font-size:28px; font-weight:500; color:var(--cream); line-height:1.05; }
-  .submit-btn.pinbar-btn{ flex:1; width:auto; min-height:54px; margin:0; padding:14px 12px; font-size:12px; letter-spacing:.14em; line-height:1.25; }
+  .submit-btn.pinbar-btn{ flex:1; width:auto; min-height:58px; border-radius:999px; margin:0; padding:14px 12px; font-size:12px; letter-spacing:.14em; line-height:1.25; }
   .pinbar-err{ max-width:440px; margin:6px auto 0; font-size:12px; line-height:1.4; color:var(--pink-text); }
   html:not(.site-dark) .theme-light .pinbar, html:not(.site-dark) .theme-light .pinbar::after{ background:#FFFFFF; }
   html:not(.site-dark) .theme-light .pinbar{ box-shadow:0 -8px 24px rgba(36,19,24,.08); }
   html:not(.site-dark) body:has(.wrap.theme-light){ background:#F8F3EF; }
+  /* Light mode: the booking boxes were outlined in the dark-mode cream, which vanishes on white. Give them a real edge. */
+  html:not(.site-dark) .theme-light .svc-item, html:not(.site-dark) .theme-light .sty-box, html:not(.site-dark) .theme-light .sr-card, html:not(.site-dark) .theme-light .svc-refresh, html:not(.site-dark) .theme-light .hair-choice{ border-color:rgba(184,92,130,.30); background:#FFFFFF; box-shadow:0 2px 10px rgba(36,19,24,.04); }
+  html:not(.site-dark) .theme-light .svc-menu, html:not(.site-dark) .theme-light .svc-item{ border-bottom-color:rgba(184,92,130,.30); }
+  html:not(.site-dark) .theme-light .svc-menu{ border-top-color:rgba(184,92,130,.30); }
+  html:not(.site-dark) .theme-light .sr-pick, html:not(.site-dark) .theme-light .sl-btn, html:not(.site-dark) .theme-light .lc-pick, html:not(.site-dark) .theme-light .lf-bundles, html:not(.site-dark) .theme-light .sl-meta{ border-color:rgba(184,92,130,.45); }
+  html:not(.site-dark) .theme-light .opt.tier::before{ border-color:rgba(184,92,130,.55); }
+  html:not(.site-dark) .theme-light .opt.tier.selected, html:not(.site-dark) .theme-light .hc-box.selected, html:not(.site-dark) .theme-light .look-feat.on, html:not(.site-dark) .theme-light .lc-pick.on{ border-color:var(--pink-text) !important; }
+  html:not(.site-dark) .theme-light .hc-box:hover{ border-color:rgba(184,92,130,.5); }
+  html:not(.site-dark) .theme-light .reel-media{ border-color:rgba(184,92,130,.20); }
   /* the ☾ / ☀ button: light or dark, remembered on their phone */
+  .me-circle{ position:absolute; z-index:5; top:calc(14px + env(safe-area-inset-top)); right:14px; height:36px; display:flex; align-items:center; gap:8px; padding:0 14px 0 4px; border-radius:999px; border:1px solid rgba(255,255,255,.75); background:rgba(255,255,255,.6); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); cursor:pointer; font:inherit; color:#241318; box-shadow:0 2px 10px rgba(36,19,24,.08); }
+  .me-circle-c{ position:relative; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:rgba(36,19,24,.07); color:#241318; flex-shrink:0; }
+  .me-circle-c svg{ width:17px; height:17px; }
+  .me-circle-c.has-initial{ background:var(--pink); font-family:'Cormorant Garamond', serif; font-size:17px; font-weight:600; line-height:1; }
+  .me-circle-n{ position:absolute; top:-4px; right:-4px; min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:#B85C82; color:#fff; font-size:9.5px; font-style:normal; font-weight:700; display:grid; place-items:center; border:1.5px solid #fff; }
+  .me-circle-l{ font-size:10px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; white-space:nowrap; }
+  html.site-dark .me-circle{ background:rgba(23,18,20,.55); border-color:rgba(244,234,229,.3); color:#F4EAE5; }
+  html.site-dark .me-circle-c:not(.has-initial){ background:rgba(244,234,229,.12); color:#F4EAE5; }
   .mode-btn{ position:absolute; z-index:5; width:34px; height:34px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--bg); color:var(--cream); font-size:15px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; }
   .stepbar .mode-btn{ right:12px; top:50%; transform:translateY(-50%); width:30px; height:30px; font-size:13px; }
   .home-hero .mode-btn{ top:calc(58px + env(safe-area-inset-top)); left:14px; background:rgba(255,255,255,.55); border-color:rgba(255,255,255,.7); color:#241318; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  .home-hero .me-btn{ left:auto; right:14px; }
+  .me-btn-n{ position:absolute; top:-4px; right:-4px; min-width:17px; height:17px; padding:0 4px; border-radius:9px; background:#C2185B; color:#fff; font:600 10px/17px system-ui,sans-serif; font-style:normal; text-align:center; }
   html.site-dark .home-hero .mode-btn{ background:rgba(23,18,20,.55); border-color:rgba(244,234,229,.3); color:#F4EAE5; }
   /* "keep me on your home screen" card for regulars */
   .app-card{ position:relative; margin:26px 0 0; padding:18px 44px 18px 18px; border-radius:16px; background:var(--panel); border:1px solid var(--line); text-align:left; }
+  .appnav{ position:fixed; left:0; right:0; bottom:0; z-index:45; display:flex; justify-content:center; background:rgba(248,243,239,.96); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-top:1px solid rgba(36,19,24,.08); padding:8px 4px max(30px, calc(18px + env(safe-area-inset-bottom))); }
+  .appnav-i{ position:relative; flex:1; max-width:96px; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 2px 8px; border:none; background:none; color:#8C7B7E; font:inherit; font-size:10.5px; font-weight:500; letter-spacing:.02em; cursor:pointer; }
+  .appnav-i.on{ color:#B85C82; font-weight:600; }
+  .appnav-i.on svg{ stroke-width:2; }
+  .appnav-n{ position:absolute; top:1px; left:calc(50% + 6px); min-width:17px; height:17px; padding:0 4px; border-radius:9px; background:#B85C82; color:#fff; font-size:10px; font-style:normal; font-weight:700; display:grid; place-items:center; }
+  /* Styles: full-screen reels */
+  .rl-wrap{ position:fixed; top:0; left:0; right:0; bottom:0; z-index:40; background:#0E0A0B; }
+  .reels-feed{ height:100%; overflow-y:auto; scroll-snap-type:y mandatory; overscroll-behavior:contain; scrollbar-width:none; }
+  .reels-feed::-webkit-scrollbar{ display:none; }
+  .rl-slide{ position:relative; height:100%; scroll-snap-align:start; scroll-snap-stop:always; overflow:hidden; display:flex; align-items:flex-end; }
+  .reel-v{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .reel-shade{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 48%, rgba(14,10,11,.88) 100%); }
+  .reel-info{ position:relative; width:100%; max-width:520px; margin:0 auto; padding:0 20px 22px; color:#F4EAE5; }
+  .reel-cat{ display:inline-block; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.16); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; }
+  .reel-info h2{ margin:10px 0 4px; font-family:'Cormorant Garamond', serif; font-weight:500; font-size:36px; line-height:1.05; color:#fff; }
+  .reel-info p{ margin:0 0 4px; font-size:14px; line-height:1.45; color:rgba(244,234,229,.85); }
+  .reel-info .reel-price{ color:#F2B8CF; font-size:14.5px; }
+  .reel-info .reel-price s{ opacity:.6; }
+  .reel-btns{ display:flex; gap:10px; margin-top:14px; }
+  .reel-book{ flex:1; min-height:50px; border:none; border-radius:999px; background:var(--pink); color:#241318; font-family:'Work Sans', sans-serif; font-size:12px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; cursor:pointer; }
+  .reel-heart{ width:50px; height:50px; flex:none; border-radius:50%; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.12); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .reel-heart svg{ fill:none; stroke:currentColor; stroke-width:1.7; }
+  .reel-heart.on{ background:#fff; border-color:#fff; color:#D0517F; }
+  .reel-heart.on svg{ fill:currentColor; }
+  .reels-top{ position:absolute; z-index:3; top:calc(12px + env(safe-area-inset-top)); left:0; right:0; display:flex; gap:8px; padding:0 14px; overflow-x:auto; scrollbar-width:none; }
+  .reel-chip{ flex:none; padding:8px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.3); background:rgba(14,10,11,.35); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:#fff; font-family:'Work Sans', sans-serif; font-size:12.5px; cursor:pointer; }
+  .reel-chip.on{ background:#fff; border-color:#fff; color:#241318; font-weight:600; }
+  .reel-home{ font-size:18px; line-height:1; padding:6px 13px; }
+  .reel-empty{ align-items:center; justify-content:center; text-align:center; color:#F4EAE5; padding:0 30px; }
+  .reel-empty h2{ font-family:'Cormorant Garamond', serif; font-weight:500; font-size:30px; margin:0 0 8px; }
+  .reel-empty p{ color:rgba(244,234,229,.75); margin:0 0 18px; }
+  .reel-empty .reel-book{ padding:0 26px; }
+  body.reels-on{ overflow:hidden; }
+  body.reels-on #fab-root, body.reels-on .quiz-fab-wrap, body.reels-on #announce-root{ display:none; }
+  body.reels-on .appnav{ background:rgba(14,10,11,.97); border-top-color:rgba(255,255,255,.08); }
+  body.reels-on .appnav-i{ color:rgba(244,234,229,.6); } body.reels-on .appnav-i.on{ color:#F2B8CF; }
+  /* The app's home screen */
+  .home-reel-more{ display:block; margin:16px auto 0; padding:11px 22px; border:1px solid rgba(184,92,130,.4); border-radius:999px; background:transparent; color:var(--pink-text); font-family:'Work Sans', sans-serif; font-size:13px; cursor:pointer; }
+  .apphome{ padding-top:calc(18px + env(safe-area-inset-top)); }
+  .apphome-top{ display:flex; align-items:center; justify-content:space-between; }
+  .apphome-top .eyebrow{ margin:0; }
+  .apphome-top .mode-btn{ position:static; }
+  .apphome-hi{ margin:18px 0 2px; font-family:'Cormorant Garamond', serif; font-weight:500; font-size:38px; line-height:1.1; text-align:left; color:var(--cream); }
+  .apphome-sub{ margin:0 0 18px; color:var(--muted); font-size:14.5px; text-align:left; }
+  .apphome-book{ position:relative; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; width:100%; height:300px; padding:22px; border:none; border-radius:22px; background-size:cover; background-position:center 25%; color:#fff; text-align:left; cursor:pointer; box-shadow:0 14px 34px rgba(36,19,24,.18); }
+  .apphome-book-k{ font-size:11px; letter-spacing:.18em; text-transform:uppercase; opacity:.9; }
+  .apphome-book b{ font-family:'Cormorant Garamond', serif; font-weight:500; font-size:36px; line-height:1.05; margin:6px 0 14px; }
+  .apphome-book-go{ padding:11px 20px; border-radius:999px; background:var(--pink); color:#241318; font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; }
+  .apphome-again{ display:flex; align-items:center; gap:14px; width:100%; margin-top:12px; padding:14px 16px; border:1px solid rgba(184,92,130,.25); border-radius:16px; background:#fff; text-align:left; cursor:pointer; color:var(--cream); }
+  .apphome-again > span:first-child{ width:40px; height:40px; flex:none; border-radius:50%; background:var(--pink-soft); color:var(--pink-text); display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .apphome-again > span:nth-child(2){ flex:1; display:flex; flex-direction:column; }
+  .apphome-again small{ color:var(--muted); font-size:13px; }
+  .apphome-next{ position:relative; display:flex; flex-direction:column; margin:0 0 12px; padding:14px 16px; border-radius:16px; background:var(--pink-soft); border:1px solid rgba(184,92,130,.2); text-align:left; }
+  .apphome-next-k{ font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--pink-text); }
+  .apphome-next b{ margin-top:4px; font-size:16px; color:var(--cream); } .apphome-next small{ color:var(--muted); font-size:13px; }
+  .apphome-next-go{ position:absolute; right:16px; top:50%; transform:translateY(-50%); color:var(--pink-text); font-size:13px; text-decoration:none; }
+  .apphome-row-h{ display:flex; align-items:baseline; justify-content:space-between; margin:30px 0 10px; }
+  .apphome-row-h .eyebrow{ margin:0; }
+  .apphome-row-h button{ border:none; background:none; color:var(--pink-text); font:inherit; font-size:13px; cursor:pointer; }
+  .apphome-trend{ display:flex; gap:10px; overflow-x:auto; margin:0 -20px; padding:0 20px 6px; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .apphome-trend::-webkit-scrollbar{ display:none; }
+  .apphome-t{ position:relative; flex:none; width:132px; height:210px; padding:0; border:none; border-radius:14px; overflow:hidden; scroll-snap-align:start; cursor:pointer; background:#E9DDD9; }
+  .apphome-t img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .apphome-t span{ position:absolute; left:0; right:0; bottom:0; padding:30px 10px 10px; background:linear-gradient(180deg, transparent, rgba(14,10,11,.8)); color:#fff; text-align:left; display:flex; flex-direction:column; }
+  .apphome-t b{ font-size:13.5px; font-weight:600; } .apphome-t small{ font-size:11px; opacity:.8; }
+  .apphome-quick{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:24px 0 6px; }
+  .apphome-quick button{ padding:14px; border:1px solid rgba(184,92,130,.25); border-radius:14px; background:#fff; color:var(--cream); font:inherit; font-size:14px; cursor:pointer; }
+  .apphome-again > span:nth-child(2) b{ font-size:15px; }
+  .apphome-again-btn{ flex:none; padding:11px 18px; border:none; border-radius:999px; background:var(--pink); color:#241318; font-family:'Work Sans', sans-serif; font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; cursor:pointer; box-shadow:0 4px 12px rgba(184,92,130,.3); }
+  body.app-nav .wrap.apphome{ padding-bottom:10px !important; }
+  body.app-nav .home-foot{ padding-bottom:calc(110px + env(safe-area-inset-bottom)); }
+  .apphome-card{ margin-top:16px; padding:18px; border:1px solid rgba(184,92,130,.25); border-radius:18px; background:#fff; text-align:left; box-shadow:0 6px 20px rgba(36,19,24,.05); }
+  .apphome-row-h + .apphome-trend + .apphome-card{ margin-top:28px; }
+  .apphome-card-h{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .apphome-card-h .eyebrow{ margin:0; text-align:left; white-space:nowrap; }
+  .apphome-pill{ flex:none; white-space:nowrap; padding:4px 10px; border-radius:999px; background:#E4F1E6; color:#2F6B3A; font-size:11px; font-weight:600; letter-spacing:.06em; }
+  .apphome-pill.due{ background:var(--pink-soft); color:var(--pink-text); }
+  .apphome-check-t{ display:block; font-size:17px; color:var(--cream); }
+  .apphome-bar{ height:8px; margin:12px 0 6px; border-radius:99px; background:rgba(184,92,130,.14); overflow:hidden; }
+  .apphome-bar i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg, #E8B4C8, var(--pink)); }
+  .apphome-bar-k{ display:flex; justify-content:space-between; color:var(--muted); font-size:11.5px; }
+  .apphome-check-p{ margin:12px 0 0; color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .apphome-check-btns{ display:flex; gap:8px; margin-top:14px; }
+  .apphome-cbtn{ flex:1; padding:12px 10px; border:1px solid rgba(184,92,130,.45); border-radius:999px; background:transparent; color:var(--pink-text); font-family:'Work Sans', sans-serif; font-size:13px; font-weight:600; cursor:pointer; }
+  .apphome-cbtn.on{ background:var(--pink); border-color:var(--pink); color:#241318; }
+  .apphome-appt{ margin:0 0 14px; }
+  .apphome-pill.wait{ background:#FBEFD9; color:#8A5A12; }
+  .apphome-appt-svc{ display:block; margin-top:2px; color:var(--muted); font-size:13.5px; }
+  .apphome-money{ margin-top:14px; border-top:1px solid rgba(184,92,130,.14); }
+  .apphome-money-r{ display:grid; grid-template-columns:1fr auto; align-items:baseline; column-gap:10px; padding:10px 0; border-bottom:1px solid rgba(184,92,130,.14); }
+  .apphome-money-r.last{ border-bottom:none; }
+  .apphome-money-r span{ color:var(--cream); font-size:14px; } .apphome-money-r b{ color:var(--cream); font-size:15px; }
+  .apphome-money-r em{ grid-column:1 / -1; font-style:normal; font-size:12px; color:var(--muted); }
+  .apphome-money-r em.ok{ color:#2F6B3A; } .apphome-money-r em.due{ color:var(--pink-text); font-weight:600; }
+  .apphome-payby{ margin:4px 0 0; color:var(--muted); font-size:12.5px; }
+  .apphome-ci{ display:flex; align-items:center; gap:12px; margin-top:14px; padding:12px; border-radius:14px; background:#F6F0EC; }
+  .apphome-ci.need{ background:var(--pink-soft); }
+  .apphome-ci-ic{ width:34px; height:34px; flex:none; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; color:#2F6B3A; font-size:15px; }
+  .apphome-ci > span:nth-child(2){ flex:1; display:flex; flex-direction:column; }
+  .apphome-ci b{ font-size:14px; color:var(--cream); } .apphome-ci small{ font-size:12px; color:var(--muted); line-height:1.4; }
+  .apphome-ci-btn{ flex:none; padding:9px 14px; border:1px solid rgba(184,92,130,.45); border-radius:999px; color:var(--pink-text); font-size:12.5px; font-weight:600; text-decoration:none; }
+  .apphome-ci-btn.on{ background:var(--pink); border-color:var(--pink); color:#241318; }
+  a.apphome-cbtn{ white-space:nowrap; display:flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; }
+  html.site-dark .apphome-ci{ background:rgba(244,234,229,.06); } html.site-dark .apphome-ci-ic{ background:var(--panel); }
+  html.site-dark .apphome-money-r em.ok{ color:#9FD6A8; } html.site-dark .apphome-pill.wait{ background:rgba(240,190,100,.15); color:#F0C987; }
+  .me-unsend{ display:block; margin:6px 0 0 auto; padding:0; border:none; background:none; color:inherit; opacity:.75; font:inherit; font-size:11.5px; text-decoration:underline; cursor:pointer; }
+  .city-banner{ display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; margin:0 0 18px; padding:18px 18px 16px; border:none; border-top:1px solid rgba(184,92,130,.35); border-bottom:1px solid rgba(184,92,130,.35); border-radius:0; background:transparent; color:var(--cream); text-align:center; font:inherit; cursor:pointer; }
+  .city-banner-k{ font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--gold, #A88A55); }
+  .city-banner-d{ font-family:'Cormorant Garamond', serif; font-size:27px; font-weight:500; line-height:1.15; color:var(--cream); }
+  .city-banner-s{ font-size:12.5px; color:var(--muted); }
+  .city-banner-go{ margin-top:6px; font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--pink-text); }
+  .city-pick{ margin:0 0 16px; padding:14px; border-radius:14px; background:var(--pink-soft); }
+  .city-pick-q{ font-size:14px; font-weight:600; color:var(--cream); margin-bottom:10px; }
+  .city-pick-row{ display:flex; gap:8px; flex-wrap:nowrap; }
+  .city-chip{ flex:1 1 0; min-width:0; white-space:nowrap; padding:12px 8px; border:1px solid rgba(184,92,130,.45); border-radius:999px; background:transparent; color:var(--cream); font-family:'Work Sans', sans-serif; font-size:14px; cursor:pointer; }
+  html:not(.site-dark) .theme-light .cal-month{ color:var(--cream); }
+  .city-chip.on{ background:var(--pink); border-color:var(--pink); color:#241318; font-weight:600; }
+  .city-chip.sm{ flex:none; min-width:0; padding:7px 12px; font-size:12.5px; }
+  html:not(.site-dark) .theme-light .city-chip:not(.on){ background:#fff; }
+  .me-city{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:12px 0 4px; font-size:13px; color:var(--muted); }
+  .app-perks{ list-style:none; margin:12px 0 0; padding:0; display:flex; flex-direction:column; gap:6px; font-size:13.5px; line-height:1.4; color:var(--cream); }
+  .app-card .app-perks b{ display:inline; font:inherit; font-weight:600; color:var(--pink-text); }
+  .app-how{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .app-how-col{ color:var(--cream); padding:10px 12px; border-radius:12px; border:1px solid rgba(184,92,130,.2); font-size:12.5px; line-height:1.45; }
+  .app-how-col.me{ border-color:var(--pink); background:rgba(227,138,174,.08); }
+  .app-how-col > b{ display:block; margin-bottom:4px; font-family:'Work Sans', sans-serif; font-size:13px; font-weight:700; }
+  .app-how-col li{ color:var(--cream); margin-bottom:2px; }
+  .app-how-col ol{ margin:0; padding-left:18px; } .app-how-col li b{ display:inline; font:inherit; font-weight:600; }
+  .apphome-dep-sum{ color:var(--pink-text); font-size:13px; font-weight:600; }
+  .apphome-dep-r{ display:flex; justify-content:space-between; gap:12px; padding:11px 0; border-top:1px solid rgba(184,92,130,.14); }
+  .apphome-dep-r:first-of-type{ border-top:none; }
+  .apphome-dep-r > div{ display:flex; flex-direction:column; }
+  .apphome-dep-r b{ font-size:14px; color:var(--cream); } .apphome-dep-r small{ color:var(--muted); font-size:12px; }
+  .apphome-dep-a{ text-align:right; align-items:flex-end; }
+  .apphome-links{ display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin:18px 0 6px; }
+  .apphome-links button{ padding:9px 4px; white-space:nowrap; border:1px solid rgba(184,92,130,.3); border-radius:999px; background:transparent; color:var(--cream); font:inherit; font-size:12.5px; cursor:pointer; }
+  html.site-dark .apphome-card{ background:var(--panel); border-color:var(--line); }
+  html.site-dark .apphome-pill{ background:rgba(120,190,130,.15); color:#9FD6A8; }
+  html.site-dark .apphome-again, html.site-dark .apphome-quick button{ background:var(--panel); border-color:var(--line); }
+  html.site-dark .appnav{ background:rgba(23,18,20,.96); border-top-color:var(--line); }
+  html.site-dark .appnav-i{ color:#A6969A; } html.site-dark .appnav-i.on{ color:#E38AAE; }
+  body.app-nav .wrap, body.app-nav .landing-wrap{ padding-bottom:calc(130px + env(safe-area-inset-bottom)) !important; }
+  body.app-nav .home-pin{ display:none; }
+  body.app-nav .home-hero-bottom{ padding-bottom:calc(100px + env(safe-area-inset-bottom)); }   /* the Book tab does this job in the app look */
+  body.app-nav .quiz-fab-wrap{ bottom:calc(112px + env(safe-area-inset-bottom)); }
+  .landing-wrap > .me-card{ margin:0 auto 30px; }
+  .home-about .me-card{ margin:30px auto 0; text-align:left; background:rgba(244,234,229,.06); border-color:rgba(244,234,229,.18); color:#F4EAE5; }
+  .home-about .me-card small{ color:rgba(244,234,229,.7); }
+  .home-about .me-card b{ color:#F4EAE5; }
+  .me-card{ display:flex; align-items:center; gap:14px; width:100%; margin:26px 0 0; padding:16px 18px; border-radius:16px; background:var(--panel); border:1px solid var(--line); text-align:left; cursor:pointer; font:inherit; color:inherit; }
+  .me-card b{ display:block; font-family:'Cormorant Garamond', serif; font-size:21px; font-weight:600; color:var(--cream); line-height:1.15; }
+  .me-card small{ display:block; font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.45; }
+  .me-card-ic{ width:44px; height:44px; flex-shrink:0; border-radius:50%; display:grid; place-items:center; background:var(--pink); color:#241318; font-size:20px; }
+  .me-card-go{ margin-left:auto; font-size:24px; color:var(--pink-text); }
+  .me-dot{ display:inline-grid; place-items:center; min-width:17px; height:17px; padding:0 5px; border-radius:9px; background:var(--pink); color:#241318; font-size:10px; letter-spacing:0; margin-left:4px; vertical-align:1px; }
+  .me-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin:4px 0 14px; }
+  .me-reg{ font-size:13px; line-height:1.5; padding:10px 14px; border-radius:12px; background:rgba(227,138,174,.14); border:1px solid rgba(227,138,174,.4); margin:0 0 14px; color:var(--cream); }
+  .me-tabs{ display:flex; gap:6px; margin:0 0 14px; border-bottom:1px solid var(--line); }
+  .me-tabs button{ flex:1; background:none; border:none; padding:11px 6px; font:inherit; font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; }
+  .me-tabs button.on{ color:var(--cream); border-bottom-color:var(--pink); }
+  .me-thread{ display:flex; flex-direction:column; gap:8px; max-height:52vh; min-height:180px; overflow-y:auto; padding:6px 2px 10px; }
+  .me-bub{ max-width:82%; padding:9px 13px; border-radius:16px; font-size:14.5px; line-height:1.45; white-space:pre-wrap; word-break:break-word; }
+  .me-bub span{ display:block; font-size:10.5px; opacity:.65; margin-top:3px; white-space:normal; }
+  .me-bub.mine{ align-self:flex-end; background:var(--pink); color:#241318; border-bottom-right-radius:4px; }
+  .me-bub.them{ align-self:flex-start; background:var(--panel); border:1px solid var(--line); color:var(--cream); border-bottom-left-radius:4px; }
+  .me-compose{ display:flex; gap:8px; align-items:flex-end; margin-top:8px; }
+  .me-compose textarea{ flex:1; resize:none; min-height:44px; max-height:140px; font:inherit; font-size:16px; padding:11px 14px; border-radius:22px; border:1px solid var(--line); background:var(--panel); color:var(--cream); }
+  .me-send{ width:44px; height:44px; flex-shrink:0; border-radius:50%; border:none; background:var(--pink); color:#241318; font-size:20px; font-weight:700; cursor:pointer; }
+  .me-hrow{ display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .me-hrow b{ display:block; font-size:14.5px; font-weight:600; color:var(--cream); }
+  .me-hrow small{ display:block; font-size:12px; color:var(--muted); margin-top:2px; }
+  .me-hamt{ text-align:right; font-size:14px; color:var(--cream); white-space:nowrap; }
+  .me-manage{ display:block; font-size:12px; color:var(--pink-text); margin-top:3px; }
   .app-card-row{ display:flex; gap:14px; align-items:center; }
   .app-card img{ width:52px; height:52px; border-radius:12px; flex-shrink:0; box-shadow:0 4px 14px rgba(36,19,24,.12); }
   .app-card b{ display:block; font-family:'Cormorant Garamond', serif; font-size:21px; font-weight:600; color:var(--cream); line-height:1.15; }
@@ -1117,7 +1310,7 @@
   .app-card .app-steps{ margin:12px 0 0; font-size:13px; line-height:1.55; color:var(--cream); }
   .app-card .app-go{ margin-top:12px; width:100%; padding:12px; border:none; border-radius:999px; background:var(--pink); color:#241318; font-family:'Work Sans', sans-serif; font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; }
   .app-card .app-x{ position:absolute; top:8px; right:8px; width:30px; height:30px; border:none; background:none; color:var(--muted); font-size:20px; cursor:pointer; }
-  .wrap:has(.pinbar){ padding-bottom:calc(160px + env(safe-area-inset-bottom)); }
+  .wrap:has(.pinbar){ padding-bottom:calc(190px + env(safe-area-inset-bottom)); }
   .quick-dates{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 12px; }
   .quick-dates .opt-sub{ flex:0 0 100%; margin:0 0 2px; }   /* label on its own line, the three days side by side */
   .quick-dates .m-chip{ flex:1 1 0; min-width:0; margin:0; padding-left:6px; padding-right:6px; white-space:nowrap; text-align:center; }
@@ -1792,7 +1985,66 @@ function inBlock(b, dateStr){ return typeof b === 'string' ? b === dateStr : (da
 function isDayOff(dateStr){ return BLOCKED_DATES.concat(remoteDaysOff).some(b => inBlock(b, dateStr) && !(b && b.squeeze)); }
 // Already full: someone's booked that day, or you marked it "booked out" (squeeze-ins allowed).
 function isFullDay(dateStr){ return takenDates.has(dateStr) || BLOCKED_DATES.concat(remoteDaysOff).some(b => b && b.squeeze && inBlock(b, dateStr)); }
-function isDateBlocked(dateStr){ return isFullDay(dateStr) || isDayOff(dateStr); }
+function isDateBlocked(dateStr){ return isFullDay(dateStr) || isDayOff(dateStr) || notOpenYet(dateStr) || cityBlocked(dateStr) || firstDibsBlocked(dateStr); }
+/* ---- Where I'll be: Bloomington is home; each trip (admin → Schedule → Where I'll be) is a date range in another city.
+   When there's a trip coming up, clients pick their city before the calendar and only see my dates there. ---- */
+const HOME_CITY = 'Bloomington', CITIES = ['Bloomington', 'Fort Wayne'], CITY_KEY = 'ehiffectCity', FIRST_DIBS_MS = 864e5;
+let TRIPS = [];
+function cityOn(ds){ const t = TRIPS.find(x => ds >= x.start && ds <= x.end); return t ? t.city : HOME_CITY; }
+function tripsAhead(){ const t = todayStr(); return TRIPS.filter(x => x.end >= t).sort((a, b) => a.start.localeCompare(b.start)); }
+function citiesInPlay(){ return tripsAhead().length > 0; }
+function cityApplies(){ return state.view === 'book' && state.category !== 'consult' && citiesInPlay(); }
+function cityBlocked(ds){ return cityApplies() && (!state.city || cityOn(ds) !== state.city); }
+// A brand-new trip: app users (signed in or on the home-screen app) get 24 hours to book it before everyone else.
+function dibsTrip(ds){ return TRIPS.find(x => ds >= x.start && ds <= x.end && x.added && Date.now() - x.added < FIRST_DIBS_MS); }
+function firstDibsBlocked(ds){ return state.view === 'book' && !appMode() && !!dibsTrip(ds); }
+function saveCity(c){ state.city = c; try{ localStorage.setItem(CITY_KEY, c); }catch(e){} }
+const tripDay = (iso, long) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', long ? { weekday:'short', month:'short', day:'numeric' } : { month:'short', day:'numeric' });
+const tripRange = t => t.start === t.end ? tripDay(t.start) : tripDay(t.start) + ' – ' + tripDay(t.end);
+function nextDay(iso){ const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); }
+// The 📍 banner on the website and the app: where I am now, and the next trip so people book ahead.
+function cityBannerHTML(){
+  const t = todayStr(), now = TRIPS.find(x => t >= x.start && t <= x.end), soon = tripsAhead().find(x => x.start > t);
+  const tr = now || soon; if(!tr) return '';
+  const dibs = tr.added && Date.now() - tr.added < FIRST_DIBS_MS;
+  const long = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month:'long', day:'numeric' });
+  const k = now ? 'Now in ' + escapeHTML(now.city) : 'Now booking · ' + escapeHTML(soon.city);
+  const dates = now ? 'Through ' + long(now.end) : (tr.start === tr.end ? long(tr.start) : long(tr.start) + ' – ' + long(tr.end));
+  const sub = now ? 'Back in ' + HOME_CITY + ' ' + long(nextDay(now.end)) + '.'
+    : dibs ? (appMode() ? 'You have early access for the next 24 hours.' : 'Early access for app members for 24 hours.') : 'Spots are limited while I\'m in town.';
+  return `<button type="button" class="city-banner" data-action="city-book" data-key="${escapeHTML(tr.city)}">
+    <span class="city-banner-k">${k}</span>
+    <span class="city-banner-d">${dates}</span>
+    <span class="city-banner-s">${sub}</span>
+    <span class="city-banner-go">Reserve ${now ? 'in' : 'your'} ${escapeHTML(tr.city)}${now ? '' : ' date'} ›</span>
+  </button>`;
+}
+function cityPickHTML(){
+  if(!cityApplies()) return '';
+  const ah = tripsAhead();
+  return `<div class="city-pick">
+    <div class="city-pick-q">Where are you booking? <span style="color:var(--pink-text);">*</span></div>
+    <div class="city-pick-row">${CITIES.map(c => `<button type="button" class="city-chip ${state.city === c ? 'on' : ''}" data-action="pick-city" data-key="${c}">📍 ${c}</button>`).join('')}</div>
+    <div class="opt-sub" style="margin-top:8px;">${ah.map(x => `I'm in ${escapeHTML(x.city)} ${tripRange(x)}`).join(' · ')}${ah.length ? '. Every other day I\'m in ' + HOME_CITY + '.' : ''}</div>
+    ${!state.city ? '<div class="avail-note" style="margin-top:8px;">Pick your city to see my open dates there.</div>' : ''}
+  </div>`;
+}
+// Booking opens a month at a time: on OPEN_DAY of each month, all of next month's dates open (0 = no limit).
+let OPEN_DAY = 0;
+function openUntil(){
+  if(!OPEN_DAY) return '';
+  const n = new Date(), add = n.getDate() >= OPEN_DAY ? 2 : 1;
+  const last = new Date(n.getFullYear(), n.getMonth() + add, 0);
+  return last.getFullYear() + '-' + String(last.getMonth() + 1).padStart(2, '0') + '-' + String(last.getDate()).padStart(2, '0');
+}
+function notOpenYet(dateStr){ const u = openUntil(); return !!u && dateStr > u; }
+// "January opens Dec 15" for a month that isn't open yet ('' when it is).
+function opensNote(y, m){
+  const u = openUntil(); if(!u) return '';
+  const first = y + '-' + String(m + 1).padStart(2, '0') + '-01'; if(first <= u) return '';
+  const opens = new Date(y, m - 1, OPEN_DAY);
+  return MONTH_NAMES[m] + ' opens ' + opens.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
 // Squeeze-ins within 24 hours are allowed, but flagged so the client knows it's short notice.
 function isShortNotice(dateStr, timeStr){
   if(!dateStr) return false;
@@ -2082,6 +2334,7 @@ function fullPolicyHTML(){
 
 /* ============== state ============== */
 let state = {
+  city: (() => { try{ const c = localStorage.getItem('ehiffectCity'); return ['Bloomington', 'Fort Wayne'].includes(c) ? c : ''; }catch(e){ return ''; } })(),
   view: "landing",
   category: null,
   style: "traditional", // traditional | fulani (qw/si only)
@@ -2215,12 +2468,353 @@ function appCardHTML(force){
   const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   return `<div class="app-card" role="note">
     <button type="button" class="app-x" data-action="app-card-x" aria-label="Hide">×</button>
-    <div class="app-card-row"><img src="/icons/apple-touch-icon.png" alt=""/><div><b>Keep me on your home screen</b><p>Book your next appointment in two taps. Your details are already saved.</p></div></div>
-    ${installEvt ? '<button type="button" class="app-go" data-action="install-app">Add to home screen</button>'
-      : ios ? '<p class="app-steps">In Safari, tap <b style="display:inline; font:inherit; font-weight:600;">Share</b> <span aria-hidden="true">⬆︎</span>, then <b style="display:inline; font:inherit; font-weight:600;">Add to Home Screen</b>.</p>'
-      : '<p class="app-steps">Open your browser menu <span aria-hidden="true">⋮</span>, then tap <b style="display:inline; font:inherit; font-weight:600;">Add to Home screen</b>.</p>'}
+    <div class="app-card-row"><img src="/icons/apple-touch-icon.png" alt=""/><div><b>Get the Ehiffect app</b><p>It's free and takes 10 seconds. No app store needed.</p></div></div>
+    <ul class="app-perks">
+      <li>✨ <b>First dibs</b> on my new dates and my Fort Wayne trips</li>
+      <li>💬 Message me right from your phone</li>
+      <li>🗓 Your next appointment, what's left to pay, and your hair check-in</li>
+    </ul>
+    ${installEvt ? '<button type="button" class="app-go" data-action="install-app">Add to home screen</button>' : ''}
+    <div class="app-how">
+      <div class="app-how-col ${ios ? 'me' : ''}"><b>iPhone</b><ol><li>Open this page in <b>Safari</b></li><li>Tap <b>Share</b> <span aria-hidden="true">⬆︎</span> at the bottom</li><li>Scroll down, tap <b>Add to Home Screen</b></li><li>Tap <b>Add</b></li></ol></div>
+      <div class="app-how-col ${ios ? '' : 'me'}"><b>Android</b><ol><li>Open this page in <b>Chrome</b></li><li>Tap the menu <span aria-hidden="true">⋮</span> at the top right</li><li>Tap <b>Add to Home screen</b> (or <b>Install app</b>)</li><li>Tap <b>Add</b></li></ol></div>
+    </div>
+    <p class="app-steps" style="margin-top:8px;">Then open it from your home screen and sign in with the email you book with.</p>
   </div>`;
 }
+/* ============== My Ehiffect: past clients sign in (email + emailed code) to chat with me and see their services ==============
+   The sign-in is kept on this phone. Regulars I put on my list get their kept rate applied automatically. */
+const ACCT_KEY = 'ehiffectAcct', ACCT_SEEN_KEY = 'ehiffectAcctSeen';
+let ACCT = null; try{ ACCT = JSON.parse(localStorage.getItem(ACCT_KEY) || 'null'); }catch(e){}
+function saveAcct(){ try{ ACCT ? localStorage.setItem(ACCT_KEY, JSON.stringify({ token: ACCT.token, email: ACCT.email, first: ACCT.first })) : localStorage.removeItem(ACCT_KEY); }catch(e){} }
+async function acctCall(body){
+  const r = await fetch(CONFIG.apiUrl + "?action=account&payload=" + encodeURIComponent(JSON.stringify(body)));
+  return r.json();
+}
+function meFromServer(j){
+  ACCT = Object.assign({}, ACCT || {}, { email: j.email, first: j.first, name: j.name, phone: j.phone, regular: j.regular, city: j.city || '', token: j.token || (ACCT && ACCT.token) });
+  if(j.city && !state.city) saveCity(j.city);
+  state.meMsgs = j.messages || []; state.meHist = j.history || []; state.meLoaded = true;
+  saveAcct();
+  if(j.regular && !(state.regular && !state.regular.acct)) state.regular = { name: j.name, first: j.first, rate: Number(j.regular.rate), acct: true };
+  if(!state.name && j.name) state.name = j.name;
+  if(!state.email && j.email) state.email = j.email;
+  if(!state.phone && j.phone) state.phone = j.phone;
+}
+const meUnread = () => { if(!ACCT || !state.meMsgs) return 0; let seen = 0; try{ seen = Number(localStorage.getItem(ACCT_SEEN_KEY) || 0); }catch(e){} return Math.max(0, state.meMsgs.filter(m => m.from === 'me').length - seen); };
+function markMeSeen(){ try{ localStorage.setItem(ACCT_SEEN_KEY, String((state.meMsgs || []).filter(m => m.from === 'me').length)); }catch(e){} }
+async function refreshMe(quiet){
+  if(!ACCT || !ACCT.token) return;
+  try{
+    const j = await acctCall({ type: 'get', token: ACCT.token });
+    if(j && j.ok){ const before = (state.meMsgs || []).length; meFromServer(j); if(!quiet || j.messages.length !== before){ if(state.view === 'me' && state.meTab !== 'services') markMeSeen(); if(!isTypingInMe()) { render(); scrollMe(); } } }
+    else if(j && j.error === 'signedout'){ ACCT = null; saveAcct(); if(state.regular && state.regular.acct) state.regular = null; if(!quiet) render(); }
+  }catch(e){}
+}
+const isTypingInMe = () => document.activeElement && document.activeElement.id === 'me-text' && (state.meText || '').length > 0;
+function scrollMe(){ const t = document.querySelector('.me-thread'); if(t) t.scrollTop = t.scrollHeight; }
+setInterval(() => { if(!document.hidden && state.view === 'me' && ACCT && state.meTab !== 'services') refreshMe(true); }, 15000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden && ACCT) refreshMe(true); });
+
+// A round button on the photo that matches the moon: opens My Ehiffect (sign in, messages, visits).
+function meBtnHTML(){
+  const n = meUnread();
+  const label = ACCT || inApp() ? 'My Ehiffect' : 'My profile';
+  return `<button type="button" class="mode-btn me-btn" data-action="go-me" aria-label="${label}${n ? ', ' + n + ' new' : ''}" title="${label}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/></svg>${n ? '<i class="me-btn-n">' + n + '</i>' : ''}</button>`;
+}
+function meLinkHTML(){
+  const n = meUnread();
+  // A circle in the top right: 'My profile' to sign in, 'My Ehiffect' once they're signed in or using the home-screen app.
+  const initial = ACCT && ACCT.first ? escapeHTML(ACCT.first.trim().charAt(0).toUpperCase()) : '';
+  const icon = initial || '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6" stroke-linecap="round"/></svg>';
+  const label = ACCT || inApp() ? 'My Ehiffect' : 'My profile';
+  return `<button type="button" class="me-circle" data-action="go-me" aria-label="${label}${n ? ', ' + n + ' new' : ''}"><span class="me-circle-c ${initial ? 'has-initial' : ''}">${icon}${n ? `<i class="me-circle-n">${n}</i>` : ''}</span><span class="me-circle-l">${label}</span></button>`;
+}
+// The app look: a tab bar at the bottom when Ehiffect is opened from the home screen, or once a client signs in.
+// It steps aside on booking pages, where the total + Continue bar sits at the bottom.
+const appMode = () => inApp() || !!ACCT;
+// ============== Styles: a reels feed of your looks, and the app's home screen ==============
+// Every look in STYLE_LOOKS that has a video or photo becomes a full-screen slide. "Book this style" opens booking
+// with that service and look already picked. Hearts are saved on their phone.
+const SAVED_KEY = 'ehiffectSaved';
+const savedLooks = () => { try{ return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); }catch(e){ return []; } };
+const CAT_NAME = { si:'Sew-In', qw:'Quick Weave' };
+function reelItems(){
+  const out = [];
+  ['si', 'qw'].forEach(cat => (STYLE_LOOKS[cat] || []).forEach(l => {
+    if(!(l.vid || l.img)) return;
+    if(l.style === 'versatile' && !VERSATILE_SURCHARGE[cat]) return;
+    out.push({ key: cat + ':' + l.id, cat, l });
+  }));
+  return out.filter(x => x.l.vid).concat(out.filter(x => !x.l.vid));   // videos first
+}
+function reelPrice(cat, l){ const c = state.category; state.category = cat; try{ return lookPriceText(l); }finally{ state.category = c; } }
+function reelSlideHTML(it){
+  const l = it.l, saved = savedLooks().includes(it.key);
+  const media = l.vid ? `<video class="reel-v" src="${l.vid}" poster="${l.poster || l.img || ''}" muted loop playsinline preload="none"></video>`
+    : `<img class="reel-v" src="${l.img}" alt="${escapeHTML(l.name)}" loading="lazy"/>`;
+  return `<section class="rl-slide" data-key="${it.key}">
+    ${media}<div class="reel-shade"></div>
+    <div class="reel-info">
+      <span class="reel-cat">${CAT_NAME[it.cat]}${l.flag ? ' · ' + escapeHTML(l.flag) : ''}</span>
+      <h2>${escapeHTML(l.name)}</h2>
+      <p>${escapeHTML(l.desc || '')}</p>
+      <p class="reel-price">${reelPrice(it.cat, l)}</p>
+      <div class="reel-btns">
+        <button type="button" class="reel-book" data-action="reel-book" data-key="${it.key}">Book this style</button>
+        <button type="button" class="reel-heart ${saved ? 'on' : ''}" data-action="reel-save" data-key="${it.key}" aria-label="${saved ? 'Saved' : 'Save this style'}" aria-pressed="${saved}">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+      </div>
+    </div>
+  </section>`;
+}
+function renderStyles(){
+  const f = state.reelFilter || 'all', saved = savedLooks();
+  let items = reelItems();
+  if(f === 'si' || f === 'qw') items = items.filter(x => x.cat === f);
+  if(f === 'saved') items = items.filter(x => saved.includes(x.key));
+  const chip = (k, label) => `<button type="button" class="reel-chip ${f === k ? 'on' : ''}" data-action="reel-filter" data-key="${k}">${label}</button>`;
+  return `<div class="rl-wrap">
+    <div class="reels-top">
+      ${appMode() ? '' : `<button type="button" class="reel-chip reel-home" data-action="go-landing" aria-label="Home">‹</button>`}
+      ${chip('all', 'All')}${chip('si', 'Sew-Ins')}${chip('qw', 'Quick Weaves')}${chip('saved', '♡ Saved' + (saved.length ? ' ' + saved.length : ''))}
+    </div>
+    <div class="reels-feed">${items.length ? items.map(reelSlideHTML).join('') : `<section class="rl-slide reel-empty"><div><h2>No saved styles yet</h2><p>Tap the ♡ on a style you love and it'll wait for you here.</p><button type="button" class="reel-book" data-action="reel-filter" data-key="all">See all styles</button></div></section>`}</div>
+  </div>`;
+}
+// Plays only the slide on screen, sizes the feed above the tab bar, and jumps to a chosen style.
+let reelIO = null;
+function wireReels(){
+  const feed = document.querySelector('.reels-feed'); if(!feed) return;
+  const nav = document.querySelector('.appnav');
+  document.querySelector('.rl-wrap').style.bottom = (nav ? nav.offsetHeight : 0) + 'px';
+  if(reelIO) reelIO.disconnect();
+  reelIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target.querySelector('video'); if(!v) return;
+    if(e.isIntersecting){ v.preload = 'auto'; const p = v.play(); if(p && p.catch) p.catch(() => {}); }
+    else v.pause();
+  }), { root: feed, threshold: 0.6 }) : null;
+  feed.querySelectorAll('.rl-slide').forEach(s => reelIO && reelIO.observe(s));
+  if(state.reelStart){
+    const s = feed.querySelector(`.rl-slide[data-key="${state.reelStart}"]`);
+    if(s) feed.scrollTop = s.offsetTop;
+    state.reelStart = '';
+  }
+}
+function bookLook(key){
+  const [cat, id] = String(key).split(':');
+  const l = (STYLE_LOOKS[cat] || []).find(x => x.id === id);
+  refreshTakenDates(); resetSelection();
+  state.view = 'book'; state.category = cat; state.bookStep = 'service'; state.error = '';
+  if(l){ state.lookView = (l.tiles || [l.name])[0]; pickLookId(id); state.scrollLook = true; }
+  window.scrollTo(0, 0);
+}
+// The style from their last finished visit, matched by name, so "Book again" can open it.
+function lastLook(){
+  const done = (state.meHist || []).find(h => h.done); if(!done) return null;
+  const txt = String(done.service || '');
+  const cat = /quick weave/i.test(txt) ? 'qw' : /sew-in/i.test(txt) ? 'si' : '';
+  if(!cat) return { label: txt.split(/[—(·]/)[0].trim(), key: '' };
+  const l = (STYLE_LOOKS[cat] || []).filter(x => txt.toLowerCase().includes(x.name.toLowerCase())).sort((a, b) => b.name.length - a.name.length)[0];
+  return { label: l ? l.name + ' · ' + CAT_NAME[cat] : CAT_NAME[cat], key: l ? cat + ':' + l.id : cat };
+}
+function niceDay(d){ const m = String(d || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? new Date(+m[3], m[1] - 1, +m[2]).toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' }) : String(d || ''); }
+// Their next appointment: what it costs, the deposit, what's left after, and their hair check-in.
+// The links open the same "Manage my appointment" page as their email (same site, so it stays in the app).
+const hashOf = u => { u = String(u || ''); const i = u.indexOf('#'); return i < 0 ? u : u.slice(i); };
+function nextApptHTML(h){
+  const n = h.next, ok = h.status === 'approved';
+  const total = Number(n.total) || 0, dep = Number(n.depositDue) || 0;
+  const after = n.depositPaid ? Number(n.balance) || 0 : Math.max(0, total - dep);
+  const payBy = (n.card ? 'Card, ' : '') + 'Cash App or Zelle';
+  const depState = n.depositPaid ? '<em class="ok">Paid ✓</em>' : ok ? '<em class="due">Due now</em>' : '<em>Due once I approve</em>';
+  const rows = n.isBundle || n.isConsult
+    ? `<div class="apphome-money-r"><span>${n.isConsult ? 'Consultation fee' : 'Total'}</span><b>${money(n.isConsult ? dep : total)}</b>${n.depositPaid ? '<em class="ok">Paid ✓</em>' : ''}</div>`
+    : `<div class="apphome-money-r"><span>Your total</span><b>${total ? money(total) : 'I\'ll confirm it'}</b></div>
+       <div class="apphome-money-r"><span>Deposit to hold your spot</span><b>${money(dep)}</b>${depState}</div>
+       ${total ? `<div class="apphome-money-r last"><span>Left after your deposit</span><b>${n.balancePaid ? money(0) : money(after)}</b>${n.balancePaid ? '<em class="ok">Paid ✓</em>' : '<em>Before or after your appointment</em>'}</div>` : ''}`;
+  const ci = n.checkIn === 'sent' ? { t: 'Hair check-in sent ✓', s: n.checkInAt ? 'Sent ' + n.checkInAt.split(' ')[0] + '. Update it anytime.' : 'Update it anytime.', b: 'Update', on: false }
+    : n.checkIn === 'carried' ? { t: 'Your hair check-in is on file', s: 'From ' + n.checkInAt + '. Hair changed since? Update it.', b: 'Update', on: false }
+    : n.checkIn === 'none' ? { t: 'Send your hair check-in', s: 'A few photos + quick questions. It helps me approve you faster.', b: 'Send it', on: true } : null;
+  const payBtn = ok && !n.depositPaid && dep && h.manage ? `<a class="apphome-cbtn on" href="${escapeHTML(hashOf(h.manage))}">Pay my ${money(dep)} deposit</a>`
+    : ok && n.depositPaid && after > 0 && !n.balancePaid && h.manage ? `<a class="apphome-cbtn" href="${escapeHTML(hashOf(h.manage))}">Pay the rest (${money(after)})</a>` : '';
+  return `<section class="apphome-card apphome-appt">
+    <div class="apphome-card-h"><p class="eyebrow">next appointment</p><span class="apphome-pill ${ok ? '' : 'wait'}">${ok ? 'Approved ✓' : 'Waiting on Ehi'}</span></div>
+    <b class="apphome-check-t">${escapeHTML(niceDay(h.date))}${h.time ? ' · ' + escapeHTML(h.time) : ''}</b>
+    <small class="apphome-appt-svc">${escapeHTML(h.service || '')}</small>
+    <div class="apphome-money">${rows}</div>
+    <p class="apphome-payby">💳 ${payBy}${n.isBundle || n.isConsult ? '' : ' · your deposit comes off your total'}</p>
+    ${ci ? `<div class="apphome-ci ${ci.on ? 'need' : ''}"><span class="apphome-ci-ic">${ci.on ? '📸' : '✓'}</span><span><b>${ci.t}</b><small>${escapeHTML(ci.s)}</small></span>
+      <a class="apphome-ci-btn ${ci.on ? 'on' : ''}" href="${escapeHTML(hashOf(n.checkInUrl))}">${ci.b}</a></div>` : ''}
+    <div class="apphome-check-btns">${payBtn}${h.manage ? `<a class="apphome-cbtn" href="${escapeHTML(hashOf(h.manage))}">Manage ›</a>` : ''}</div>
+  </section>`;
+}
+// Hair check-in: how many weeks into their last install, and what to do now.
+function hairCheckHTML(next){
+  if(!ACCT) return '';
+  const last = (state.meHist || []).find(h => h.done && /sew-in|quick weave/i.test(h.service || ''));
+  if(!last) return '';
+  const cat = /quick weave/i.test(last.service) ? 'qw' : 'si';
+  const d = last.iso ? new Date(last.iso + 'T12:00:00') : null; if(!d || isNaN(d)) return '';
+  const wk = Math.max(0, Math.floor((Date.now() - d) / 6048e5));
+  const max = cat === 'qw' ? 4 : 8, pct = Math.min(100, Math.round(wk / max * 100));
+  const what = cat === 'qw' ? 'removal' : 'takedown';
+  const due = wk >= max, soon = !due && wk >= max - 1;
+  const line = due ? (next ? `Time for your ${what}, and you're booked ${escapeHTML(niceDay(next.date))} 💗` : `It's time for your ${what}. Wearing it longer can break your hair.`)
+    : soon ? `Your ${what} is coming up. Book it so your hair stays healthy.`
+    : cat === 'qw' ? 'Keep the roots dry and sleep in your bonnet.' : 'Cleanse your scalp every 1–2 weeks and dry it all the way.';
+  return `<section class="apphome-card apphome-check">
+    <div class="apphome-card-h"><p class="eyebrow">my install</p><span class="apphome-pill ${due ? 'due' : ''}">${due ? 'Due' : soon ? 'Soon' : 'On track'}</span></div>
+    <b class="apphome-check-t">Your ${CAT_NAME[cat]} · week ${wk || 1}</b>
+    <div class="apphome-bar" role="img" aria-label="Week ${wk} of about ${max}"><i style="width:${Math.max(6, pct)}%"></i></div>
+    <div class="apphome-bar-k"><span>Installed ${escapeHTML(niceDay(last.date))}</span><span>${what} by week ${max}</span></div>
+    <p class="apphome-check-p">${line}</p>
+    <div class="apphome-check-btns">
+      <button type="button" class="apphome-cbtn on" data-action="hair-checkin" data-key="${cat}:${wk}">Check in with Ehi</button>
+      ${due && !next ? `<button type="button" class="apphome-cbtn" data-action="landing-pick" data-key="service">Book ${what}</button>` : `<button type="button" class="apphome-cbtn" data-action="go-aftercare" data-key="${cat}">Aftercare</button>`}
+    </div></section>`;
+}
+// Every deposit they've paid, newest first.
+function depositsHTML(){
+  if(!ACCT) return '';
+  const list = (state.meHist || []).filter(h => Number(h.deposit) > 0);
+  const sum = list.reduce((t, h) => t + Number(h.deposit), 0);
+  return `<section class="apphome-card apphome-dep">
+    <div class="apphome-card-h"><p class="eyebrow">my deposits</p>${list.length ? `<span class="apphome-dep-sum">${money(sum)} paid</span>` : ''}</div>
+    ${list.length ? list.map(h => `<div class="apphome-dep-r"><div><b>${escapeHTML((h.service || '').split(/[—(]/)[0].trim())}</b><small>${escapeHTML(niceDay(h.date))}</small></div>
+      <div class="apphome-dep-a"><b>${money(Number(h.deposit))}</b><small>${h.done ? 'Taken off your total' : 'Received ✓'}</small></div></div>`).join('')
+    : '<p class="apphome-check-p">No deposits yet. When you pay one, it shows up here.</p>'}
+  </section>`;
+}
+function appHomeHTML(){
+  const first = ACCT && ACCT.first ? escapeHTML(ACCT.first) : '';
+  const hist = state.meHist || [];
+  const next = hist.filter(h => !h.done && (h.status === 'approved' || h.status === 'pending')).slice(-1)[0];
+  const again = lastLook();
+  const trend = reelItems().slice(0, 8);
+  const heroImg = (STYLE_LOOKS.si.find(l => l.id === 'v360') || {}).img || KIT_PHOTOS.closed;
+  return `<div class="wrap theme-light apphome">
+    <div class="apphome-top"><span class="eyebrow">the ehiffect</span>${modeBtnHTML()}</div>
+    <h1 class="apphome-hi">${first ? `Hi ${first} 💗` : 'Hi gorgeous 💗'}</h1>
+    <p class="apphome-sub">What are we doing next?</p>
+    ${cityBannerHTML()}
+    ${next ? (next.next ? nextApptHTML(next) : `<div class="apphome-next"><span class="apphome-next-k">${next.status === 'pending' ? 'Requested' : 'Your next visit'}</span>
+      <b>${escapeHTML(niceDay(next.date))}${next.time ? ' · ' + escapeHTML(next.time) : ''}</b><small>${escapeHTML(next.service || '')}</small>
+      ${next.manage ? `<a class="apphome-next-go" href="${escapeHTML(next.manage)}">Manage ›</a>` : ''}</div>`) : ''}
+    <button type="button" class="apphome-book" data-action="landing-pick" data-key="service" style="background-image:linear-gradient(180deg, rgba(36,19,24,.05) 30%, rgba(36,19,24,.72)), url('${heroImg}')">
+      <span class="apphome-book-k">Ready for a new look?</span>
+      <b>Book my next style</b><span class="apphome-book-go">Start booking ›</span>
+    </button>
+    ${again ? `<div class="apphome-again"><span>↻</span><span><small>Last time</small><b>${escapeHTML(again.label)}</b></span><button type="button" class="apphome-again-btn" data-action="${again.key.includes(':') ? 'reel-book' : 'again-cat'}" data-key="${again.key}">Book again</button></div>` : ''}
+    <div class="apphome-row-h"><p class="eyebrow">trending styles</p><button type="button" data-action="go-styles">See all ›</button></div>
+    <div class="apphome-trend">${trend.map(it => `<button type="button" class="apphome-t" data-action="go-styles" data-key="${it.key}">
+      <img src="${it.l.poster || it.l.img}" alt="" loading="lazy"/><span><b>${escapeHTML(it.l.name)}</b><small>${CAT_NAME[it.cat]}</small></span></button>`).join('')}</div>
+    ${hairCheckHTML(next)}
+    ${depositsHTML()}
+    <div class="apphome-links">
+      <button type="button" data-action="go-services">Prices</button>
+      <button type="button" data-action="landing-pick" data-key="bundles">Shop hair</button>
+      <button type="button" data-action="go-aftercare">Aftercare</button>
+      <button type="button" data-action="go-questions">Questions</button>
+    </div>
+    ${homeReviewsHTML()}
+  </div>
+  ${homeAboutHTML()}`;
+}
+function appNavHTML(){
+  if(!appMode() || ['admin', 'admin-gate'].includes(state.view) || state.quizOpen || document.querySelector('#app .pinbar')) return '';
+  const n = meUnread(), v = state.view;
+  const on = v === 'styles' ? 'styles' : v === 'landing' ? 'home' : (v === 'book' || v === 'bundles' || v === 'confirm') ? 'book' : v === 'services' ? 'prices' : v === 'me' ? (state.meTab === 'services' ? 'visits' : 'messages') : '';
+  const ic = {
+    home: '<path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+    book: '<rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M8 3.5v4M16 3.5v4M4 10h16M12 13v5M9.5 15.5h5"/>',
+    styles: '<rect x="6" y="3.5" width="12" height="17" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/>',
+    prices: '<path d="M4 12.5V5a1 1 0 0 1 1-1h7.5L20 11.5 12.5 19z"/><circle cx="8.5" cy="8.5" r="1.4"/>',
+    messages: '<path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-4.5 3.5V17H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
+    visits: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/>'
+  };
+  const item = (k, label, action, extra) => `<button type="button" class="appnav-i ${on === k ? 'on' : ''}" data-action="${action}" ${extra || ''} aria-current="${on === k ? 'page' : 'false'}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ic[k]}</svg>${k === 'messages' && n ? `<i class="appnav-n">${n}</i>` : ''}<span>${label}</span></button>`;
+  return `<nav class="appnav" aria-label="App">${item('home', 'Home', 'go-landing')}${item('styles', 'Styles', 'go-styles')}${item('book', 'Book', 'landing-pick', 'data-key="service"')}${item('messages', 'Messages', 'me-go', 'data-key="chat"')}${item('visits', ACCT ? 'My visits' : 'Sign in', 'me-go', 'data-key="services"')}</nav>`;
+}
+function meCardHTML(){
+  if(ACCT){
+    const n = meUnread();
+    return `<button type="button" class="me-card" data-action="go-me">
+      <span class="me-card-ic" aria-hidden="true">♡</span>
+      <span><b>My Ehiffect</b><small>${n ? `${n} new ${n === 1 ? 'message' : 'messages'} from Ehi` : 'Messages, your services' + (ACCT.regular ? ' & your regular rate' : '')}</small></span>
+      <span class="me-card-go" aria-hidden="true">›</span></button>`;
+  }
+  return `<button type="button" class="me-card" data-action="go-me">
+    <span class="me-card-ic" aria-hidden="true">♡</span>
+    <span><b>Booked with me before?</b><small>Sign in to message me and see all your services.</small></span>
+    <span class="me-card-go" aria-hidden="true">›</span></button>`;
+}
+// Your own chat message can be unsent for 15 minutes (the id carries the time it was sent).
+const UNSEND_MS = 15 * 60 * 1000;
+function canUnsend(m){ const t = /^c:m(\d{13})/.exec(String(m && m.id || '')); return !!(m && m.from === 'client' && t && Date.now() - Number(t[1]) < UNSEND_MS); }
+function renderMe(){
+  const head = `<span class="back-link" data-action="go-landing" role="button" tabindex="0">&lsaquo; home</span>`;
+  if(!ACCT || !ACCT.token){
+    const step2 = state.meStep === 'code';
+    return `<div class="wrap theme-light">${head}
+      <div class="hero" style="padding-top:4px;">
+        <p class="eyebrow">for my clients</p>
+        <h1 class="title" style="margin:6px 0 8px;">My Ehiffect</h1>
+        <p class="tagline" style="font-family:'Cormorant Garamond', serif; font-style:italic; font-size:19px;">message me &amp; see your services</p>
+      </div>
+      <div class="card">
+        ${step2 ? `<div class="opt-sub" style="font-size:13.5px; line-height:1.6; margin-bottom:14px;">I emailed a 6-digit code to <b>${escapeHTML(state.meEmail)}</b>. Type it here. (Check spam if you don't see it.)</div>
+          <div class="field"><label for="me-code">Code</label><input type="text" id="me-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="${escapeHTML(state.meCode || '')}" placeholder="123456" style="font-size:22px; letter-spacing:.3em;"/></div>`
+        : `<div class="opt-sub" style="font-size:13.5px; line-height:1.6; margin-bottom:14px;">Type the email you booked with. I'll send you a code, and you'll stay signed in on this phone.</div>
+          <div class="field"><label for="me-email">Email</label><input type="email" id="me-email" autocomplete="email" inputmode="email" value="${escapeHTML(state.meEmail || state.email || '')}" placeholder="you@email.com"/></div>`}
+        ${state.meErr ? `<div class="error-text" role="alert">${escapeHTML(state.meErr)}</div>` : ''}
+        <button class="submit-btn" data-action="${step2 ? 'me-verify' : 'me-code'}" ${state.meBusy ? 'disabled' : ''} style="margin-top:10px;">${state.meBusy ? 'One sec…' : step2 ? 'Sign in' : 'Email me a code'}</button>
+        ${step2 ? `<p style="text-align:center; margin:14px 0 0;"><span class="back-link" data-action="me-restart" role="button" tabindex="0">use a different email</span></p>` : ''}
+      </div>
+      ${REGULARS_ON && !REGULARS ? `<p style="text-align:center; margin-top:18px;"><span class="back-link" data-action="go-regulars" role="button" tabindex="0">Have the regulars' password? Use it here ›</span></p>` : ''}
+      <div class="footer-note">New here? Book your first appointment and you can sign in after.</div>
+    </div>`;
+  }
+  const tab = state.meTab === 'services' ? 'services' : 'chat';
+  const msgs = state.meMsgs || [], hist = state.meHist || [];
+  const n = meUnread();
+  const regLine = ACCT.regular ? `<div class="me-reg">★ You're one of my regulars. Your sew-in install rate (${money(Number(ACCT.regular.rate))}) is applied when you book.</div>` : '';
+  const chat = `<div class="me-thread" aria-live="polite">${!state.meLoaded ? '<p class="opt-sub">Loading…</p>' : msgs.length ? msgs.map(m => `<div class="me-bub ${m.from === 'me' ? 'them' : 'mine'}"><div>${escapeHTML(m.text)}</div><span>${m.from === 'me' ? 'Ehi' : 'You'} · ${escapeHTML(m.at || '')}${m.about ? ' · ' + escapeHTML(m.about) : ''}</span>${canUnsend(m) ? `<button type="button" class="me-unsend" data-action="me-unsend" data-key="${escapeHTML(m.id)}">Unsend</button>` : ''}</div>`).join('') : '<p class="opt-sub" style="text-align:center; padding:30px 10px;">Say hi! Ask me anything: a style, a date, your hair. I usually answer the same day.</p>'}</div>
+    <div class="me-compose"><textarea id="me-text" rows="1" placeholder="Message Ehi">${escapeHTML(state.meText || '')}</textarea><button type="button" class="me-send" data-action="me-send" ${state.meBusy ? 'disabled' : ''} aria-label="Send">${state.meBusy ? '…' : '↑'}</button></div>
+    ${state.meErr ? `<div class="error-text" role="alert">${escapeHTML(state.meErr)}</div>` : ''}
+    <p class="opt-sub" style="font-size:11.5px; margin-top:8px;">I'll get your message right away. When I answer, you'll get an email too.</p>`;
+  const done = hist.filter(h => h.done), up = hist.filter(h => !h.done);
+  const spent = done.reduce((t, h) => t + (h.paid || 0), 0);
+  const row = h => `<div class="me-hrow"><div><b>${escapeHTML(h.service)}</b><small>${escapeHTML(meWhen(h))}${h.status === 'pending' ? ' · waiting for me to approve' : ''}</small></div>
+      <div class="me-hamt">${h.done ? (h.paid !== null && h.paid !== undefined ? money(Number(h.paid)) : money(Number(h.total))) : (h.deposit ? `${money(Number(h.deposit))} deposit paid` : '')}${h.manage ? `<a href="${escapeHTML(h.manage)}" class="me-manage">manage ›</a>` : ''}</div></div>`;
+  const services = `${up.length ? `<p class="eyebrow" style="margin:4px 0 8px;">coming up</p>${up.map(row).join('')}` : ''}
+    <p class="eyebrow" style="margin:${up.length ? 22 : 4}px 0 8px;">your services with me</p>
+    ${done.length ? done.map(row).join('') + `<div class="me-hrow" style="border-bottom:none;"><div><small>${done.length} ${done.length === 1 ? 'visit' : 'visits'}</small></div><div class="me-hamt"><small>${money(spent)} total</small></div></div>` : '<p class="opt-sub">Your finished appointments show up here.</p>'}`;
+  return `<div class="wrap theme-light">${head}
+    <div class="me-head"><div><p class="eyebrow">my ehiffect</p><h1 class="title" style="margin:4px 0 0; font-size:34px;">Hi, ${escapeHTML(ACCT.first || 'love')}</h1></div>
+      <button type="button" class="apphome-again-btn" data-action="landing-pick" data-key="service">Book again</button></div>
+    ${regLine}
+    <div class="me-city"><span>I usually book in</span>${CITIES.map(c => `<button type="button" class="city-chip sm ${(ACCT.city || '') === c ? 'on' : ''}" data-action="me-city" data-key="${c}">${c}</button>`).join('')}</div>
+    <div class="me-tabs" role="tablist">
+      <button role="tab" aria-selected="${tab === 'chat'}" class="${tab === 'chat' ? 'on' : ''}" data-action="me-tab" data-key="chat">Messages${n && tab !== 'chat' ? ` <span class="me-dot">${n}</span>` : ''}</button>
+      <button role="tab" aria-selected="${tab === 'services'}" class="${tab === 'services' ? 'on' : ''}" data-action="me-tab" data-key="services">My services${hist.length ? ` (${hist.length})` : ''}</button>
+    </div>
+    ${tab === 'chat' ? chat : services}
+    ${appCardHTML(true)}
+    <p style="text-align:center; margin:26px 0 0;"><span class="back-link" data-action="me-signout" role="button" tabindex="0">sign out of ${escapeHTML(ACCT.email || '')}</span></p>
+  </div>`;
+}
+function meWhen(h){
+  if(!h.iso) return h.date || '';
+  const d = new Date(h.iso + 'T12:00:00'), days = Math.round((Date.now() - d.getTime()) / 864e5);
+  const label = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  if(days < -1) return label + (h.time ? ' · ' + h.time : '');
+  if(days <= 0) return 'today' + (h.time ? ' · ' + h.time : '');
+  if(days < 14) return label + ' · ' + days + ' days ago';
+  if(days < 60) return label + ' · ' + Math.round(days / 7) + ' weeks ago';
+  return label + ' · ' + Math.round(days / 30.4) + ' months ago';
+}
+if(ACCT) setTimeout(() => refreshMe(true), 600);
 function flowNavHTML(){
   const inBundles = state.view === 'bundles';
   const co = state.bookStep === 'checkout' && serviceChosen();
@@ -2287,7 +2881,7 @@ function resetSelection(){
 
 function render(){
   const app = document.getElementById("app");
-  const isLight = ["landing", "aftercare", "services", "regulars"].includes(state.view);   // these pages are light; the booking flow is dark
+  const isLight = ["landing", "aftercare", "services", "regulars", "me"].includes(state.view);   // these pages are light; the booking flow is dark
   const pageBg = state.view === "model" ? "#FCE6E9" : isLight ? "#F8F3EF" : "#171214";      // the model call matches your flyer
   document.documentElement.style.background = pageBg;
   document.body.style.background = pageBg;
@@ -2306,11 +2900,18 @@ function render(){
   else if(state.view === "manage") app.innerHTML = renderManage();
   else if(state.view === "services") app.innerHTML = renderServices();
   else if(state.view === "regulars") app.innerHTML = renderRegulars();
+  else if(state.view === "me") app.innerHTML = renderMe();
+  else if(state.view === "styles") app.innerHTML = renderStyles();
   else if(state.view === "model") app.innerHTML = renderModel();
   // Style Finder modal: keep the scroll position inside it unless they moved to a new step
   const prevQmScroll = (document.querySelector('.qm-body')||{}).scrollTop || 0;
   if(state.quizOpen) app.insertAdjacentHTML('beforeend', renderQuiz());
   if(state.lookOpen) app.insertAdjacentHTML('beforeend', lookboxHTML());
+  const nav = appNavHTML(); if(nav) app.insertAdjacentHTML('beforeend', nav);
+  document.body.classList.toggle('app-nav', !!nav);
+  document.body.classList.toggle('reels-on', state.view === 'styles');
+  if(state.view === 'styles') wireReels();
+  if(state.scrollLook){ state.scrollLook = false; const pc = document.querySelector('.sr-card.on'); if(pc) setTimeout(() => { pc.scrollIntoView({ block:'center' }); const row = pc.closest('.sty-row'); if(row) row.scrollLeft = pc.offsetLeft - 16; }, 60); }
   const qmBody = document.querySelector('.qm-body');
   if(qmBody && !state.qmReset) qmBody.scrollTop = prevQmScroll;
   state.qmReset = false; state.qmEnter = false;
@@ -2771,7 +3372,7 @@ const STYLE_PHOTOS = {
 const STYLE_LOOKS = {
   si: [
     { id:"middle", tiles:["Traditional"], name:"Middle Part", desc:"Traditional sew-in, middle part, no leave-out", style:"traditional", img:"photos/sew-in-middle-part.jpg" },
-    { id:"leaveout", tiles:["Traditional"], name:"Leave-Out", desc:"Your own hair left out at the front, blended in", style:"traditional", img:"photos/sew-in-leave-out.jpg" },
+    { id:"leaveout", tiles:["Traditional"], name:"Curly", desc:"Your own hair left out at the front, blended in", style:"traditional", img:"photos/sew-in-leave-out.jpg" },
     { id:"kinky", tiles:["Traditional"], name:"Kinky Straight", desc:"Traditional sew-in with kinky straight bundles", style:"traditional", img:"photos/sew-in-kinky-straight.jpg", hair:"kinky straight" },
     { id:"v360", tiles:["Versatile"], vid:"videos/client-05.mp4", poster:"videos/client-05.jpg", name:"Versatile 360", desc:"Leave-out all around: wear it up, down or in a ponytail", style:"versatile", img:"photos/sew-in-versatile-360.jpg", flag:"Most requested" },
     { id:"vpart-lo", tiles:["Versatile"], vid:"videos/client-03.mp4", poster:"videos/client-03.jpg", name:"Versatile Part", desc:"Side or middle part, with leave-out", style:"versatile", img:"photos/sew-in-versatile-parting-leave-out.jpg" },
@@ -2984,7 +3585,7 @@ const LOOKBOOK = {
   si: [
     { src:"photos/sew-in-kinky-straight.jpg", name:"Kinky Straight", sub:"Sew-in with my kinky straight bundles" },
     { src:"photos/sew-in-versatile-360.jpg", name:"Versatile 360", sub:"Sew-in with leave-out" },
-    { src:"photos/sew-in-leave-out.jpg", name:"Leave-Out", sub:"Sew-in with leave-out" },
+    { src:"photos/sew-in-leave-out.jpg", name:"Curly", sub:"Sew-in with leave-out" },
     { src:"photos/sew-in-middle-part.jpg", name:"Middle Part", sub:"Traditional sew-in" },
     { src:"photos/sew-in-versatile-parting-leave-out.jpg", name:"Versatile Parting", sub:"Sew-in with leave-out" },
     { src:"photos/sew-in-closure-behind-hairline.jpg", name:"Closure", sub:"Sew-in with closure behind the hairline" },
@@ -3218,12 +3819,12 @@ window.addEventListener('scroll', () => {
   if(pin){ const on = y > H * 0.8; pin.classList.toggle('show', on); pin.tabIndex = on ? 0 : -1; }
 }, { passive: true });
 function renderLanding(){
+  if(appMode()) return appHomeHTML();
   return `
   <section class="home-hero theme-light" aria-label="The Ehiffect">
     <img class="home-hero-bg" src="${KIT_PHOTOS.closed}" alt="" fetchpriority="high" onerror="this.remove()"/>
     <div class="home-hero-veil"></div>
     ${modeBtnHTML()}
-    ${REGULARS_ON || REGULARS ? `<button type="button" class="regulars-link" data-action="go-regulars">${REGULARS ? '★ Regulars' : 'Regulars'}</button>` : ''}
     <div class="home-hero-top">
       <p class="eyebrow">by appointment · bloomington</p>
     </div>
@@ -3234,14 +3835,16 @@ function renderLanding(){
       <button type="button" class="home-hero-scroll" onclick="document.querySelector('.landing-wrap').scrollIntoView({behavior:'smooth'})">scroll ↓</button>
     </div>
   </section>
-  <button class="cta-btn home-pin" data-action="landing-pick" data-key="service" tabindex="-1">Reserve Your Appointment</button>
-  <div class="wrap theme-light landing-wrap" style="min-height:0; padding-top:40px;">
+  <div class="wrap theme-light landing-wrap" style="min-height:0; padding-top:28px;">
+    ${cityBannerHTML()}
+    ${meCardHTML()}
     <section class="home-reel" aria-label="Recent work">
       <p class="eyebrow" style="margin-bottom:12px;">recent work</p>
       ${heroRailHTML()}
+      <button type="button" class="home-reel-more" data-action="go-styles">Browse all styles ›</button>
     </section>
 
-    ${appCardHTML(false)}
+    ${appCardHTML(true)}
 
     ${homeReviewsHTML()}
 
@@ -3303,6 +3906,7 @@ function homeAboutHTML(){
         <button type="button" data-action="go-services-search">Services &amp; Prices</button>
         <button type="button" data-action="go-aftercare">Aftercare</button>
         <button type="button" data-action="go-questions">Questions</button>
+        <button type="button" data-action="go-me">My Ehiffect</button>
         <a href="https://instagram.com/${INSTAGRAM}" target="_blank" rel="noopener">Instagram</a>
       </nav>
       <p>@${INSTAGRAM} · Bloomington, Indiana · by appointment</p>
@@ -4071,6 +4675,8 @@ function renderCalendar(){
         <span class="cal-month">${MONTH_NAMES[m]} ${y}</span>
         <button type="button" class="cal-nav" data-action="cal-next">›</button>
       </div>
+      ${opensNote(y, m) ? `<div class="cal-opens">📅 ${opensNote(y, m)}. Check back then!</div>` : ''}
+      ${state.view === 'book' && !appMode() && TRIPS.some(x => x.added && Date.now() - x.added < FIRST_DIBS_MS && x.end >= todayStr()) ? `<div class="cal-opens">✨ My new ${escapeHTML(TRIPS.find(x => x.added && Date.now() - x.added < FIRST_DIBS_MS).city)} dates are app-only for the first 24 hours. Sign in or add the app to book them now.</div>` : ''}
       <div class="cal-dow">${DOW_LETTERS.map(l=>`<span>${l}</span>`).join('')}</div>
       <div class="cal-grid">${cells.join('')}</div>
       <div class="cal-legend">
@@ -4329,8 +4935,9 @@ function renderBook(){
           <span class="squeeze-sub">Hoping for a day that’s already reserved, or need me at short notice (even today or tomorrow)? Select this and reserved days open on the calendar below. Choose one and I’ll do my best to make room for you. Priority appointments are confirmed once I approve.</span></label>
       </div>` : ''}
       <div class="field">
+        ${cityPickHTML()}
         <label>Preferred date <span style="color:var(--pink-text);">*required</span></label>
-        ${state.view === 'book' ? quickDatesHTML() : ''}
+        ${state.view === 'book' && !(cityApplies() && !state.city) ? quickDatesHTML() : ''}
         ${renderCalendar()}
         ${dayNote ? `<div class="avail-note" style="margin-top:10px;">${dayNote}</div>` : ''}
         ${squeezeApplies() && state.date ? `<div class="avail-note" style="margin-top:8px;">${isSqueezeBooking() ? `Priority day: the ${money(SQUEEZE_IN_FEE)} priority fee is included, and I’ll confirm whether I can make room for you.` : `Good news: that day is open, so no priority fee applies.`}</div>` : ''}
@@ -4899,8 +5506,38 @@ function attachHandlers(){
       }
       else if(action.indexOf('mc-') === 0){ if((await modelAction(action, key, el)) === false) return; }
       else if(action==='toggle-mode'){ setSiteMode(!isDarkMode()); }
+      else if(action==='pick-city'){
+        saveCity(key);
+        if(state.date && cityOn(state.date) !== key){ state.date = ''; state.time = ''; }
+        const firstOpen = tripsAhead().find(x => x.city === key);
+        if(firstOpen){ const [y, m] = firstOpen.start.split('-').map(Number); const n = todayStr(); state.calendarMonth = firstOpen.start > n ? { y, m: m - 1 } : null; }
+        else state.calendarMonth = null;
+        if(ACCT && ACCT.token && ACCT.city !== key){ ACCT.city = key; acctCall({ type: 'city', token: ACCT.token, city: key }).catch(() => {}); }
+      }
+      else if(action==='city-book'){
+        state.landingMenu = false; state.quizOpen = false; refreshTakenDates(); resetSelection();
+        saveCity(key); state.view = 'book'; state.category = null; state.fabPop = true; window.scrollTo(0, 0);
+      }
+      else if(action==='me-city'){
+        if(!ACCT || !ACCT.token) return;
+        saveCity(key); ACCT.city = key; render();
+        try{ const j = await acctCall({ type: 'city', token: ACCT.token, city: key }); if(j && j.ok) meFromServer(j); }catch(e){}
+      }
       else if(action==='app-card-x'){ try{ localStorage.setItem(APP_X_KEY, '1'); }catch(e){} }
       else if(action==='install-app'){ if(installEvt){ installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){} installEvt = null; } }
+      else if(action==='go-styles'){ state.view = 'styles'; state.reelFilter = 'all'; state.reelStart = key || ''; window.scrollTo(0,0); }
+      else if(action==='reel-filter'){ state.reelFilter = key; }
+      else if(action==='reel-book'){ bookLook(key); }
+      else if(action==='again-cat'){ refreshTakenDates(); resetSelection(); state.view = 'book'; state.category = key || null; state.bookStep = 'service'; window.scrollTo(0,0); }
+      else if(action==='reel-save'){
+        let sv = savedLooks(); const on = !sv.includes(key);
+        sv = on ? sv.concat(key) : sv.filter(x => x !== key);
+        try{ localStorage.setItem(SAVED_KEY, JSON.stringify(sv)); }catch(e){}
+        if(state.reelFilter === 'saved' && !on){ render(); return; }
+        el.classList.toggle('on', on); el.setAttribute('aria-pressed', on);
+        const sc = document.querySelector('.reel-chip[data-key="saved"]'); if(sc) sc.textContent = '♡ Saved' + (sv.length ? ' ' + sv.length : '');
+        return;
+      }
       else if(action==='go-landing'){ state.view = 'landing'; state.landingMenu = false; state.error = ''; window.scrollTo(0,0); }
       else if(action==='go-back'){ if(goBack()) return; }
       else if(action==='nav-booking' || action==='nav-bundles'){
@@ -5106,8 +5743,71 @@ function attachHandlers(){
         state.galleryOpen = null;
       }
       else if(action==='gal-step'){ e.stopPropagation(); state.galleryOpen = (state.galleryOpen + Number(key) + GALLERY.length) % GALLERY.length; }
-      else if(action==='go-aftercare'){ state.view = 'aftercare'; window.scrollTo(0,0); }
+      else if(action==='go-aftercare'){ state.view = 'aftercare'; if(key && AFTERCARE[key]) state.aftercareTab = key; window.scrollTo(0,0); }
+      else if(action==='hair-checkin'){
+        const [c, w] = String(key).split(':');
+        state.meText = `Hair check-in 💗 I'm ${Math.max(1, +w || 1)} ${+w === 1 ? 'week' : 'weeks'} into my ${CAT_NAME[c] || 'install'}. `;
+        state.view = 'me'; state.meTab = 'chat'; state.meErr = ''; window.scrollTo(0,0);
+        if(ACCT){ markMeSeen(); refreshMe(true); setTimeout(() => { scrollMe(); const t = document.getElementById('me-text'); if(t){ t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 50); }
+      }
       else if(action==='go-services' || action==='go-services-search'){ state.view = 'services'; state.svcFocus = action==='go-services-search'; window.scrollTo(0,0); }
+      else if(action==='me-go'){
+        state.view = 'me'; state.meErr = ''; state.meTab = key === 'services' ? 'services' : 'chat'; window.scrollTo(0,0);
+        if(ACCT){ if(state.meTab === 'chat'){ markMeSeen(); setTimeout(scrollMe, 0); } refreshMe(true); }
+      }
+      else if(action==='go-me'){
+        state.view = 'me'; state.meErr = ''; window.scrollTo(0,0);
+        if(ACCT){ if(meUnread()) state.meTab = 'chat'; if(state.meTab !== 'services') markMeSeen(); refreshMe(true); setTimeout(scrollMe, 0); }
+      }
+      else if(action==='me-code'){
+        const em = (state.meEmail || state.email || '').trim();
+        if(!em){ state.meErr = "Type the email you booked with."; }
+        else{
+          state.meEmail = em; state.meBusy = true; state.meErr = ''; render();
+          try{ const j = await acctCall({ type: 'code', email: em }); if(j && j.ok){ state.meStep = 'code'; state.meCode = ''; } else state.meErr = (j && j.error) || "Couldn't send a code right now. Try again in a bit."; }
+          catch(err){ state.meErr = "Couldn't reach me right now. Try again in a bit."; }
+          state.meBusy = false;
+        }
+      }
+      else if(action==='me-verify'){
+        const cd = (state.meCode || '').replace(/\D/g, '');
+        if(cd.length !== 6){ state.meErr = "Type the 6-digit code from your email."; }
+        else{
+          state.meBusy = true; state.meErr = ''; render();
+          try{ const j = await acctCall({ type: 'verify', email: state.meEmail, code: cd });
+            if(j && j.ok && j.token){ ACCT = { token: j.token }; meFromServer(j); markMeSeen(); state.meStep = ''; state.meCode = ''; state.meTab = 'chat'; setTimeout(scrollMe, 0); }
+            else state.meErr = (j && j.error) || "That didn't work. Try again."; }
+          catch(err){ state.meErr = "Couldn't reach me right now. Try again in a bit."; }
+          state.meBusy = false;
+        }
+      }
+      else if(action==='me-restart'){ state.meStep = ''; state.meErr = ''; state.meCode = ''; }
+      else if(action==='me-tab'){ state.meTab = key; state.meErr = ''; if(key === 'chat'){ markMeSeen(); setTimeout(scrollMe, 0); } }
+      else if(action==='me-unsend'){
+        if(!ACCT || state.meBusy || !confirm('Unsend this message? It disappears for both of you.')) return;
+        const before = state.meMsgs; state.meMsgs = (state.meMsgs || []).filter(m => m.id !== key); render();
+        try{ const j = await acctCall({ type: 'unsend', token: ACCT.token, id: key });
+          if(j && j.ok) meFromServer(j); else { state.meMsgs = before; state.meErr = (j && j.error) || "Couldn't unsend. Try again."; } }
+        catch(err){ state.meMsgs = before; state.meErr = "Couldn't unsend — check your connection."; }
+        render(); return;
+      }
+      else if(action==='me-send'){
+        const t = (state.meText || '').trim();
+        if(!t || state.meBusy || !ACCT) return;
+        const tmp = { from: 'client', text: t, at: 'sending…' };
+        state.meBusy = true; state.meErr = ''; state.meMsgs = (state.meMsgs || []).concat([tmp]); state.meText = ''; render(); scrollMe();
+        try{ const j = await acctCall({ type: 'send', token: ACCT.token, text: t });
+          if(j && j.ok){ meFromServer(j); markMeSeen(); }
+          else{ state.meMsgs = state.meMsgs.filter(m => m !== tmp); state.meText = t; state.meErr = j && j.error === 'signedout' ? "You've been signed out. Sign in again to send." : ((j && j.error) || "Didn't send. Try again."); if(j && j.error === 'signedout'){ ACCT = null; saveAcct(); } } }
+        catch(err){ state.meMsgs = state.meMsgs.filter(m => m !== tmp); state.meText = t; state.meErr = "Didn't send — check your connection and try again."; }
+        state.meBusy = false; setTimeout(scrollMe, 0);
+      }
+      else if(action==='me-signout'){
+        if(!confirm('Sign out of My Ehiffect on this phone?')) return;
+        try{ acctCall({ type: 'signout', token: ACCT.token }); }catch(err){}
+        ACCT = null; saveAcct(); state.meMsgs = null; state.meHist = null; state.meLoaded = false; state.meStep = '';
+        if(state.regular && state.regular.acct) state.regular = null;
+      }
       else if(action==='go-regulars'){ state.view = REGULARS ? 'services' : 'regulars'; state.regError = ''; window.scrollTo(0,0); }
       else if(action==='svc-group'){ state.svcGroup = key || ''; }
       else if(action==='svc-book'){
@@ -5348,13 +6048,14 @@ function attachHandlers(){
         const baseNotes = earlyNote ? earlyNote + (state.notes ? ' | ' + state.notes : '') : state.notes;
         const notesWithLink = state.referenceLink ? `${baseNotes}${baseNotes ? ' | ' : ''}Reference link: ${state.referenceLink}` : baseNotes;
         const booking = {
-          name: state.name, phone: state.phone, ig: state.ig, email: state.email, date: state.date, time: state.time, notes: notesWithLink,
+          name: state.name, phone: state.phone, ig: state.ig, email: state.email, date: state.date, time: state.time, notes: notesWithLink, city: state.date ? cityOn(state.date) : '',
           photos: state.photos, serviceLabel: serviceLabelText() + (isSqueezeBooking() ? ` — ⚡ SQUEEZE-IN REQUEST (+${money(SQUEEZE_IN_FEE)})${isShortNotice(state.date, state.time) ? ' · LESS THAN 24 HRS' : ''}` : ''), dealsLabel: dealsLabelText(), dealKeys: state.dealsSelected.join(", "),
           bookingType: state.bookingType, partnerName: state.bookingType!=='solo' ? state.partnerName : '',
           partnerContact: state.bookingType!=='solo' ? state.partnerContact : '',
           giftKit: kitLabelText(), careKitCost: state.category==='bundles' ? (state.bundleKitUpgrade ? `Luxury Care Kit upgrade (+${money(LUXURY_KIT_PRICE)})` : 'Mini Care Kit (complimentary)') : '',
           total: (rawTotal===null ? "Quote pending" : rawTotal),
           regularKey: (REGULARS && state.category !== 'bundles') ? REGULARS.key : '',
+          regular: state.regular ? (state.regular.acct && ACCT ? { acct: ACCT.token } : { name: state.regular.name, code: state.regularCode }) : undefined,
           contentOk: contentQuestionApplies() ? state.contentOk : '',
           checkIn: state.category === 'takedown' ? { "Takedown for": state.takedownFor, "Install done by me": state.takedownBy, "Anything else": (state.takedownNote || '').trim() } : undefined
         };
@@ -5454,7 +6155,8 @@ function attachHandlers(){
     'f-partner-name':'partnerName', 'f-partner-contact':'partnerContact',
     'f-custom-details':'customDetails',
     'inq-name':'inqName', 'inq-email':'inqEmail', 'inq-phone':'inqPhone', 'inq-about':'inqAbout', 'inq-msg':'inqMsg',
-    'fb-enjoyed':'fbEnjoyed', 'fb-improve':'fbImprove'
+    'fb-enjoyed':'fbEnjoyed', 'fb-improve':'fbImprove',
+    'me-email':'meEmail', 'me-code':'meCode', 'me-text':'meText'
   };
   Object.entries(liveFieldMap).forEach(([id, key])=>{
     const el2 = document.getElementById(id);
@@ -5655,6 +6357,8 @@ function applyLiveConfig(cfg){
     else if(Array.isArray(v) && v.length) WEEKDAY_WINDOWS[k] = v.filter(w => w && /^\d{2}:\d{2}$/.test(w.start) && /^\d{2}:\d{2}$/.test(w.end)).map(w => ({ start:w.start, end:w.end }));
   });
   LATEST_BOOKABLE_TIME = /^\d{2}:\d{2}$/.test(cfg.latest || '') ? cfg.latest : LATEST_BOOKABLE_DEFAULT;
+  OPEN_DAY = Number(cfg.openDay) >= 1 && Number(cfg.openDay) <= 28 ? Number(cfg.openDay) : 0;
+  TRIPS = (Array.isArray(cfg.trips) ? cfg.trips : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.start) && /^\d{4}-\d{2}-\d{2}$/.test(x.end) && CITIES.includes(x.city));
   REVIEWS = (Array.isArray(cfg.reviews) ? cfg.reviews : []).filter(r => r && r.t && r.r >= 1 && r.r <= 5);
   REVIEW_STATS = cfg.reviewStats && cfg.reviewStats.n > 0 && cfg.reviewStats.avg >= 1 ? cfg.reviewStats : null;
   REGULARS_ON = cfg.regularsOn === true;
@@ -5750,6 +6454,9 @@ function checkRoute(){
   else if(window.location.hash === '#work'){ state.view = 'gallery'; }
   else if(window.location.hash === '#regulars'){ state.view = REGULARS ? 'services' : REGULARS_ON ? 'regulars' : 'landing'; }
   else if(window.location.hash === '#services'){ state.view = 'services'; }
+  else if(window.location.hash === '#styles'){ state.view = 'styles'; }
+  else if(/^#city=/.test(window.location.hash)){ const c = decodeURIComponent(window.location.hash.slice(6)); if(CITIES.includes(c)) saveCity(c); state.view = 'book'; state.category = null; }
+  else if(window.location.hash === '#me'){ state.view = 'me'; if(ACCT) refreshMe(true); }
   else if(/^#model(call)?$/i.test(window.location.hash)){ state.view = 'model'; loadModelBusy(); }
   else if(/^#feedback(=[a-z]+)?$/.test(window.location.hash)){
     const k = window.location.hash.replace(/^#feedback=?/, '');
@@ -5764,7 +6471,7 @@ window.addEventListener('hashchange', ()=>{ checkRoute(); render(); });
 // Reloading the page brings you back to the same screen (and your picks) instead of the homepage.
 // Kept for this browser tab only, for 2 hours. Photos and private appointment data are never saved.
 const PAGE_KEY = 'ehiffectPage';
-const PAGE_KEEP_VIEWS = ['book', 'bundles', 'services', 'aftercare', 'questions', 'gallery', 'feedback', 'model'];
+const PAGE_KEEP_VIEWS = ['styles', 'book', 'bundles', 'services', 'aftercare', 'questions', 'gallery', 'feedback', 'model', 'me'];
 const PAGE_SKIP_KEYS = ['photos', 'mPhotos', 'manage', 'manageToken', 'bookings', 'mc', 'error', 'landingMenu', 'quizOpen', 'lookOpen', 'galleryOpen', 'mBusy', 'mLoading'];
 function savePage(){
   try{

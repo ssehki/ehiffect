@@ -146,7 +146,7 @@ const ONE_TIME_DEALS = ["btc", "hallohair"];
    ================================================================ */
 // Bump this when the admin site needs a newer version of this script. The admin page compares it and tells you
 // plainly when your Sheet's script is out of date (instead of "unknown action").
-const API_VERSION = 4;
+const API_VERSION = 5;
 
 // Every price you can edit: [id, group, label, price, regular ("was") price or 0]. These are the website's
 // built-in numbers — the admin site shows them as "default" and lets you override each one.
@@ -252,11 +252,16 @@ function cfgMoney_(v){
 }
 function cfgDate_(v){ return /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : ""; }
 
+// The cities you work in. Bloomington is home; any date inside a trip (admin → Schedule → Where I'll be) is that trip's city.
+const HOME_CITY = "Bloomington", CITIES = ["Bloomington", "Fort Wayne"];
+function cityOnDate_(iso){ const t = (cfgGet_("cfg_trips", []) || []).filter(x => iso >= x.start && iso <= x.end)[0]; return t ? t.city : HOME_CITY; }
 function getSiteConfig_(){
   return {
     prices: cfgGet_("cfg_prices", {}), saleEnds: cfgGet_("cfg_sale", ""), deals: cfgGet_("cfg_deals", []),
     hours: cfgGet_("cfg_hours", {}), latest: cfgGet_("cfg_latest", ""), rebookEmails: cfgGet_("cfg_rebook", true),
-    regulars: cfgGet_("cfg_regulars", true), regularsPasswordSet: !!regularsKey_()
+    regulars: cfgGet_("cfg_regulars", true), regularsPasswordSet: !!regularsKey_(),
+    openDay: Number(cfgGet_("cfg_openday", 0)) || 0,         // 0 = always open; 1–28 = next month's dates open on this day
+    trips: cfgGet_("cfg_trips", [])                           // [{ start, end, city, added }]: when you're away from Bloomington
   };
 }
 
@@ -267,7 +272,8 @@ function publicConfig_(){
   if(hit){ try{ return JSON.parse(hit); }catch(e){} }
   const c = getSiteConfig_();
   const out = { ok: true, v: API_VERSION, prices: c.prices, saleEnds: c.saleEnds, hours: c.hours, latest: c.latest,
-    regularsOn: c.regulars !== false && c.regularsPasswordSet,   // the homepage "Regulars" link: on in admin AND a password set
+    regularsOn: c.regulars !== false && c.regularsPasswordSet, openDay: c.openDay,
+    trips: (c.trips || []).filter(t => t.end >= Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd")),   // the homepage "Regulars" link: on in admin AND a password set
     cardPay: !!square_(), cardFee: { percent: CARD_FEE_PERCENT, min: CARD_FEE_MIN },   // Square card checkout on/off, and its fee
     deals: c.deals.map(d => { const o = Object.assign({}, d); delete o.cost; delete o.oneTime; return o; }), reviews: publicReviews_(), reviewStats: reviewStats_() };
   try{ cache.put("pubcfg", JSON.stringify(out), 60); }catch(e){}
@@ -331,6 +337,16 @@ function handleSaveConfig(body){
   if(c.latest !== undefined) cfgSet_("cfg_latest", /^\d{2}:\d{2}$/.test(String(c.latest)) ? String(c.latest) : "");
   if(c.rebookEmails !== undefined) cfgSet_("cfg_rebook", c.rebookEmails !== false);
   if(c.regulars !== undefined) cfgSet_("cfg_regulars", c.regulars !== false);
+  if(c.openDay !== undefined){ const d = Math.round(Number(c.openDay)) || 0; cfgSet_("cfg_openday", d >= 1 && d <= 28 ? d : 0); }
+  if(Array.isArray(c.trips)){                               // your away dates; a new trip remembers when you added it (app users get 24 hours of first dibs)
+    const old = cfgGet_("cfg_trips", []);
+    cfgSet_("cfg_trips", c.trips.slice(0, 30).map(t => {
+      const start = cfgDate_(t && t.start), end = cfgDate_(t && t.end) || start, city = CITIES.indexOf(t && t.city) !== -1 ? t.city : "";
+      if(!start || !city || end < start) return null;
+      const same = old.filter(o => o.start === start && o.end === end && o.city === city)[0];
+      return { start: start, end: end, city: city, added: same && same.added ? same.added : Date.now() };
+    }).filter(Boolean).sort((x, y) => x.start.localeCompare(y.start)));
+  }
   try{ CacheService.getScriptCache().remove("pubcfg"); }catch(e){}
   return { ok: true, config: getSiteConfig_() };
 }
@@ -708,7 +724,7 @@ const HEADERS = [
   "manageToken", "reqDate", "reqTime", "reqReason", "reqAt", "reqWithin24", "lateNote", "checkIn", "checkInPhotos", "checkInAt",
   "thread", "threadNeedsReply", "depositEmailed", "statusEmailed", "cancelInfo", "tip", "hairCost", "source", "contentOk", "regular", "regularRate",
   "squareDeposit", "squareBalance", "balancePaid", "paidOnline", "dayOfEmailed", "rescheduleCount",
-  "approvedAt", "confirmedAt", "confirmEmailed"
+  "approvedAt", "confirmedAt", "confirmEmailed", "city"
 ];
 
 // Other header names that mean the same thing (ignores case, spaces, punctuation).
@@ -1229,7 +1245,11 @@ function handleCreate(body){
       body.notes = (body.notes ? body.notes + " " : "") + "(" + (sentRefs - photoUrls.length) + " reference photo(s) failed to save — ask the client to DM them on IG)";
     const id = "b_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
     let regularMark = "";                                  // "" = new client, "verified:150" = regular (name + code matched), "unverified" = said regular but didn't match
-    if(body.regular){ const rg = regularLookup_(body.regular.name, body.regular.code); regularMark = rg.ok ? "verified:" + rg.rate : "unverified"; }
+    if(body.regular && body.regular.acct){                // signed in to My Ehiffect: on your Regulars list = verified
+      const h = acctByToken_(body.regular.acct), last = h ? clientBookings_(h.a.email).slice(-1)[0] || {} : null;
+      const rg = h ? regularFor_(h.a.name || last.name, h.a.phone || last.phone) : null;
+      regularMark = rg ? "verified:" + rg.rate : "unverified";
+    }else if(body.regular){ const rg = regularLookup_(body.regular.name, body.regular.code); regularMark = rg.ok ? "verified:" + rg.rate : "unverified"; }
 
     const values = {
       id: id, name: body.name || "", phone: fmtPhone(body.phone), ig: body.ig || "", email: String(body.email || "").trim(),
@@ -1244,7 +1264,8 @@ function handleCreate(body){
       shipped: false, serviced: false, servicedOn: "", manageToken: newToken_(),
       contentOk: CONTENT_ANSWERS.indexOf(body.contentOk) !== -1 ? body.contentOk : "",
       regular: regularMark,
-      regularRate: regularRate
+      regularRate: regularRate,
+      city: /^\d{4}-\d{2}-\d{2}$/.test(String(body.date || "")) ? cityOnDate_(String(body.date)) : (CITIES.indexOf(body.city) !== -1 ? body.city : "")
     };
     if((modelCall || takedown) && body.checkIn && typeof body.checkIn === "object"){
       const answers = {};
@@ -1467,7 +1488,7 @@ function doGet(e){
   }
 
   // The admin site (admin.html). Same passcode as your dashboard.
-  if(["adminData", "emailDraft", "adminAct", "adminCreate", "customEmail", "saveTemplate", "setDaysOff", "adminDelete", "inquiryDone", "saveConfig", "feedbackShow"].indexOf(action) !== -1){
+  if(["adminData", "emailDraft", "adminAct", "adminCreate", "customEmail", "saveTemplate", "setDaysOff", "adminDelete", "inquiryDone", "saveConfig", "feedbackShow", "chatList", "chatGet", "chatSend", "chatDelete", "inviteList", "inviteSend"].indexOf(action) !== -1){
     let body;
     try{ body = JSON.parse(e.parameter.payload); }catch(err){ return json({ ok: false, error: "bad payload" }); }
     const auth = checkAdmin_(body.adminKey); if(auth !== "ok") return json({ ok: false, error: auth });
@@ -1480,6 +1501,13 @@ function doGet(e){
       if(rid){ try{ const t = JSON.stringify(result); if(t.length < 90000) CacheService.getScriptCache().put(rid, t, 600); }catch(err){} }
       return json(result);
     }catch(err){ return json({ ok: false, error: String(err && err.message || err) }); }
+  }
+
+  // "My Ehiffect": client sign-in by emailed code, their chat with you and their service history.
+  if(action === "account"){
+    let body;
+    try{ body = JSON.parse(e.parameter.payload); }catch(err){ return json({ ok: false, error: "bad payload" }); }
+    try{ return json(handleAccount(body)); }catch(err){ return json({ ok: false, error: "Couldn't reach me right now. Please try again in a bit." }); }
   }
 
   // The website's Regulars page: a correct password unlocks the regulars' prices.
@@ -2097,6 +2125,248 @@ function handleReply(body){
   });
 }
 
+/* ================================================================
+   CLIENT ACCOUNTS — "My Ehiffect" on the website
+   Anyone who has booked with their email signs in with that email + a 6-digit code emailed to them, and stays
+   signed in on that phone. Inside: a chat with you, every service they've had, and — only if they're on your
+   Regulars list — their kept rate. Chats live in the "Client Chats" tab, accounts in "Client Accounts".
+   Only you can delete messages.
+   ================================================================ */
+const CHAT_SHEET = "Client Chats", ACCT_SHEET = "Client Accounts";
+const CHAT_HEAD = ["id", "email", "name", "from", "text", "at", "deleted"];
+const ACCT_HEAD = ["email", "name", "phone", "tokens", "created", "lastSeen", "invited", "lastRead", "city"];
+// Where a client books: what they picked in the app, else the city of their latest booking ("" = not known yet).
+function clientCity_(a, bs){ if(a && CITIES.indexOf(String(a.city)) !== -1) return String(a.city); const c = (bs || []).slice().reverse().filter(b => CITIES.indexOf(String(b.city)) !== -1)[0]; return c ? String(c.city) : ""; }
+function normEmail_(e){ return String(e || "").trim().toLowerCase(); }
+function tab_(name, head){
+  const sh = getOrCreateSheet(name);
+  if(sh.getLastRow() === 0){ sh.appendRow(head); try{ sh.setFrozenRows(1); sh.getRange(1, 1, 1, head.length).setFontWeight("bold"); }catch(e){} }
+  const v = sh.getDataRange().getValues(), h = v[0].map(String);
+  head.forEach(k => { if(h.indexOf(k) === -1){ h.push(k); sh.getRange(1, h.length).setValue(k); } });
+  const rows = v.slice(1).map((r, i) => { const o = { _row: i + 2 }; h.forEach((k, j) => o[k] = r[j] === undefined ? "" : r[j]); return o; });
+  return { sh: sh, rows: rows, set: (row, k, val) => sh.getRange(row, h.indexOf(k) + 1).setValue(val), add: o => sh.appendRow(h.map(k => o[k] === undefined ? "" : o[k])) };
+}
+function clientBookings_(email, all){ const e = normEmail_(email); return e ? (all || readBookings()).filter(b => normEmail_(b.email) === e) : []; }
+function acctByToken_(token){
+  token = String(token || "");
+  if(!/^[a-f0-9]{32,48}$/.test(token)) return null;
+  const t = tab_(ACCT_SHEET, ACCT_HEAD);
+  const a = t.rows.find(r => String(r.tokens).split("|").indexOf(token) !== -1);
+  return a ? { a: a, t: t } : null;
+}
+// Their kept rate, only when you put them on your Regulars list (matched by phone, then by name).
+function regularFor_(name, phone){
+  const cfg = regularsConfig_(), pk = phoneKey(phone || ""), nk = normName_(name);
+  const hit = cfg.clients.find(c => (pk.length >= 7 && phoneKey(c.phone || "") === pk)) || cfg.clients.find(c => nk && normName_(c.name) === nk);
+  return hit ? { name: hit.name, rate: hit.rate !== null ? hit.rate : cfg.rate } : null;
+}
+// Every message with this client: the new chat plus messages sent on their appointment pages.
+function conversation_(email, all){
+  const e = normEmail_(email), out = [];
+  tab_(CHAT_SHEET, CHAT_HEAD).rows.forEach(r => { if(normEmail_(r.email) === e && !isTrue(r.deleted)) out.push({ id: "c:" + r.id, from: r.from === "me" ? "me" : "client", text: String(r.text), at: asText(r.at) }); });
+  clientBookings_(e, all).forEach(b => readThread(b).forEach((m, i) => {
+    if(m && !m.deleted) out.push({ id: "b:" + b.id + ":" + i, from: m.from === "me" ? "me" : "client", text: String(m.text || ""), at: String(m.at || ""), about: cleanService(b) + (asDate(b.date) ? " · " + asDate(b.date) : "") });
+  }));
+  const t = s => { const d = parseSubmitted(String(s)); return d ? d.getTime() : 0; };
+  return out.sort((x, y) => t(x.at) - t(y.at));
+}
+function historyOf_(email, all){
+  const paidOf = b => String(b.amountPaid).trim() !== "" && !isNaN(Number(b.amountPaid)) ? Number(b.amountPaid) : (isServiced(b) ? (hasGrandOverride(b) ? Number(b.grandTotal) : Number(b.total)) || 0 : null);
+  return clientBookings_(email, all).filter(b => ["approved", "pending"].indexOf(b.status) !== -1 || isServiced(b))
+    .map(b => ({ service: cleanService(b), date: asDate(b.date), iso: isoOf(b), time: asTime(b.time), status: b.status, done: isServiced(b) || (b.status === "approved" && isoOf(b) && isoOf(b) < Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd")),
+                 total: Number(b.total) || 0, paid: paidOf(b), deposit: isPaid(b) && !isRefunded(b) ? depositFor_(b) : 0, manage: isActive(b) ? manageUrl(b) : "" ,
+                 // for the app home's "next appointment" card: what it costs, the deposit, and their hair check-in
+                 next: isActive(b) ? nextInfo_(b) : null }))
+    .sort((x, y) => String(y.iso).localeCompare(String(x.iso)));
+}
+function nextInfo_(b){
+  const ci = readCheckIn(b), needs = !isBundle(b) && !isConsult(b) && !isTakedown_(b);
+  return { total: hasGrandOverride(b) ? Number(b.grandTotal) : (Number(b.total) || 0), depositDue: depositFor_(b), depositPaid: isPaid(b), balance: balanceDue_(b), balancePaid: isTrue(b.balancePaid),
+           isConsult: isConsult(b), isBundle: isBundle(b), card: !!square_(),
+           checkIn: !needs ? "" : !ci ? "none" : ci[CARRIED_KEY] ? "carried" : "sent", checkInAt: ci && ci[CARRIED_KEY] ? String(ci[CARRIED_KEY]) : asText(b.checkInAt),
+           checkInUrl: needs ? manageUrl(b, "checkin") : "" };
+}
+function acctShape_(a, all){
+  const bs = clientBookings_(a.email, all), last = bs[bs.length - 1] || {};
+  const name = String(a.name || last.name || ""), phone = String(a.phone || last.phone || "");
+  const reg = regularFor_(name, phone);
+  return { ok: true, email: a.email, name: name, first: name.split(/\s+/)[0] || "", phone: fmtPhone(phone), regular: reg ? { rate: reg.rate } : null, city: clientCity_(a, bs),
+           messages: conversation_(a.email, all), history: historyOf_(a.email, all) };
+}
+
+function handleAccount(body){
+  const type = String(body.type || "");
+  const cache = CacheService.getScriptCache();
+  if(type === "code"){                                   // step 1: email a sign-in code
+    const email = normEmail_(body.email);
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: "Type the email you booked with." };
+    const sends = Number(cache.get("acs_" + email) || 0);
+    if(sends >= 5) return { ok: false, error: "Too many codes. Please wait 15 minutes, or DM @ehiffect." };
+    const all = readBookings(), bs = clientBookings_(email, all);
+    if(!bs.length) return { ok: false, error: "I don't see a booking with that email yet. Use the email from your booking, or book first!" };
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    cache.put("acc_" + email, code, 900); cache.put("acs_" + email, String(sends + 1), 900); cache.remove("acf_" + email);
+    const b = bs[bs.length - 1];
+    sendMail_({ to: email, subject: "Your Ehiffect code: " + code, name: "The Ehiffect", replyTo: NOTIFY_EMAIL,
+      body: "Hi " + firstName(b) + ",\n\nYour sign-in code is " + code + "\n\nIt works for 15 minutes. If you didn't ask for it, you can ignore this.\n\nEhi",
+      htmlBody: '<div style="font-family:Helvetica,Arial,sans-serif;max-width:520px;margin:0 auto;padding:8px;color:#211A1B;font-size:15px;line-height:1.6"><p style="font-family:Georgia,serif;font-size:24px;margin:0">The Ehiffect</p><p>Hi ' + esc(firstName(b)) + ',</p><p>Your sign-in code is</p><p style="font-size:32px;letter-spacing:.2em;font-weight:bold;margin:6px 0 18px">' + code + '</p><p style="color:#8C7B7E;font-size:13px">It works for 15 minutes. If you didn\'t ask for it, you can ignore this.</p><p>Ehi</p></div>' });
+    return { ok: true };
+  }
+  if(type === "verify"){                                 // step 2: code in, long-lived sign-in out
+    const email = normEmail_(body.email), want = cache.get("acc_" + email), fails = Number(cache.get("acf_" + email) || 0);
+    if(fails >= 6){ cache.remove("acc_" + email); return { ok: false, error: "Too many wrong tries. Ask for a new code." }; }
+    if(!want || !sameText_(want, String(body.code || "").replace(/\D/g, ""))){ cache.put("acf_" + email, String(fails + 1), 900); return { ok: false, error: "That code didn't match. Check your email and try again." }; }
+    cache.remove("acc_" + email); cache.remove("acf_" + email);
+    return withLock(() => {
+      const all = readBookings(), t = tab_(ACCT_SHEET, ACCT_HEAD), token = newToken_();
+      let a = t.rows.find(r => normEmail_(r.email) === email);
+      const last = clientBookings_(email, all).slice(-1)[0] || {};
+      if(a){ const toks = String(a.tokens || "").split("|").filter(Boolean).slice(-4).concat(token).join("|"); t.set(a._row, "tokens", toks); t.set(a._row, "lastSeen", nowStamp()); a.tokens = toks; }
+      else { a = { email: email, name: last.name || "", phone: fmtPhone(last.phone || ""), tokens: token, created: nowStamp(), lastSeen: nowStamp(), invited: "", lastRead: "" }; t.add(a); }
+      return Object.assign(acctShape_(a, all), { token: token });
+    });
+  }
+  const hit = acctByToken_(body.token);
+  if(!hit) return { ok: false, error: "signedout" };
+  const a = hit.a;
+  if(type === "get"){ try{ hit.t.set(a._row, "lastSeen", nowStamp()); }catch(e){} return acctShape_(a); }
+  if(type === "send"){
+    const text = clip(body.text, 1000);
+    if(!text) return { ok: false, error: "Type a message first." };
+    return withLock(() => {
+      const all = readBookings(), sh = acctShape_(a, all);
+      tab_(CHAT_SHEET, CHAT_HEAD).add({ id: "m" + Date.now() + Math.floor(Math.random() * 1000), email: normEmail_(a.email), name: sh.name, from: "client", text: text, at: nowStamp(), deleted: false });
+      notifyMe("💬 " + (sh.first || "A client") + " messaged you", sh.name + " (" + a.email + "):\n\n" + text + "\n\nReply in your admin → Chats.");
+      refreshSoon();
+      return acctShape_(a, all);
+    });
+  }
+  if(type === "city"){                                  // "I usually book in…", so your city emails reach the right people
+    const city = CITIES.indexOf(body.city) !== -1 ? body.city : "";
+    hit.t.set(a._row, "city", city); a.city = city;
+    return acctShape_(a);
+  }
+  if(type === "unsend"){                                // their own chat message, only for 15 minutes after sending
+    const id = String(body.id || "").replace(/^c:/, ""), sentAt = Number(id.slice(1, 14));
+    if(!(Date.now() - sentAt < 15 * 60 * 1000)) return { ok: false, error: "Messages can only be unsent for 15 minutes." };
+    return withLock(() => {
+      const t = tab_(CHAT_SHEET, CHAT_HEAD), r = t.rows.find(x => String(x.id) === id && x.from === "client" && normEmail_(x.email) === normEmail_(a.email));
+      if(!r) return { ok: false, error: "Couldn't find that message." };
+      t.set(r._row, "deleted", true);
+      return acctShape_(a);
+    });
+  }
+  if(type === "signout"){
+    const toks = String(a.tokens || "").split("|").filter(x => x && x !== String(body.token)).join("|");
+    hit.t.set(a._row, "tokens", toks); return { ok: true };
+  }
+  return { ok: false, error: "unknown" };
+}
+
+/* ---------- your side (admin → Chats) ---------- */
+// One row per client you've talked with, newest first.
+function chatList_(all){
+  all = all || readBookings();
+  const accts = {}; tab_(ACCT_SHEET, ACCT_HEAD).rows.forEach(r => { accts[normEmail_(r.email)] = r; });
+  const by = {};
+  const t = s => { const d = parseSubmitted(String(s)); return d ? d.getTime() : 0; };
+  const put = (email, name, m) => {
+    const e = normEmail_(email); if(!e) return;
+    const c = by[e] || (by[e] = { email: e, name: name || "", last: null, unread: false, count: 0 });
+    if(name && !c.name) c.name = name;
+    c.count++;
+    if(!c.last || t(m.at) >= t(c.last.at)) c.last = m;
+  };
+  tab_(CHAT_SHEET, CHAT_HEAD).rows.forEach(r => { if(!isTrue(r.deleted)) put(r.email, r.name, { from: r.from, text: String(r.text), at: asText(r.at) }); });
+  all.forEach(b => { if(b.email) readThread(b).forEach(m => { if(m && !m.deleted) put(b.email, b.name, { from: m.from, text: String(m.text || ""), at: String(m.at || "") }); }); });
+  return Object.keys(by).map(e => {
+    const c = by[e], a = accts[e];
+    c.unread = !!(c.last && c.last.from !== "me" && (!a || t(c.last.at) > t(a.lastRead)));
+    c.hasAccount = !!(a && String(a.tokens || "").trim());
+    c.lastAt = c.last ? c.last.at : ""; c.lastText = c.last ? (c.last.from === "me" ? "You: " : "") + c.last.text.slice(0, 120) : "";
+    delete c.last; return c;
+  }).sort((x, y) => t(y.lastAt) - t(x.lastAt));
+}
+function markChatRead_(email){
+  const t = tab_(ACCT_SHEET, ACCT_HEAD), e = normEmail_(email);
+  const a = t.rows.find(r => normEmail_(r.email) === e);
+  if(a) t.set(a._row, "lastRead", nowStamp());
+  else t.add({ email: e, created: nowStamp(), lastRead: nowStamp() });
+}
+function adminChat_(action, body){
+  const email = normEmail_(body.email);
+  if(action === "chatList") return { ok: true, chats: chatList_() };
+  if(action === "chatGet"){ if(!email) return { ok: false }; withLock(() => markChatRead_(email)); const all = readBookings(); return { ok: true, email: email, messages: conversation_(email, all), history: historyOf_(email, all), name: (clientBookings_(email, all).slice(-1)[0] || {}).name || "" }; }
+  if(action === "chatSend"){
+    const text = clip(body.text, 1000);
+    if(!email || !text) return { ok: false, error: "Write a message first." };
+    return withLock(() => {
+      const all = readBookings(), bs = clientBookings_(email, all), last = bs[bs.length - 1];
+      if(!last) return { ok: false, error: "No booking with that email." };
+      tab_(CHAT_SHEET, CHAT_HEAD).add({ id: "m" + Date.now() + Math.floor(Math.random() * 1000), email: email, name: last.name, from: "me", text: text, at: nowStamp(), deleted: false });
+      markChatRead_(email);
+      bs.forEach(b => { if(isTrue(b.threadNeedsReply)){ const sheet = getSheet(); setCell(sheet, getColumns(sheet).map, "threadNeedsReply", b.row, false); } });
+      sendClientEmail(last, "New message from Ehi 💬", ["You have a new message:", "“" + text + "”", "Reply in My Ehiffect on the website (sign in with this email). Tip: add it to your home screen so I'm one tap away."],
+        { url: SITE_URL + "#me", linkLabel: "Open my messages" });
+      refreshSoon();
+      return { ok: true, messages: conversation_(email, all) };
+    });
+  }
+  if(action === "chatDelete"){                            // gone for both of you
+    const id = String(body.id || "");
+    return withLock(() => {
+      if(id.indexOf("c:") === 0){
+        const t = tab_(CHAT_SHEET, CHAT_HEAD), r = t.rows.find(x => String(x.id) === id.slice(2));
+        if(r) t.set(r._row, "deleted", true);
+      }else if(id.indexOf("b:") === 0){
+        const parts = id.split(":"), i = Number(parts.pop()), key = parts.slice(1).join(":");
+        const b = readBookings().find(x => x.id === key);
+        if(b){ const th = readThread(b); if(th[i]){ th[i].deleted = true; const sheet = getSheet(); setCell(sheet, getColumns(sheet).map, "thread", b.row, JSON.stringify(th)); } }
+      }
+      return { ok: true, messages: conversation_(email) };
+    });
+  }
+  if(action === "inviteList"){                            // returning clients you could invite to the app
+    const all = readBookings(), t = tab_(ACCT_SHEET, ACCT_HEAD), accts = {};
+    t.rows.forEach(r => { accts[normEmail_(r.email)] = r; });
+    const by = {};
+    all.forEach(b => {
+      const e = normEmail_(b.email); if(!e || !(b.status === "approved" || isServiced(b))) return;
+      const c = by[e] || (by[e] = { email: e, name: b.name, visits: 0, lastIso: "" });
+      c.visits++; c.name = b.name || c.name; if(isoOf(b) > c.lastIso) c.lastIso = isoOf(b);
+    });
+    return { ok: true, clients: Object.keys(by).map(e => Object.assign(by[e], {
+      regular: !!regularFor_(by[e].name, ""), city: clientCity_(accts[e], clientBookings_(e, all)), invited: String((accts[e] || {}).invited || ""), signedUp: !!(accts[e] && String(accts[e].tokens || "").trim()) }))
+      .sort((x, y) => y.lastIso.localeCompare(x.lastIso)) };
+  }
+  if(action === "inviteSend"){
+    const list = (body.emails || []).map(normEmail_).filter(Boolean).slice(0, 80);
+    return withLock(() => {
+      const all = readBookings(), t = tab_(ACCT_SHEET, ACCT_HEAD);
+      let sent = 0;
+      list.forEach(e => {
+        const bs = clientBookings_(e, all), last = bs[bs.length - 1]; if(!last) return;
+        const reg = regularFor_(last.name, last.phone);
+        const custom = clip(body.message, 4000);           // your own words from admin (the "Email your clients" draft)
+        const paras = custom ? custom.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).concat(reg ? ["★ You're one of my regulars, so your regular rate is applied automatically when you're signed in."] : []) : [
+          "I made booking with me easier. Open the link below, sign in with this email, and you'll have:",
+          "💬 a chat with me, right in the app\n🗓 every service you've had with me\n" + (reg ? "★ your regular rate, already applied\n" : "") + "📲 one-tap booking from your home screen",
+          "To add it to your home screen: on iPhone tap Share → Add to Home Screen. On Android tap ⋮ → Add to Home screen."
+        ];
+        const ok = sendClientEmail(last, clip(body.subject, 120) || "Ehiffect is on your phone now 💗", paras, (CITIES.indexOf(body.city) !== -1 ? { url: SITE_URL + "#city=" + encodeURIComponent(body.city), linkLabel: "Book in " + body.city } : { url: SITE_URL + "#me", linkLabel: "Open My Ehiffect" }));
+        if(ok){
+          sent++;
+          const a = t.rows.find(r => normEmail_(r.email) === e);
+          if(a) t.set(a._row, "invited", nowStamp());
+          else { const n = { email: e, name: last.name, phone: fmtPhone(last.phone || ""), created: nowStamp(), invited: nowStamp() }; t.add(n); t.rows.push(Object.assign({ _row: t.sh.getLastRow() }, n)); }
+        }
+      });
+      return { ok: true, sent: sent };
+    });
+  }
+  return { ok: false, error: "unknown action" };
+}
+
 /* ---------- the "Client Updates" tab ---------- */
 
 const UPD_HEAD = 3, UPD_ACT = 6, UPD_SEND = 7, UPD_KIND = 8, UPD_ID = 9;
@@ -2224,7 +2494,7 @@ function ensureToken(b){
 // Everything the admin site shows about one booking.
 function adminBooking(b, settings){
   return Object.assign(toWebsiteShape(b, settings), {
-    row: b.row, kitPacked: isPacked(b), shipped: isShipped(b), serviced: isServiced(b), servicedOn: asDate(b.servicedOn) || String(b.servicedOn || ""),
+    row: b.row, city: String(b.city || ""), kitPacked: isPacked(b), shipped: isShipped(b), serviced: isServiced(b), servicedOn: asDate(b.servicedOn) || String(b.servicedOn || ""),
     amountPaid: String(b.amountPaid) === "" ? "" : Number(b.amountPaid), grandTotal: String(b.grandTotal) === "" ? "" : Number(b.grandTotal),
     rebookEmailed: isTrue(b.rebookEmailed) ? "sent" : String(b.rebookEmailed || ""), lastEmail: String(b.lastEmail || ""), emailLog: String(b.emailLog || "").split("\n").filter(Boolean), checkInAt: asText(b.checkInAt), hairOrdered: isHairOrdered(b), hairOrderedOn: String(b.hairOrderedOn || ""),
     needsHair: needsHairFromMe(b), hairDetails: hairDetails(b), isConsult: isConsult(b), dateIso: isoOf(b), timeMin: parseMinutes(b),
@@ -2283,7 +2553,7 @@ function adminData(){
   return { ok: true, regulars: regularsAdmin_(), bookings: all.map(b => Object.assign(adminBooking(b, settings), { priorVisits: Math.max(0, (visits[phoneKey(b.phone)] || 0) - (b.status === "approved" ? 1 : 0)) })), templates: getTemplates(), daysOff: getDaysOff(), version: API_VERSION, mailErrors: mailErrors_(), calendar: calendarInfo_(), builtinDeals: BUILTIN_DEALS, defaultHours: DEFAULT_HOURS, defaultLatest: "19:00", guides: AFTERCARE_GUIDES,
            config: getSiteConfig_(), catalog: PRICE_CATALOG.map(r => ({ id: r[0], group: r[1], label: r[2], price: r[3], was: r[4] || 0 })),
            inquiries: readInquiries_().filter(q => q.status !== "done").reverse().slice(0, 40),
-           feedback: readFeedback_().reverse().slice(0, 200), feedbackUrl: feedbackUrl_(),
+           feedback: readFeedback_().reverse().slice(0, 200), feedbackUrl: feedbackUrl_(), chats: (() => { try{ return chatList_(all); }catch(e){ return []; } })(),
            settings: settings, cashtag: CASHTAG, siteUrl: SITE_URL };
 }
 
@@ -2653,6 +2923,7 @@ function adminApi(action, body){
   if(action === "saveTemplate"){ saveTemplate(body.kind, body.reset ? null : body.template); return { ok: true, templates: getTemplates() }; }
   if(action === "setDaysOff"){ const d = setDaysOff(body.daysOff); return { ok: true, daysOff: d }; }
   if(action === "reply"){ return handleReply(body); }
+  if(["chatList", "chatGet", "chatSend", "chatDelete", "inviteList", "inviteSend"].indexOf(action) !== -1) return adminChat_(action, body);
   return { ok: false, error: "unknown action" };
 }
 

@@ -21,7 +21,7 @@
     --bg:#171214; --panel:#1F1719; --panel-2:#2A2023; --pink:#E38AAE; --pink-deep:#C97A9B; --pink-soft:rgba(227,138,174,.12);
     --cream:#F4EAE5; --muted:#A6969A; --line:rgba(227,138,174,.22); --line-2:rgba(244,234,229,.08);
     --good:#8fd487; --good-bg:#203320; --bad:#e39997; --bad-bg:#3a1f22; --warn:#f0d48a; --warn-bg:#3a3020;
-    --tab-h:0px;   /* the old bottom tab bar is gone (nav is at the top now) */
+    --tab-h:max(92px, calc(78px + env(safe-area-inset-bottom)));   /* the bottom bar with your main sections */
   }
   *{ box-sizing:border-box; }
   html,body{ margin:0; background:var(--bg); color:var(--cream); font-family:'Work Sans', system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
@@ -30,7 +30,27 @@
   button{ cursor:pointer; }
   a{ color:var(--pink); }
   .serif{ font-family:'Cormorant Garamond', Georgia, serif; }
-  .page{ max-width:680px; margin:0 auto; padding:18px 16px calc(40px + env(safe-area-inset-bottom)); }
+  .page{ max-width:680px; margin:0 auto; padding:18px 16px calc(40px + var(--tab-h)); }
+  .botnav{ position:fixed; left:0; right:0; bottom:0; z-index:40; display:flex; justify-content:center; background:rgba(23,18,20,.97); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-top:1px solid var(--line); padding:8px 6px max(30px, calc(18px + env(safe-area-inset-bottom))); }
+  .botnav .navlink{ flex:1; max-width:120px; flex-direction:column; gap:3px; padding:6px 2px 7px; border-radius:12px; font-size:11px; }
+  .botnav .navlink .ic{ font-size:19px; }
+  .botnav .navlink .badge{ position:absolute; top:2px; left:calc(50% + 6px); margin:0; background:var(--pink); color:#241318; font-size:10px; font-weight:700; border-radius:999px; min-width:17px; height:17px; padding:0 4px; display:flex; align-items:center; justify-content:center; }
+  .botnav .navlink.on{ background:none; color:var(--pink); }
+  .botnav .navlink.on .badge{ background:var(--pink); color:#241318; min-width:17px; padding:0 4px; font-size:10px; }
+  html.light .botnav{ background:rgba(248,243,239,.96); border-top:1px solid var(--line-2); }
+  html.light .botnav .navlink.on{ background:none; color:var(--cream); font-weight:600; }
+  html.light .botnav .navlink.on .badge{ color:#fff; background:var(--pink-deep); }
+  .home-tabs{ position:sticky; top:calc(54px + env(safe-area-inset-top)); z-index:15; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:-4px -16px 18px; padding:8px 16px; background:var(--bg); }
+  .home-tabs::-webkit-scrollbar{ display:none; }
+  .home-tab{ flex-shrink:0; display:flex; align-items:center; gap:6px; padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--muted); font:inherit; font-size:13px; cursor:pointer; white-space:nowrap; }
+  .home-tab b{ font-size:12px; font-weight:700; color:var(--cream); }
+  .home-tab.hot{ border-color:var(--pink); color:var(--cream); }
+  .home-tab.hot b{ color:var(--pink); }
+  .home-tab.on{ background:var(--pink); border-color:var(--pink); color:#241318; font-weight:600; }
+  .home-tab.on b{ color:#241318; }
+  html.light .home-tab.on{ background:var(--cream); border-color:var(--cream); color:#fff; }
+  html.light .home-tab.on b{ color:#fff; }
+  .home-body > h2.sec:first-child{ margin-top:4px; }
 
   /* header */
   .hello{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin:6px 0 22px; }
@@ -111,8 +131,8 @@
   .navlink.on .badge{ background:none; color:#241318; min-width:0; padding:0; font-size:12px; }   /* on the selected tab the count is just a number, not a box */
   .brand:focus-visible, .navlink:focus-visible{ outline:2px solid var(--pink); outline-offset:2px; }
   @media (max-width:600px){
-    .topnav-in{ flex-wrap:wrap; row-gap:4px; padding:8px 12px 6px; }
-    .navlinks{ width:100%; margin-left:0; }
+    .topnav-in{ padding:8px 12px; }
+    .navlink{ padding:7px 9px; font-size:12.5px; }
   }
   .tab .badge{ position:absolute; top:8px; left:calc(50% + 8px); background:var(--pink); color:#241318; font-size:10px; font-weight:700; border-radius:999px; min-width:17px; height:17px; padding:0 4px; display:flex; align-items:center; justify-content:center; }
 
@@ -123,7 +143,8 @@
   .field textarea{ min-height:90px; resize:vertical; line-height:1.5; }
   .in:focus, .field input:focus, .field textarea:focus, .field select:focus{ outline:2px solid var(--pink); outline-offset:1px; }
   .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .rg-row{ display:grid; grid-template-columns:1.4fr .8fr 1fr auto; gap:6px; margin-bottom:6px; align-items:center; }
+  .grid2 input[type=date]{ min-width:0; width:100%; box-sizing:border-box; }
+  .rg-row{ display:grid; grid-template-columns:1.1fr 1.35fr .65fr auto; gap:6px; margin-bottom:6px; align-items:center; }
   .rg-row input{ min-width:0; padding:9px 8px; font-size:14px; }
   .cal{ margin:10px 0 4px; padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--panel-2); }
   .cal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
@@ -169,6 +190,13 @@
   .bub{ max-width:85%; padding:8px 11px; border-radius:11px; font-size:13.5px; line-height:1.45; }
   .bub span{ display:block; font-size:10.5px; opacity:.7; margin-top:3px; }
   .bub.me{ align-self:flex-end; background:var(--pink); color:#241318; border-bottom-right-radius:3px; }
+  .bub{ cursor:pointer; } .bub.sel{ outline:2px solid var(--pink); }
+  .chat-wrap{ display:flex; flex-direction:column; min-height:calc(100dvh - 120px); }
+  .chat-top{ display:flex; gap:10px; align-items:center; margin:0 0 10px; }
+  .chat-thread{ flex:1; display:flex; flex-direction:column; gap:8px; overflow-y:auto; max-height:calc(100dvh - 330px); min-height:200px; padding:10px 2px; }
+  .chat-compose{ display:flex; gap:8px; align-items:flex-end; position:sticky; bottom:var(--tab-h); background:var(--bg); padding:8px 0; }
+  .chat-compose textarea{ flex:1; resize:none; font:inherit; font-size:15px; padding:10px 12px; border-radius:18px; border:1px solid var(--line); background:var(--panel); color:var(--cream); }
+  .dot-new{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--pink); margin-right:7px; vertical-align:middle; }
   .bub.them{ align-self:flex-start; background:var(--panel-2); border:1px solid var(--line); border-bottom-left-radius:3px; }
   h3.grp{ font-family:'Cormorant Garamond', serif; font-weight:600; font-size:19px; margin:20px 0 4px; }
   .prow{ display:flex; gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--line-2); }
@@ -358,7 +386,7 @@ const store = { get(){ try{ return localStorage.getItem(KEY_STORE) || sessionSto
                 set(v, remember){ try{ (remember ? localStorage : sessionStorage).setItem(KEY_STORE, v); }catch(e){} },
                 clear(){ try{ localStorage.removeItem(KEY_STORE); sessionStorage.removeItem(KEY_STORE); }catch(e){} } };
 
-const ADMIN_NEEDS_VERSION = 4;       // the newest script version this page expects (Code.gs API_VERSION)
+const ADMIN_NEEDS_VERSION = 5;       // the newest script version this page expects (Code.gs API_VERSION)
 let reqCounter = 0;
 // Talks to your Sheet. Phones drop connections, and Google's script can be slow to wake up, so a failed request is
 // retried (up to 3 times). Every request carries an id, so if the first attempt actually went through (and only the
@@ -559,7 +587,7 @@ function needsCount(){ if(!S.data) return 0; const L = lists(); return L.request
 
 /* ============== screens ============== */
 // The nav bar across the top: The Ehiffect (home) and every section. Stays put while you scroll.
-const NAV = [["inbox","⌂","Home"],["schedule","◷","Schedule"],["clients","♡","Clients"],["hair","✂︎","Hair"],["more","$","Money"],["feedback","★","Feedback"]];
+const NAV = [["inbox","⌂","Home"],["chats","✉","Chats"],["schedule","◷","Schedule"],["clients","♡","Clients"],["hair","✂︎","Hair"],["more","$","Money"],["feedback","★","Feedback"]];
 function hasModels(){ return ((S.data && S.data.bookings) || []).some(b => b.isModel); }
 function navItems(){ return hasModels() ? [NAV[0], ["models","✦","Models"]].concat(NAV.slice(1)) : NAV; }
 
@@ -614,11 +642,14 @@ function modelsScreen(){
     }).join("")}
   </div>`;
 }
+const BOTTOM_TABS = ["inbox", "chats", "schedule", "clients", "more"];
 function topNav(n, fbN){
-  return `<header class="topnav"><div class="topnav-in">
+  const link = ([k, ic, l]) => `<button class="navlink ${S.tab === k ? 'on' : ''}" data-a="tab" data-k="${k}" aria-current="${S.tab === k ? 'page' : 'false'}"><span class="ic" aria-hidden="true">${ic}</span><span class="lb">${l}</span>${k === 'inbox' && n ? `<span class="badge">${n}</span>` : ''}${k === 'feedback' && fbN ? `<span class="badge">${fbN}</span>` : ''}${k === 'chats' && chatUnread() ? `<span class="badge">${chatUnread()}</span>` : ''}</button>`;
+  return `<nav class="botnav" aria-label="Main sections">${navItems().filter(x => BOTTOM_TABS.includes(x[0])).map(link).join("")}</nav>
+  <header class="topnav"><div class="topnav-in">
     <button class="brand" data-a="tab" data-k="inbox" aria-label="The Ehiffect, go to Home">The Ehiffect</button>
-    <nav class="navlinks" aria-label="Sections">
-      ${navItems().map(([k, ic, l]) => `<button class="navlink ${S.tab === k ? 'on' : ''}" data-a="tab" data-k="${k}" aria-current="${S.tab === k ? 'page' : 'false'}"><span class="ic" aria-hidden="true">${ic}</span>${l}${k === 'inbox' && n ? `<span class="badge">${n}</span>` : ''}${k === 'feedback' && fbN ? `<span class="badge">${fbN}</span>` : ''}</button>`).join("")}
+    <nav class="navlinks" aria-label="More sections">
+      ${navItems().filter(x => !BOTTOM_TABS.includes(x[0])).map(([k, ic, l]) => `<button class="navlink ${S.tab === k ? 'on' : ''}" data-a="tab" data-k="${k}" aria-current="${S.tab === k ? 'page' : 'false'}"><span class="ic" aria-hidden="true">${ic}</span>${l}${k === 'inbox' && n ? `<span class="badge">${n}</span>` : ''}${k === 'feedback' && fbN ? `<span class="badge">${fbN}</span>` : ''}${k === 'chats' && chatUnread() ? `<span class="badge">${chatUnread()}</span>` : ''}</button>`).join("")}
       <a class="navlink" href="${SITE_URL}" target="_blank" rel="noopener">Site ↗</a>
     </nav>
   </div></header>`;
@@ -627,7 +658,7 @@ function render(){
   const app = document.getElementById("app");
   if(!S.key || (!S.data && !S.loading)){ app.innerHTML = loginScreen(); renderLayer(); const i = document.getElementById("pass"); if(i) i.focus(); return; }
   if(S.loading && !S.data){ app.innerHTML = `<div class="login"><h1>The Ehiffect</h1><p>Loading your bookings…</p><p class="hint">Your Sheet can take up to a minute to wake up.</p></div>`; renderLayer(); return; }
-  const screen = { inbox, schedule, clients, hair, more, feedback: feedbackScreen, models: modelsScreen }[S.tab] || inbox;
+  const screen = { inbox, schedule, clients, hair, more, feedback: feedbackScreen, models: modelsScreen, chats: chatsScreen }[S.tab] || inbox;
   const n = needsCount(), fbN = S.tab === "feedback" ? 0 : fbNewCount();
   const outdated = needsNewScript() ? `<div class="box alert" style="margin:0 0 14px;"><h4>Your Sheet's script needs updating</h4>
       <div style="font-size:13.5px; line-height:1.55;">New features (deleting bookings, editing prices &amp; deals, weekly hours) need the newest <b>Code.gs</b>. In your Google Sheet:
@@ -641,6 +672,7 @@ function render(){
   app.innerHTML = `${topNav(n, fbN)}<div class="page">${outdated}${mailBox}${staleNote}${screen()}</div>
   ${S.retry ? `<div class="syncbar"><span>Not saved — your signal dropped.</span><button class="btn primary" data-a="retry-save">Try again</button></div>` : ''}
 `;
+  const ht = document.querySelector(".home-tab.on"); if(ht){ const bar = ht.parentNode; if(ht.offsetLeft + ht.offsetWidth > bar.scrollLeft + bar.clientWidth || ht.offsetLeft < bar.scrollLeft) bar.scrollLeft = ht.offsetLeft - 16; }
   renderLayer();
 }
 
@@ -664,11 +696,12 @@ function header(title, sub){
     </div></div>`;
 }
 
+const cityTag = b => b.city && b.city !== "Bloomington" ? ` <span class="tag warn">📍 ${esc(b.city)}</span>` : "";
 function bookingRow(b, opts){
   opts = opts || {};
   return `<div class="row" data-a="open" data-k="${esc(b.key)}">
     <div class="row-main">
-      <div class="row-title">${esc(b.name || "No name")} ${opts.noPill ? '' : pill(b.status)}${loyaltyTag(b)}${regTag(b)}${payTag(b)}</div>
+      <div class="row-title">${esc(b.name || "No name")} ${opts.noPill ? '' : pill(b.status)}${cityTag(b)}${loyaltyTag(b)}${regTag(b)}${payTag(b)}</div>
       <div class="row-sub">${esc(opts.sub !== undefined ? opts.sub : (when(b) + " · " + svc(b)))}</div>
       ${regularTag(b) ? `<div>${regularTag(b)}</div>` : ''}
       ${opts.note ? `<div class="row-note">${opts.note}</div>` : ''}
@@ -683,7 +716,8 @@ function inbox(){
   const hi = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const secId = title => 'sec-' + String(title).toLowerCase().replace(/[^a-z]+/g, '-').replace(/-+$/, '');
   const NEEDS_YOU = ["New requests", "Time changes", "Messages", "Questions from the website"];
-  const sec = (title, items, body, quiet) => items.length ? `<h2 class="sec" id="${secId(title.split(' · ')[0])}">${title}<span class="n ${quiet?'quiet':''}">${items.length}</span></h2><div class="list ${NEEDS_YOU.includes(title) ? 'list-needs' : ''}">${body}</div>` : '';
+  const parts = [];
+  const sec = (title, items, body, quiet) => { if(items.length) parts.push({ title, n: items.length, quiet, html: `<h2 class="sec" id="${secId(title.split(' · ')[0])}">${title}<span class="n ${quiet?'quiet':''}">${items.length}</span></h2><div class="list ${NEEDS_YOU.includes(title) ? 'list-needs' : ''}">${body}</div>` }); return ''; };
   const INQ = S.data.inquiries || [];
   // The strip under your greeting: everything waiting on you, tap one to jump to it.
   const waiting = [["new request", L.pending.length, "New requests"], ["time change", L.requests.length, "Time changes"], ["message", L.messages.length, "Messages"],
@@ -697,7 +731,7 @@ function inbox(){
   const dayTag = b => { const d = daysAway(b.dateIso); return d === 0 ? 'today' : d === 1 ? 'tomorrow' : new Date(b.dateIso + "T12:00:00").toLocaleDateString(undefined, { weekday: "long" }); };
   const prepRow = b => `<div class="row" style="align-items:flex-start; cursor:default;">
       <div class="row-main" data-a="open" data-k="${esc(b.key)}" style="cursor:pointer;">
-        <div class="row-title">${esc(b.name)} ${todo(b) ? '<span class="tag warn">to prep</span>' : ''}${b.status === 'pending' ? ' <span class="tag bad">not approved yet</span>' : ''}${b.isSqueeze ? ' <span class="tag warn">⚡ squeeze-in</span>' : ''}${loyaltyTag(b)}${regTag(b)}${payTag(b)}</div>
+        <div class="row-title">${esc(b.name)} ${todo(b) ? '<span class="tag warn">to prep</span>' : ''}${b.status === 'pending' ? ' <span class="tag bad">not approved yet</span>' : ''}${b.isSqueeze ? ' <span class="tag warn">⚡ squeeze-in</span>' : ''}${cityTag(b)}${loyaltyTag(b)}${regTag(b)}${payTag(b)}</div>
         <div class="row-sub">${esc((b.time || "no time") + " · " + svcName(b))}</div>
         ${b.needsHair ? `<div class="row-note">✂ ${esc(b.hairDetails)}</div>` : ''}
         <div>${b.isModel ? '<span class="tag">📸 model call</span>' : ''}${regularTag(b)} ${b.status === 'approved' && !b.depositPaid ? '<span class="tag bad">no deposit yet</span>' : ''}${b.checkIn ? '<span class="tag good">check-in ✓</span>' : (b.status === 'approved' ? '<span class="tag">no check-in yet</span>' : '')}${/^No|face/i.test(b.contentOk || '') ? contentTag(b) : ''}${/LESS THAN 24 HRS/.test(b.serviceLabel) ? '<span class="tag bad">⏰ last-minute</span>' : ''}</div>
@@ -718,8 +752,7 @@ function inbox(){
     });
     return out;
   };
-  return header(hi + ", Ehi", dayLabel(t)) + `
-    ${needsStrip}
+  const todayHtml = `
     ${sec("New requests", L.pending, L.pending.map(b => bookingRow(b, { noPill:true,
         sub: when(b) + " · " + svc(b) + " · " + money(b.total) + (b.waiting ? " · waiting " + b.waiting : ""),
         note: [!b.isBundle && !b.isConsult && !/^takedown/i.test(b.serviceLabel || "") ? (b.checkIn ? "📋 Hair check-in is in" + (b.checkInPhotos && b.checkInPhotos.length ? " (" + b.checkInPhotos.length + " photo" + (b.checkInPhotos.length === 1 ? "" : "s") + ")" : "") + " — tap to read it" : "⚠ No hair check-in yet — you may want it before approving") : "", /LESS THAN 24 HRS/.test(b.serviceLabel) ? "⏰ Last-minute squeeze-in (less than 24 hrs away)" : "", clashes(b).length ? "⚠ Overlaps with " + clashes(b).map(x => first(x.name) + " at " + (x.time || "?")).join(", ") : "", b.dealAlert, carriedNote(b), String(b.checks||"").includes("⚠") ? b.checks : ""].filter(Boolean).map(esc).join("<br>") || "",
@@ -767,6 +800,22 @@ function inbox(){
         actions: `<button class="btn" data-a="refunded" data-k="${esc(b.key)}">Refunded</button>` })).join(""), true)}
     ${sec("Hair check-ins", L.checkins, L.checkins.slice(0, 6).map(b => bookingRow(b, { noPill:true, sub: when(b) + " · " + (b.checkInPhotos.length) + " photo(s)" })).join(""), true)}
     ${!all ? `<p class="empty" style="text-align:center; margin-top:26px;">You're all caught up ✨</p>` : ''}`;
+  // Tabs across the top of Home: each holds its own sections, so you never scroll to the bottom to find something.
+  const HOME_TABS = [
+    ["requests", "Requests", ["New requests"], true], ["changes", "Time changes", ["Time changes"], true], ["messages", "Messages", ["Messages"], true],
+    ["questions", "Questions", ["Questions from the website"], true], ["today", "Today", ["Running late", "This week"], false],
+    ["wrap", "Wrap up", ["Wrap up", "Waiting on a new date"], false], ["money", "Deposits", ["Waiting on deposit", "Refunds to send"], false],
+    ["checkins", "Check-ins", ["Hair check-ins"], false]
+  ];
+  const partsFor = titles => parts.filter(p => titles.includes(p.title.split(' · ')[0]));
+  const tabs = HOME_TABS.map(([k, label, titles, urgent]) => { const ps = partsFor(titles); return { k, label, urgent, ps, n: k === "today" ? L.today.length : ps.reduce((x, p) => x + (p.title === "Waiting on a new date" ? 0 : p.n), 0) }; })
+    .filter(x => x.k === "today" || x.ps.length);
+  if(!tabs.some(x => x.k === S.homeTab)) S.homeTab = (tabs.find(x => x.urgent && x.n) || tabs.find(x => x.k === "today")).k;
+  const cur = tabs.find(x => x.k === S.homeTab);
+  const bar = `<div class="home-tabs" role="tablist">${tabs.map(x => `<button role="tab" class="home-tab ${x.k === S.homeTab ? 'on' : ''} ${x.urgent && x.n ? 'hot' : ''}" data-a="home-tab" data-k="${x.k}" aria-selected="${x.k === S.homeTab}">${x.label}${x.n ? `<b>${x.n}</b>` : ''}</button>`).join("")}</div>`;
+  const body = cur.k === "today" ? (waiting.length ? '' : `<div class="needs-strip calm">Nothing waiting on you right now ✨</div>`) + todayHtml.replace(/<p class="empty" style="text-align:center; margin-top:26px;">You're all caught up ✨<\/p>/, '') + cur.ps.map(p => p.html).join("")
+    : cur.ps.map(p => p.html).join("");
+  return header(hi + ", Ehi", dayLabel(t)) + bar + `<div class="home-body">${body}</div>`;
 }
 
 // A month calendar where you tap the days you want off. Taps add up across months; "Block" saves them all at once.
@@ -814,12 +863,14 @@ function schedule(){
       <label class="check"><input type="checkbox" id="do-squeeze" ${d.squeeze?'checked':''}/> I'm booked out — still allow squeeze-in requests</label>
       <button class="btn primary block" data-a="dayoff-add">Block the days I picked</button>
     </div></details>
+    ${tripsSection()}
+    ${openDaySection()}
     <label class="check"><input type="checkbox" data-a="past" ${S.showPast?'checked':''}/> Show past appointments</label>
     ${Object.keys(days).length ? Object.keys(days).map(iso => `
       <div class="day-head">${iso === t ? "Today" : dayLabel(iso)} <small>${days[iso].length} booked${isOff(iso) ? ' · <span class="off">marked off</span>' : ''}</small></div>
       <div class="list">${days[iso].map(b => `<div class="row ${b.status==='pending'?'pend':''}" data-a="open" data-k="${esc(b.key)}">
         <div style="width:64px; font-family:'Cormorant Garamond',serif; font-size:18px; font-weight:600;">${esc(b.time || "—")}</div>
-        <div class="row-main"><div class="row-title">${esc(b.name)} ${b.status==='pending' ? pill('pending') : ''}${loyaltyTag(b)}${regTag(b)}${payTag(b)}</div>
+        <div class="row-main"><div class="row-title">${esc(b.name)} ${b.status==='pending' ? pill('pending') : ''}${cityTag(b)}${loyaltyTag(b)}${regTag(b)}${payTag(b)}</div>
           <div class="row-sub">${esc(svc(b))}</div>
           ${b.status==='approved' && !b.isBundle ? `<span class="tag ${b.depositPaid?'good':'bad'}">${b.depositPaid?'deposit in':'no deposit'}</span>` : ''}${b.needsHair ? `<span class="tag ${b.hairOrdered?'good':'warn'}">${b.hairOrdered?'hair ordered':'hair to order'}</span>` : ''}${b.request ? '<span class="tag warn">wants to move</span>' : ''}
         </div><span class="chev" aria-hidden="true">›</span></div>`).join("")}</div>`).join("")
@@ -914,7 +965,7 @@ function more(){
     <div class="list">${Object.keys(T).filter(k => k !== "custom").map(k => `<div class="row" data-a="tpl" data-k="${k}">
       <div class="row-main"><div class="row-title">${esc(T[k].label)} ${T[k].edited ? '<span class="tag good">edited</span>' : ''}</div><div class="row-sub">${esc(T[k].when)}</div></div>
       <span class="chev" aria-hidden="true">›</span></div>`).join("")}</div>
-    ${''/* per-client regular codes retired: regulars use the website's Regulars page (Ehiffect menu → Set regulars password) */}
+    ${regularsSection()}
     ${calendarSection()}
     <h2 class="sec">Deals &amp; hours</h2>
     ${dealsSection()}
@@ -951,22 +1002,19 @@ function regularTag(b){
 // Settings: the regular-client code, the default regular price, and each regular's own installation-only price.
 function regularsSection(){
   const R = S.data && S.data.regulars; if(!R) return '';
-  const d = S.regDraft || (S.regDraft = { code: R.code || "", rate: String(R.rate), clients: (R.clients || []).map(c => ({ name: c.name, rate: c.rate === null || c.rate === undefined ? "" : String(c.rate), note: c.note || "" })) });
-  return `<h2 class="sec">Regular clients</h2>
+  const d = S.regDraft || (S.regDraft = { rate: String(R.rate), clients: (R.clients || []).map(c => ({ name: c.name, phone: c.phone || "", rate: c.rate === null || c.rate === undefined ? "" : String(c.rate), note: c.note || "" })) });
+  const n = d.clients.filter(c => c.name.trim()).length;
+  return `<h2 class="sec">Regulars who keep their rate (${n})</h2>
     <div class="box">
-      <p class="hint" style="margin-top:0;">Regulars open "Regular client?" on your booking page and type their name and your code. If both match this list, their Sew-In installation-only price changes to the one below. Nothing else changes. The code is checked in your Sheet, never on the public website.</p>
-      <div class="grid2">
-        <div class="field"><label>Regular client code</label><input type="text" id="rg-code" value="${esc(d.code)}" placeholder="letters and numbers" autocapitalize="characters" autocomplete="off"/></div>
-        <div class="field"><label>Default installation-only price</label><input type="text" inputmode="decimal" id="rg-rate" value="${esc(d.rate)}"/></div>
-      </div>
-      <div class="hint" style="margin:4px 0 8px;">Your regulars. Type each name the way they'll type it. Leave a price blank to use the default, or type their own price (what they paid before).</div>
+      <p class="hint" style="margin-top:0;">Anyone on this list gets their kept sew-in install rate automatically when they're signed in to the app, and sees "You're one of my regulars". Take someone off with ✕, then tap Save.</p>
+      <div class="field" style="max-width:220px;"><label>Default kept rate</label><input type="text" inputmode="decimal" id="rg-rate" value="${esc(d.rate)}"/></div>
       ${d.clients.length ? d.clients.map((c, i) => `<div class="rg-row">
         <input class="in" type="text" data-rg="name" data-i="${i}" value="${esc(c.name)}" placeholder="Name"/>
-        <input class="in" type="text" inputmode="decimal" data-rg="rate" data-i="${i}" value="${esc(c.rate)}" placeholder="default"/>
-        <input class="in" type="text" data-rg="note" data-i="${i}" value="${esc(c.note)}" placeholder="Note (optional)"/>
-        <button type="button" class="btn no" data-a="rg-del" data-k="${i}" aria-label="Remove">✕</button></div>`).join("") : `<div class="empty" style="padding:6px 0;">No regulars yet. Tap "Add a regular".</div>`}
-      <div class="btn-row" style="margin-top:8px;"><button type="button" class="btn" data-a="rg-add">+ Add a regular</button><button type="button" class="btn primary" data-a="rg-save">Save regular clients</button></div>
-      <p class="hint" style="margin:8px 0 0;">Their email is separate: edit "Request received (regular client)" under Emails below.</p>
+        <input class="in" type="tel" data-rg="phone" data-i="${i}" value="${esc(c.phone)}" placeholder="Phone"/>
+        <input class="in" type="text" inputmode="decimal" data-rg="rate" data-i="${i}" value="${esc(c.rate)}" placeholder="${esc(d.rate)}"/>
+        <button type="button" class="btn no" data-a="rg-del" data-k="${i}" aria-label="Take ${esc(c.name || 'them')} off">✕</button></div>`).join("") : `<div class="empty" style="padding:6px 0;">Nobody keeps a rate right now.</div>`}
+      <div class="btn-row" style="margin-top:8px;"><button type="button" class="btn" data-a="rg-add">+ Add someone</button><button type="button" class="btn primary" data-a="rg-save">Save</button></div>
+      <p class="hint" style="margin:8px 0 0;">Phone is how I match them, so type the number they book with. Leave the price blank to use the default.</p>
     </div>`;
 }
 
@@ -1399,6 +1447,8 @@ document.addEventListener("click", async e => {
     const [y, m] = cur.split("-").map(Number); const d = new Date(y, m - 1 + Number(k), 1);
     S.month = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0"); render(); return;
   }
+  if(a === "save-openday"){ const v = Number((document.getElementById("open-day") || {}).value) || 0; await saveConfig({ openDay: v }, v ? "Saved — next month opens on day " + v + " each month" : "Saved — all dates are open"); return; }
+  if(a === "home-tab"){ S.homeTab = k; render(); window.scrollTo(0, 0); return; }
   if(a === "jump"){ const t = document.getElementById(k); if(t) t.scrollIntoView({ behavior:"smooth", block:"start" }); return; }
   if(a === "status"){
     if(S.wrap) S.wrap = null;
@@ -1431,11 +1481,11 @@ document.addEventListener("click", async e => {
   }
   if(a === "rg-add" || a === "rg-del" || a === "rg-save"){
     const d = S.regDraft; if(!d) return;
-    if(a === "rg-add"){ d.clients.push({ name:"", rate:"", note:"" }); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
-    if(a === "rg-del"){ d.clients.splice(Number(k), 1); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+    if(a === "rg-add"){ d.clients.push({ name:"", phone:"", rate:"", note:"" }); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+    if(a === "rg-del"){ const c = d.clients[Number(k)]; if(c && c.name.trim() && !confirm("Take " + c.name + " off your regulars? Tap Save after to make it stick.")) return; d.clients.splice(Number(k), 1); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
     S.busy = "Saving…"; renderLayer();
     try{
-      const r = await api("regularsSave", { code:d.code, rate:d.rate, clients:d.clients });
+      const r = await api("regularsSave", { rate:d.rate, clients:d.clients });   // code left out = kept as is
       S.busy = "";
       if(r && r.ok){ S.data.regulars = r.regulars; S.regDraft = null; render(); toast("Regular clients saved"); }
       else{ renderLayer(); toast((r && r.error) || "Didn't save, try again."); }
@@ -1674,7 +1724,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden && S.k
 const pct = x => (isFinite(x) ? Math.round(x * 100) : 0) + "%";
 const ceil5 = n => Math.ceil(n / 5) * 5;
 const parseMoney = v => { const t = String(v === undefined || v === null ? "" : v).replace(/[$,\s]/g, ""); if(t === "") return null; const n = Number(t); return isNaN(n) || n < 0 ? NaN : n; };
-const cfgOf = () => (S.data && S.data.config) || { prices:{}, deals:[], hours:{}, saleEnds:"", latest:"", rebookEmails:true, regulars:true };
+const cfgOf = () => (S.data && S.data.config) || { prices:{}, deals:[], hours:{}, saleEnds:"", latest:"", rebookEmails:true, regulars:true, openDay:0, trips:[] };
 const needsNewScript = () => !!(S.outdated || (S.data && !S.stale && (S.data.version || 0) < ADMIN_NEEDS_VERSION));
 
 /* ---------- profit report + price predictor ---------- */
@@ -2005,6 +2055,51 @@ function hoursSection(){
     <div class="btn-row"><button class="btn primary" data-a="save-hours">Save hours</button><button class="btn" data-a="reset-hours">Back to built-in hours</button></div>
   </div></details>`;
 }
+// Booking opens a month at a time: on this day, all of next month's dates open on the website.
+// Where I'll be: Bloomington is home; each trip is a date range in another city. The booking calendar,
+// the banner on the website/app and the city emails all follow this list.
+const CITIES = ["Bloomington", "Fort Wayne"];
+const fmtRange = t => t.start === t.end ? shortDay(t.start) : shortDay(t.start) + " – " + shortDay(t.end);
+function tripsSection(){
+  const t = todayIso(), trips = (cfgOf().trips || []).filter(x => x.end >= t);
+  const d = S.tripDraft || (S.tripDraft = { start: "", end: "", city: "Fort Wayne" });
+  return `<details class="fold" ${S.openTrips ? "open" : ""} data-keep="openTrips"><summary>📍 Where I'll be${trips.length ? " (" + trips.length + " trip" + (trips.length === 1 ? "" : "s") + ")" : ""}</summary><div>
+    <p class="hint" style="margin-top:0;">You're in Bloomington unless you add a trip here. Clients pick their city when they book, and only see your dates in that city. Your website and app show a 📍 banner so people book ahead. App users get 24 hours of first dibs on a new trip.</p>
+    ${trips.map(x => `<div class="row" style="cursor:default; padding:10px 0; border-top:1px solid var(--line-2);">
+      <div class="row-main"><div class="row-title">📍 ${esc(x.city)}</div><div class="row-sub">${fmtRange(x)}${x.added && Date.now() - x.added < 864e5 ? ' · app users have first dibs right now' : ''}</div></div>
+      <button class="btn" data-a="trip-email" data-k="${esc(x.start + '|' + x.end + '|' + x.city)}">Email clients</button>
+      <button class="btn no" data-a="trip-del" data-k="${esc(x.start + '|' + x.end + '|' + x.city)}" aria-label="Remove">✕</button></div>`).join("") || '<div class="empty" style="padding-top:0;">No trips coming up. You\'re in Bloomington every day.</div>'}
+    <div class="grid2" style="margin-top:10px;">
+      <div class="field"><label>From</label><input type="date" id="trip-start" value="${esc(d.start)}"/></div>
+      <div class="field"><label>Through</label><input type="date" id="trip-end" value="${esc(d.end)}"/></div>
+    </div>
+    <div class="field"><label>City</label><select id="trip-city">${CITIES.filter(c => c !== "Bloomington").map(c => `<option ${c === d.city ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+    <button class="btn primary block" data-a="trip-add">Add this trip</button>
+  </div></details>`;
+}
+// The email for a trip, ready to edit (goes to that city's clients).
+function tripDraft(tr){
+  const day = iso => new Date(iso + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  return { subject: "I'm coming to " + tr.city + "! 📍 Book ahead", message: [
+    "I'll be in " + tr.city + " from " + day(tr.start) + " through " + day(tr.end) + ", and my " + tr.city + " dates are open now.",
+    "Spots go fast while I'm in town, so book ahead. Tap the button below, pick " + tr.city + " when you book, and you'll only see my " + tr.city + " dates.",
+    "📲 Tip: add The Ehiffect to your home screen (iPhone: Share → Add to Home Screen. Android: ⋮ → Add to Home screen). App users get first dibs whenever I add new dates.",
+    "Can't wait to see you!"
+  ].join("\n\n"), city: tr.city };
+}
+function openDaySection(){
+  const d = Number(cfgOf().openDay) || 0, n = new Date();
+  const ord = x => x + (x % 10 === 1 && x !== 11 ? "st" : x % 10 === 2 && x !== 12 ? "nd" : x % 10 === 3 && x !== 13 ? "rd" : "th");
+  let now = "";
+  if(d){ const add = n.getDate() >= d ? 1 : 0, through = new Date(n.getFullYear(), n.getMonth() + add, 1), nextM = new Date(n.getFullYear(), n.getMonth() + add + 1, 1), opens = new Date(n.getFullYear(), n.getMonth() + add, d), M = x => x.toLocaleDateString(undefined, { month: "long" });
+    now = "Right now people can book through the end of <b>" + M(through) + "</b>. " + M(nextM) + " opens " + opens.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + "."; }
+  return `<details class="fold" ${S.openOpenDay ? "open" : ""} data-keep="openOpenDay"><summary>📅 When bookings open${d ? " — the " + ord(d) : ""}</summary><div>
+    <p class="hint" style="margin-top:0;">Open your books a month at a time. On this day each month, all of next month's dates open on your website. Before that, people see "January opens Dec ${d || 15}".</p>
+    <div class="field"><label>Next month opens on the</label><select id="open-day"><option value="0" ${d ? "" : "selected"}>Always open (no limit)</option>${Array.from({ length: 28 }, (_, i) => i + 1).map(x => `<option value="${x}" ${x === d ? "selected" : ""}>${ord(x)} of the month</option>`).join("")}</select></div>
+    ${now ? `<p class="hint">${now}</p>` : ''}
+    <div class="btn-row"><button class="btn primary" data-a="save-openday">Save</button></div>
+  </div></details>`;
+}
 
 async function saveConfig(partial, doneText){
   S.busy = "Saving…"; renderLayer();
@@ -2189,6 +2284,180 @@ if(S.key){
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
   }
+
+/* ---------- Chats: every client conversation in one place (website chat + appointment messages) ---------- */
+const chatsOf = () => (S.chats || (S.data && S.data.chats) || []);
+const chatUnread = () => chatsOf().filter(c => c.unread).length;
+const shortAt = s => { const m = String(s || "").match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{1,2}:\d{2} [AP]M)$/); if(!m) return esc(s || ""); const d = new Date(+m[3], +m[1] - 1, +m[2]); const t0 = new Date(); t0.setHours(0,0,0,0); const diff = Math.round((t0 - d) / 864e5); return diff <= 0 ? m[4] : diff === 1 ? "Yesterday" : diff < 7 ? d.toLocaleDateString(undefined, { weekday: "short" }) : d.toLocaleDateString(undefined, { month: "short", day: "numeric" }); };
+async function loadChats(quiet){
+  try{ const d = await api("chatList", null, { tries: 1, timeout: 30000 }); if(d && d.ok){ S.chats = d.chats; if(S.tab === "chats" && !S.chat) render(); else if(!quiet) render(); } }catch(e){}
+}
+async function openChat(email, quiet){
+  S.chat = email;
+  if(!quiet){ S.chatData = (S.chatData && S.chatData.email === email) ? S.chatData : { email, loading: true, messages: [], history: [] }; render(); }
+  try{
+    const d = await api("chatGet", { email }, { tries: 2, timeout: 30000 });
+    if(d && d.ok && S.chat === email){
+      const grew = !S.chatData || (d.messages.length !== (S.chatData.messages || []).length);
+      S.chatData = d; (chatsOf().find(c => c.email === email) || {}).unread = false;
+      if(!quiet || grew){ render(); scrollChat(); }
+    }
+  }catch(e){ if(!quiet){ S.chatData.loading = false; S.chatData.err = true; render(); } }
+}
+function scrollChat(){ const t = document.querySelector(".chat-thread"); if(t) t.scrollTop = t.scrollHeight; }
+clearInterval(window.__chatPoll);
+window.__chatPoll = setInterval(() => { if(document.hidden || !S.key || !S.data) return; if(S.tab === "chats" && S.chat) openChat(S.chat, true); else if(S.tab === "chats") loadChats(true); }, 20000);
+
+function chatsScreen(){
+  if(S.inviting) return inviteScreen();
+  if(S.chat) return chatScreen();
+  const list = chatsOf(), q = (S.chatQ || "").toLowerCase();
+  const shown = q ? list.filter(c => (c.name + " " + c.email).toLowerCase().includes(q)) : list;
+  return header("Chats", list.length ? `${list.length} ${list.length === 1 ? "client" : "clients"}${chatUnread() ? ` · <b>${chatUnread()} new</b>` : ''}` : "") + `
+    <div style="display:flex; gap:8px; margin:0 0 14px;">
+      <input class="in" id="chat-q" type="search" placeholder="Search clients" value="${esc(S.chatQ || '')}" style="flex:1; margin:0;"/>
+      <button class="btn" data-a="invite-open">📣 Email your clients</button>
+    </div>
+    ${shown.length ? `<div class="list">${shown.map(c => `<div class="row" data-a="chat-open" data-k="${esc(c.email)}">
+      <div class="row-main">
+        <div class="row-title">${c.unread ? '<span class="dot-new" aria-label="new"></span>' : ''}${esc(c.name || c.email)}${c.hasAccount ? ' <span class="tag good">on the app</span>' : ''}</div>
+        <div class="row-sub" style="${c.unread ? 'color:var(--cream); font-weight:600;' : ''}">${esc(c.lastText || '')}</div>
+      </div><span class="hint" style="white-space:nowrap;">${shortAt(c.lastAt)}</span></div>`).join("")}</div>`
+    : `<p class="hint">${S.chats ? (q ? "Nobody matches that." : "No chats yet. Invite your returning clients to the app and they can message you here.") : "Loading your chats…"}</p>`}`;
+}
+function chatScreen(){
+  const d = S.chatData || { messages: [], history: [] }, c = chatsOf().find(x => x.email === S.chat) || {};
+  const name = d.name || c.name || S.chat;
+  const hist = d.history || [];
+  const spent = hist.reduce((t, h) => t + (h.paid || 0), 0);
+  return `<div class="chat-wrap">
+    <div class="chat-top"><button class="btn" data-a="chat-back">‹ Chats</button>
+      <div style="flex:1; min-width:0;"><b>${esc(name)}</b><div class="hint" style="overflow:hidden; text-overflow:ellipsis;">${esc(S.chat)}${c.hasAccount ? ' · on the app' : ' · gets your replies by email'}</div></div>
+      <button class="icon-btn" data-a="chat-refresh" aria-label="Refresh"><span>↻</span></button></div>
+    <details class="fold"><summary>🗓 Their services (${hist.length})${spent ? ` · ${money(spent)} paid` : ''}</summary><div>
+      ${hist.length ? hist.map(h => `<div class="prow"><div class="pl"><b>${esc(h.service)}</b><div class="hint">${esc(h.date || '')}${h.status === 'pending' ? ' · waiting on you' : h.done ? '' : ' · upcoming'}</div></div><div style="text-align:right; font-size:13px;">${h.paid !== null && h.paid !== undefined ? 'paid ' + money(h.paid) : money(h.total)}</div></div>`).join("") : '<p class="hint">No services yet.</p>'}
+    </div></details>
+    <div class="chat-thread">${d.loading ? '<p class="hint">Loading…</p>' : d.err ? '<p class="hint">Couldn\'t load — tap ↻.</p>' : d.messages.length ? d.messages.map(m => `
+      <div class="bub ${m.from === 'me' ? 'me' : 'them'} ${S.chatSel === m.id ? 'sel' : ''}" data-a="chat-sel" data-k="${esc(m.id)}"><div>${esc(m.text)}</div>
+        <span>${m.from === 'me' ? 'You' : esc(first(name))} · ${esc(m.at || '')}${m.about ? ' · about ' + esc(m.about) : ''}</span>
+        ${S.chatSel === m.id ? `<button class="btn no" data-a="chat-del" data-k="${esc(m.id)}" style="margin-top:6px;">Delete for both of you</button>` : ''}</div>`).join("") : '<p class="hint">No messages yet. Say hi 💗</p>'}</div>
+    <div class="chat-compose"><textarea id="chat-text" rows="2" placeholder="Message ${esc(first(name))}">${esc(S.chatDraft || '')}</textarea>
+      <button class="btn primary" data-a="chat-send">Send</button></div>
+    <p class="hint" style="margin:6px 0 0;">🗑 Tap any message to delete it for both of you. Clients can unsend their own messages for 15 minutes.</p>
+  </div>`;
+}
+// The ready-made update to every client who's booked with you. You edit it; nothing sends until you tap Send.
+function blastDraft(){
+  const d = Number(cfgOf().openDay) || 0;
+  const ord = x => x + (x % 10 === 1 && x !== 11 ? "st" : x % 10 === 2 && x !== 12 ? "nd" : x % 10 === 3 && x !== 13 ? "rd" : "th");
+  return { subject: "Big updates at The Ehiffect 💗", message: [
+    "Thank you for trusting me with your hair this year. I have a few updates for you:",
+    "📲 The Ehiffect is now an app! Tap the button below and sign in with this email. Then add it to your home screen (iPhone: Share → Add to Home Screen. Android: ⋮ → Add to Home screen).",
+    "💬 You can message me right in the app, see every service you've had with me, and book again in a couple of taps.",
+    d ? "📅 I'm now opening my books a month at a time. On the " + ord(d) + " of every month, the next month's dates open, so set a reminder to grab your spot!" : "",
+    "Can't wait to see you in my chair again!"
+  ].filter(Boolean).join("\n\n") };
+}
+function inviteScreen(){
+  const L = S.inviteList;
+  if(!L) return header("Email your clients", "") + '<p class="hint">Loading your clients…</p>';
+  const sel = S.inviteSel || {};
+  const n = Object.keys(sel).filter(e => sel[e]).length;
+  const dr = S.blast || (S.blast = blastDraft());
+  const quota = S.data && S.data.mailErrors && typeof S.data.mailErrors.quota === "number" ? S.data.mailErrors.quota : null;
+  return `<div class="chat-top" style="margin-bottom:12px;"><button class="btn" data-a="invite-close">‹ Chats</button><b style="flex:1;">Email your clients</b></div>
+    <p class="hint" style="margin:0 0 12px;">I wrote this for you. Change anything you want. Each email starts with "Hi [their name]," and ends with your name and ${S.inviteCity ? `a <b>Book in ${esc(S.inviteCity)}</b> button that opens booking with ${esc(S.inviteCity)} already picked` : "an <b>Open My Ehiffect</b> button"}. Regulars also get a line about their kept rate. Nothing sends until you tap Send.</p>
+    <div class="field"><label>Subject</label><input class="in" id="blast-subject" value="${esc(dr.subject)}" style="margin:0;"/></div>
+    <div class="field" style="margin-top:10px;"><label>Message</label><textarea id="blast-message" rows="12" style="width:100%; font:inherit; font-size:14.5px; line-height:1.5; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--panel); color:var(--cream); box-sizing:border-box;">${esc(dr.message)}</textarea></div>
+    <div class="btn-row" style="margin:6px 0 18px;"><button class="btn" data-a="blast-reset">Start over from my draft</button></div>
+    <h2 class="sec" style="margin-top:0;">Who gets it<span class="n">${n}</span></h2>
+    ${quota !== null && n > quota ? `<div class="box warn" style="margin:0 0 10px;"><div style="font-size:13.5px;">Gmail lets you send about <b>${quota}</b> more emails today. Send to ${quota} now and the rest tomorrow.</div></div>` : ''}
+    <div style="display:flex; gap:8px; margin:0 0 10px; flex-wrap:wrap;"><button class="btn" data-a="invite-every">Everyone</button>${CITIES.map(c => `<button class="btn" data-a="invite-city" data-k="${c}">📍 ${c}</button>`).join("")}<button class="btn" data-a="invite-city" data-k="?">City not known</button><button class="btn" data-a="invite-all">Not on the app yet</button><button class="btn" data-a="invite-none">Clear</button></div>
+    ${S.inviteCity ? `<p class="hint" style="margin:-4px 0 10px;">I ticked everyone I know books in ${esc(S.inviteCity)}. Clients whose city I don't know yet are under "City not known". Tick the ones you know are ${esc(S.inviteCity)} too.</p>` : ''}
+    <div class="list">${L.map(c => `<label class="row" style="cursor:pointer;"><input type="checkbox" data-a="invite-tick" data-k="${esc(c.email)}" ${sel[c.email] ? 'checked' : ''} style="margin-right:10px;"/>
+      <div class="row-main"><div class="row-title">${esc(c.name || c.email)}${c.regular ? ' <span class="tag warn">★ regular</span>' : ''}${c.city ? ' <span class="tag">📍 ' + esc(c.city) + '</span>' : ''}${c.signedUp ? ' <span class="tag good">on the app</span>' : c.invited ? ' <span class="tag">invited ' + esc(String(c.invited).split(' ')[0]) + '</span>' : ''}</div>
+      <div class="row-sub">${c.visits} ${c.visits === 1 ? 'visit' : 'visits'}${c.lastIso ? ' · last ' + esc(new Date(c.lastIso + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })) : ''}</div></div></label>`).join("")}</div>
+    <div class="syncbar" style="position:sticky;"><span>${n} selected</span><button class="btn primary" data-a="invite-send" ${n ? '' : 'disabled'}>Send to ${n || ''} ${n === 1 ? 'client' : 'clients'}</button></div>`;
+}
+
+document.addEventListener("input", e => {
+  if(e.target.id === "chat-text") S.chatDraft = e.target.value;
+  if(["trip-start", "trip-end", "trip-city"].includes(e.target.id)){ S.tripDraft = S.tripDraft || { start: "", end: "", city: "Fort Wayne" }; S.tripDraft[e.target.id.slice(5)] = e.target.value; if(e.target.id === "trip-start" && !S.tripDraft.end){ S.tripDraft.end = e.target.value; const en = document.getElementById("trip-end"); if(en) en.value = e.target.value; } }
+  if(e.target.id === "blast-subject" || e.target.id === "blast-message"){ S.blast = S.blast || blastDraft(); S.blast[e.target.id === "blast-subject" ? "subject" : "message"] = e.target.value; }
+  if(e.target.id === "chat-q"){ S.chatQ = e.target.value; const p = e.target.selectionStart; render(); const i = document.getElementById("chat-q"); if(i){ i.focus(); try{ i.setSelectionRange(p, p); }catch(x){} } }
+});
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-a]"); if(!el) return;
+  const a = el.dataset.a, k = el.dataset.k;
+  if(a === "tab" && k === "chats"){ S.chat = null; S.inviting = false; render(); loadChats(true); return; }
+  if(a === "chat-open"){ S.chatSel = null; S.chatDraft = ""; window.scrollTo(0, 0); openChat(k); return; }
+  if(a === "chat-back"){ S.chat = null; S.chatData = null; render(); loadChats(true); return; }
+  if(a === "chat-refresh"){ openChat(S.chat); return; }
+  if(a === "chat-sel"){ if(e.target.closest("button")) return; S.chatSel = S.chatSel === k ? null : k; render(); return; }
+  if(a === "chat-del"){
+    if(!confirm("Delete this message? It disappears for you and for them.")) return;
+    const d = S.chatData, before = d.messages; d.messages = d.messages.filter(m => m.id !== k); S.chatSel = null; render();
+    try{ const r = await api("chatDelete", { email: S.chat, id: k }); if(!(r && r.ok)) throw 0; toast("Deleted"); }
+    catch(err){ d.messages = before; render(); toast("Couldn't delete — try again."); }
+    return;
+  }
+  if(a === "chat-send"){
+    const t = (document.getElementById("chat-text") || {}).value || ""; if(!t.trim()){ toast("Write a message first."); return; }
+    const d = S.chatData, bub = { id: "tmp", from: "me", text: t.trim(), at: "sending…" };
+    d.messages = d.messages.concat([bub]); S.chatDraft = ""; render(); scrollChat();
+    try{ const r = await api("chatSend", { email: S.chat, text: t.trim() }); if(!(r && r.ok)) throw new Error((r && r.error) || "");
+      if(S.chatData === d){ d.messages = r.messages; render(); scrollChat(); } loadChats(true); }
+    catch(err){ d.messages = d.messages.filter(m => m !== bub); S.chatDraft = t; render(); toast("Didn't send — try again."); }
+    return;
+  }
+  if(a === "trip-add"){
+    const d = S.tripDraft || {}; const st = d.start, en = d.end || d.start;
+    if(!st){ toast("Pick the first day of the trip."); return; }
+    if(en < st){ toast("The last day is before the first day."); return; }
+    S.openTrips = true;
+    const ok = await saveConfig({ trips: (cfgOf().trips || []).concat([{ start: st, end: en, city: d.city || "Fort Wayne" }]) }, "Trip added. Your calendar and banner follow it in about a minute");
+    if(ok){ S.tripDraft = null; render(); }
+    return;
+  }
+  if(a === "trip-del"){
+    const [st, en, city] = String(k).split("|");
+    if(!confirm("Remove your " + city + " trip (" + fmtRange({ start: st, end: en }) + ")? Those days go back to Bloomington.")) return;
+    S.openTrips = true;
+    await saveConfig({ trips: (cfgOf().trips || []).filter(x => !(x.start === st && x.end === en && x.city === city)) }, "Trip removed");
+    return;
+  }
+  if(a === "trip-email"){
+    const [st, en, city] = String(k).split("|");
+    S.tab = "chats"; S.chat = null; S.blastTrip = { start: st, end: en, city }; S.blast = tripDraft(S.blastTrip); S.inviteCity = city; S.inviting = true; S.inviteList = null; window.scrollTo(0, 0); render();
+    try{ const r = await api("inviteList"); if(r && r.ok){ S.inviteList = r.clients; S.inviteSel = {}; r.clients.forEach(c => { if(c.city === city) S.inviteSel[c.email] = true; }); render(); } else throw 0; }
+    catch(err){ S.inviting = false; render(); toast("Couldn't load your clients — try again."); }
+    return;
+  }
+  if(a === "invite-city"){ S.inviteSel = {}; (S.inviteList || []).forEach(c => { if(k === "?" ? !c.city : c.city === k) S.inviteSel[c.email] = true; }); render(); return; }
+  if(a === "invite-open"){ S.inviting = true; S.inviteList = null; S.inviteCity = ""; if(S.blastTrip) S.blast = null; S.blastTrip = null; render();
+    try{ const r = await api("inviteList"); if(r && r.ok){ S.inviteList = r.clients; S.inviteSel = {}; r.clients.forEach(c => { S.inviteSel[c.email] = true; }); render(); } else throw 0; }
+    catch(err){ S.inviting = false; render(); toast("Couldn't load your clients — try again."); }
+    return;
+  }
+  if(a === "invite-close"){ S.inviting = false; render(); return; }
+  if(a === "invite-tick"){ S.inviteSel = S.inviteSel || {}; S.inviteSel[k] = el.checked; render(); return; }
+  if(a === "invite-all"){ S.inviteSel = {}; (S.inviteList || []).forEach(c => { if(!c.invited && !c.signedUp) S.inviteSel[c.email] = true; }); render(); return; }
+  if(a === "invite-every"){ S.inviteSel = {}; (S.inviteList || []).forEach(c => { S.inviteSel[c.email] = true; }); render(); return; }
+  if(a === "blast-reset"){ if(!confirm("Replace what you wrote with my draft?")) return; S.blast = S.inviteCity && S.blastTrip ? tripDraft(S.blastTrip) : blastDraft(); render(); return; }
+  if(a === "invite-none"){ S.inviteSel = {}; render(); return; }
+  if(a === "invite-send"){
+    const emails = Object.keys(S.inviteSel || {}).filter(x => S.inviteSel[x]); if(!emails.length) return;
+    const dr = S.blast || blastDraft();
+    if(!dr.subject.trim() || !dr.message.trim()){ toast("Add a subject and a message first."); return; }
+    if(!confirm('Send "' + dr.subject.trim() + '" to ' + emails.length + (emails.length === 1 ? " client?" : " clients?"))) return;
+    S.busy = "Sending to " + emails.length + (emails.length === 1 ? " client…" : " clients…"); renderLayer();
+    try{ const r = await api("inviteSend", { emails, subject: dr.subject.trim(), message: dr.message.trim(), city: dr.city || "" }, { timeout: 280000, tries: 1 }); S.busy = ""; if(!(r && r.ok)) throw 0;
+      toast("Sent to " + r.sent + (r.sent === 1 ? " client 💌" : " clients 💌")); S.inviting = false; S.blast = null; render(); }
+    catch(err){ S.busy = ""; renderLayer(); toast("Some invites may not have sent — check the list before sending again."); }
+    return;
+  }
+});
+
 </script>
 </body>
 </html>
