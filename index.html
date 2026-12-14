@@ -1265,6 +1265,27 @@
   .apphome-dep-r > div{ display:flex; flex-direction:column; }
   .apphome-dep-r b{ font-size:14px; color:var(--cream); } .apphome-dep-r small{ color:var(--muted); font-size:12px; }
   .apphome-dep-a{ text-align:right; align-items:flex-end; }
+  /* "explore" photo tiles under Trending: Prices, Shop hair, Aftercare, Questions */
+  .apphome-tiles-h{ margin:34px 0 12px; text-align:left; }
+  .apphome-tiles{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 6px; }
+  .apphome-tile{ position:relative; aspect-ratio:4/3; padding:0; border:none; border-radius:16px; overflow:hidden; cursor:pointer; background:#E9DDD9; text-align:left; box-shadow:0 6px 18px rgba(36,19,24,.08); }
+  .apphome-tile img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 30%; filter:contrast(1.06) saturate(1.08); transition:transform .4s ease; }
+  .apphome-tile.light{ background:#fff; }
+  .apphome-tile.light::after{ display:none; }
+  .apphome-tile.light img{ object-fit:contain; object-position:right center; filter:none; left:auto; right:4px; width:50%; }
+  .apphome-tile.light span{ color:#1C1416; right:48%; } .apphome-tile.light small{ opacity:.7; letter-spacing:.1em; }
+  .apphome-tile.ask{ background:linear-gradient(150deg, #F6D3DF, #E8A9C0); }
+  .apphome-tile.ask::after{ background:none; }
+  .apphome-tile.ask i{ position:absolute; top:12px; right:18px;  font-family:'Cormorant Garamond', serif; font-style:normal; font-weight:500; font-size:76px; line-height:1; color:rgba(255,255,255,.92); }
+  .apphome-tile.ask span{ color:#5A2338; }
+  html.site-dark .apphome-tile.ask{ background:linear-gradient(150deg, #5A2A3B, #3A1C27); } html.site-dark .apphome-tile.ask span{ color:#F4EAE5; } html.site-dark .apphome-tile.ask i{ color:rgba(244,234,229,.85); }
+  .apphome-tile:active img, .apphome-tile:hover img{ transform:scale(1.04); }
+  .apphome-tile::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(14,10,11,0) 25%, rgba(14,10,11,.82)); }
+  .apphome-tile span{ position:absolute; left:14px; right:12px; bottom:12px; z-index:1; display:flex; flex-direction:column; color:#fff; }
+  .apphome-tile b{ font-family:'Cormorant Garamond', serif; font-weight:500; font-size:25px; line-height:1; }
+  .apphome-tile small{ margin-top:5px; font-size:10px; letter-spacing:.16em; text-transform:uppercase; opacity:.88; }
+  /* client photos and videos are shot on bright walls: a touch more contrast and color so they don't look washed out */
+  .apphome-t img, .roll-vid, .reel-v, .home-strip-pic img{ filter:contrast(1.08) saturate(1.1) brightness(.97); }
   .apphome-links{ display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin:18px 0 6px; }
   .apphome-links button{ padding:9px 4px; white-space:nowrap; border:1px solid rgba(184,92,130,.3); border-radius:999px; background:transparent; color:var(--cream); font:inherit; font-size:12.5px; cursor:pointer; }
   html.site-dark .apphome-card{ background:var(--panel); border-color:var(--line); }
@@ -1300,6 +1321,7 @@
     .apphome-book{ height:min(52vh, 520px); padding:36px; border-radius:28px; }
     .apphome-book b{ font-size:52px; } .apphome-book-k{ font-size:12.5px; } .apphome-book-go{ padding:14px 26px; font-size:13px; }
     .apphome-row-h{ margin-top:44px; } .apphome-card{ padding:26px; }
+    .apphome-tiles{ gap:14px; } .apphome-tile{ aspect-ratio:16/10; border-radius:20px; } .apphome-tile b{ font-size:34px; } .apphome-tile small{ font-size:11.5px; }
     .home-reviews .hr-score b{ font-size:52px; }
     html, body{ overflow-x:clip; }
     .city-banner-d{ font-size:40px; } .city-banner-k{ font-size:12.5px; } .city-banner-s{ font-size:15.5px; } .city-banner-go{ font-size:13px; }
@@ -2758,12 +2780,9 @@ function appHomeHTML(){
       <img src="${it.l.poster || it.l.img}" alt="" loading="lazy"/><span><b>${escapeHTML(it.l.name)}</b><small>${CAT_NAME[it.cat]}</small></span></button>`).join('')}</div>
     ${hairCheckHTML(next)}
     ${depositsHTML()}
-    <div class="apphome-links">
-      <button type="button" data-action="go-services">Prices</button>
-      <button type="button" data-action="landing-pick" data-key="bundles">Shop hair</button>
-      <button type="button" data-action="go-aftercare">Aftercare</button>
-      <button type="button" data-action="go-questions">Questions</button>
-    </div>
+    <p class="eyebrow apphome-tiles-h">explore</p>
+    <div class="apphome-tiles">${[['go-services', '', 'photos/sew-in-middle-part.jpg', 'Prices', 'every service'], ['landing-pick', 'bundles', 'photos/hair-bundles.jpg', 'Shop hair', 'bundles'], ['go-aftercare', '', 'photos/luxury-kit-open.webp', 'Aftercare', 'keep it fresh'], ['go-questions', '', '', 'Questions', 'before your visit']].map(([a, k, img, t, s]) =>
+      `<button type="button" class="apphome-tile${img ? (img.includes('bundles') ? ' light' : '') : ' ask'}" data-action="${a}"${k ? ` data-key="${k}"` : ''}>${img ? `<img src="${img}" alt="" loading="lazy"/>` : '<i aria-hidden="true">?</i>'}<span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div>
     ${homeReviewsHTML()}
   </div>
   ${homeAboutHTML()}`;
@@ -3423,6 +3442,7 @@ const STYLE_LOOKS = {
     { id:"middle", tiles:["Traditional"], name:"Middle Part", desc:"Traditional sew-in, middle part, no leave-out", style:"traditional", img:"photos/sew-in-middle-part.jpg" },
     { id:"leaveout", tiles:["Traditional"], name:"Curly", desc:"Your own hair left out at the front, blended in", style:"traditional", img:"photos/sew-in-leave-out.jpg" },
     { id:"kinky", tiles:["Traditional"], name:"Kinky Straight", desc:"Traditional sew-in with kinky straight bundles", style:"traditional", img:"photos/sew-in-kinky-straight.jpg", hair:"kinky straight" },
+    { id:"vpart-new", tiles:["Versatile"], vid:"videos/client-11.mp4", poster:"videos/client-11.jpg", name:"Versatile Part", desc:"Soft side part with full, bouncy layers", style:"versatile", img:"" },
     { id:"v360", tiles:["Versatile"], vid:"videos/client-05.mp4", poster:"videos/client-05.jpg", name:"Versatile 360", desc:"Leave-out all around: wear it up, down or in a ponytail", style:"versatile", img:"photos/sew-in-versatile-360.jpg", flag:"Most requested" },
     { id:"vpart-lo", tiles:["Versatile"], vid:"videos/client-03.mp4", poster:"videos/client-03.jpg", name:"Versatile Part", desc:"Side or middle part, with leave-out", style:"versatile", img:"photos/sew-in-versatile-parting-leave-out.jpg" },
     { id:"vpart", tiles:["Versatile"], vid:"videos/client-10.mp4", poster:"videos/client-10.jpg", name:"Versatile Part", desc:"Part it anywhere, side or middle", style:"versatile", img:"photos/sew-in-versatile-parting.jpg" },
@@ -3598,7 +3618,7 @@ function announceTick(){
 const COVER_PHOTOS = ["photos/sew-in-kinky-straight.jpg", "photos/sew-in-versatile-360.jpg", "photos/sew-in-leave-out.jpg"];
 // What sits under your logo: 'strip' = three photos side by side, 'box-videos' = the pink box with your client videos rolling beside it.
 const HOME_TOP = 'box-videos';
-const ROLL_VIDEOS = ["client-05", "client-01", "client-04", "client-09", "client-03", "client-06", "client-02", "client-08", "client-10", "client-07"];
+const ROLL_VIDEOS = ["client-11", "client-05", "client-01", "client-04", "client-09", "client-03", "client-06", "client-02", "client-08", "client-10", "client-07"];
 function boxVideosHTML(){
   const one = ROLL_VIDEOS.map(v => `<video class="roll-vid" src="videos/${v}.mp4" poster="videos/${v}.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>`).join('');
   return `<div class="box-roll">

@@ -2729,6 +2729,7 @@ function feedbackSheet_(){
     styleHeaderRow(sh.getRange(1, 1, 1, FEEDBACK_HEADERS.length)); sh.setFrozenRows(1); sh.setTabColor(COLORS.pink);
     [90, 100, 130, 60, 80, 380, 380, 90, 90].forEach((w, i) => sh.setColumnWidth(i + 1, w));
   }
+  if(sh.getMaxColumns() < FEEDBACK_HEADERS.length) sh.insertColumnsAfter(sh.getMaxColumns(), FEEDBACK_HEADERS.length - sh.getMaxColumns());   // older tabs are too narrow for the new columns
   if(String(sh.getRange(1, FEEDBACK_HEADERS.length).getValue()) === ""){     // tabs made before reviews existed get the new columns
     sh.getRange(1, 1, 1, FEEDBACK_HEADERS.length).setValues([FEEDBACK_HEADERS]);
     styleHeaderRow(sh.getRange(1, 1, 1, FEEDBACK_HEADERS.length));
@@ -2736,8 +2737,9 @@ function feedbackSheet_(){
   return sh;
 }
 function readFeedback_(){
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Feedback");
-  if(!sh || sh.getLastRow() < 2) return [];
+  const sh0 = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Feedback");
+  if(!sh0 || sh0.getLastRow() < 2) return [];
+  const sh = feedbackSheet_();                                   // makes sure the newer columns (hidden, addedBy) exist before reading them
   return sh.getRange(2, 1, sh.getLastRow() - 1, FEEDBACK_HEADERS.length).getValues().map((r, i) => ({
     id: String(r[0]), on: asDate(r[1]) || String(r[1]), service: String(r[2]), rating: Number(r[3]) || 0,
     again: String(r[4]), enjoyed: String(r[5]), improve: String(r[6]), share: isTrue(r[7]), shown: isTrue(r[8]),

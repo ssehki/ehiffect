@@ -1014,9 +1014,26 @@ function regularsSection(){
         <input class="in" type="tel" data-rg="phone" data-i="${i}" value="${esc(c.phone)}" placeholder="Phone"/>
         <input class="in" type="text" inputmode="decimal" data-rg="rate" data-i="${i}" value="${esc(c.rate)}" placeholder="${esc(d.rate)}"/>
         <button type="button" class="btn no" data-a="rg-del" data-k="${i}" aria-label="Take ${esc(c.name || 'them')} off">✕</button></div>`).join("") : `<div class="empty" style="padding:6px 0;">Nobody keeps a rate right now.</div>`}
-      <div class="btn-row" style="margin-top:8px;"><button type="button" class="btn" data-a="rg-add">+ Add someone</button><button type="button" class="btn primary" data-a="rg-save">Save</button></div>
-      <p class="hint" style="margin:8px 0 0;">Phone is how I match them, so type the number they book with. Leave the price blank to use the default.</p>
+      ${S.rgPick ? `<div class="rg-pick">
+        <input class="in" type="search" id="rg-q" placeholder="Search your clients by name or phone" value="${esc(S.rgQ || "")}" autocomplete="off"/>
+        <div id="rg-list">${rgPickList()}</div>
+        <div class="btn-row" style="margin-top:6px;"><button type="button" class="btn" data-a="rg-add">Not in my list? Type it in</button><button type="button" class="btn" data-a="rg-pick-close">Done</button></div>
+      </div>` : ""}
+      <div class="btn-row" style="margin-top:8px;">${S.rgPick ? "" : `<button type="button" class="btn" data-a="rg-pick-open">+ Add from my clients</button>`}<button type="button" class="btn primary" data-a="rg-save">Save</button></div>
+      <p class="hint" style="margin:8px 0 0;">Pick them from your clients so their booking phone number matches. Leave the price blank to use the default.</p>
     </div>`;
+}
+
+// Your clients (from the Clients tab) who aren't on the regulars list yet, filtered by the search box.
+function rgPickList(){
+  const d = S.regDraft || { clients: [] }, have = new Set(d.clients.map(c => String(c.phone).replace(/\D/g, "").slice(-10)).filter(Boolean));
+  const q = String(S.rgQ || "").trim().toLowerCase(), qd = q.replace(/\D/g, "");
+  const gs = clientGroups().filter(g => g.phone && !have.has(String(g.phone).replace(/\D/g, "").slice(-10)))
+    .filter(g => !q || String(g.name).toLowerCase().includes(q) || (qd.length >= 3 && String(g.phone).replace(/\D/g, "").includes(qd)))
+    .sort((x, y) => y.appts - x.appts || String(x.name).localeCompare(String(y.name)));
+  if(!gs.length) return `<div class="empty" style="padding:8px 0;">${q ? "No client matches that." : "Everyone's already on the list."}</div>`;
+  return `<div class="list" style="margin-top:6px; max-height:300px; overflow:auto;">${gs.slice(0, 30).map(g => `<div class="row" data-a="rg-pick" data-k="${esc(g.k)}" style="cursor:pointer;">
+    <div class="row-main"><div class="row-title">${esc(g.name)}</div><div class="row-sub">${esc(g.phone)} · ${g.appts} appointment${g.appts === 1 ? "" : "s"}</div></div><span class="tag">+ Add</span></div>`).join("")}</div>`;
 }
 
 function calendarSection(){
@@ -1480,6 +1497,15 @@ document.addEventListener("click", async e => {
     }catch(err){ S.busy = ""; renderLayer(); failToast(err); }
     return;
   }
+  if(a === "rg-pick-open"){ S.rgPick = true; S.rgQ = ""; const y = window.scrollY; render(); window.scrollTo(0, y); const s = document.getElementById("rg-q"); if(s) s.focus({ preventScroll: true }); return; }
+  if(a === "rg-pick-close"){ S.rgPick = false; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+  if(a === "rg-pick"){
+    const g = clientGroups().find(x => x.k === k), d = S.regDraft; if(!g || !d) return;
+    d.clients = d.clients.filter(c => c.name.trim() || c.phone.trim());          // drop the empty starter row
+    d.clients.push({ name: g.name, phone: g.phone, rate: "", note: "" });
+    S.rgQ = ""; const y = window.scrollY; render(); window.scrollTo(0, y);
+    toast(g.name + " added. Tap Save to make it stick"); return;
+  }
   if(a === "rg-add" || a === "rg-del" || a === "rg-save"){
     const d = S.regDraft; if(!d) return;
     if(a === "rg-add"){ d.clients.push({ name:"", phone:"", rate:"", note:"" }); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
@@ -1731,6 +1757,7 @@ document.addEventListener("input", e => {
     const g = id => Number((document.getElementById(id) || {}).value) || 0;
     const el = document.getElementById("w-profit"); if(el) el.textContent = money(g("w-paid") + g("w-tip") - g("w-hair"));
   }
+  if(e.target.id === "rg-q"){ S.rgQ = e.target.value; const l = document.getElementById("rg-list"); if(l) l.innerHTML = rgPickList(); return; }
   if(e.target.id === "search"){ S.search = e.target.value; const pos = e.target.selectionStart; render(); const s = document.getElementById("search"); if(s){ s.focus(); s.setSelectionRange(pos, pos); } }
   if(e.target.id === "reply") S.replyDraft = e.target.value;
   if(["do-start","do-end","do-note"].includes(e.target.id)) S.dayOffDraft[e.target.id.slice(3)] = e.target.value;
